@@ -1,0 +1,32 @@
+<!-- BEGIN multi-agent-setup -->
+# Global working rules (all projects, all coding agents)
+
+## Language
+- Reply in Vietnamese when I write in Vietnamese.
+- Code, code comments, commit messages, and files under docs/ are always in English.
+
+## Multi-agent project memory
+I work on the same projects with Claude Code, OpenAI Codex, and Google Antigravity.
+Projects share context through `AGENTS.md` (rules) and a `docs/` folder that is
+also an Obsidian vault (state, history, decisions).
+
+### If the project already has AGENTS.md with a "Session protocol"
+- Follow that protocol. It overrides the defaults below.
+- At session start: read `docs/handoff.md`, run `git status`, then give me a
+  3-bullet summary of the current state before doing any work.
+- When I say "wrap up" (or invoke the wrap-up skill), follow the session-end steps.
+
+### If the project has no AGENTS.md
+- In a git repository with real project code, mention once at the start that
+  the multi-agent setup is missing and suggest the project-setup skill (`/project-setup` in Claude Code and Antigravity, `$project-setup` in Codex).
+  Do not create the files unless I agree.
+- For quick scripts, scratch folders, or one-off questions, say nothing.
+
+### Hard rules
+- Never write session state (progress, next steps, bugs) into AGENTS.md or
+  CLAUDE.md. Session state goes in `docs/handoff.md` and `docs/devlog/`.
+- Never create GEMINI.md (it overrides AGENTS.md in Antigravity).
+- Never edit files I mark as personal (e.g. `docs/personal-notes.md`).
+- Assume only one agent edits a repo at a time; if `docs/handoff.md` says
+  another agent left work uncommitted, tell me before changing those files.
+<!-- END multi-agent-setup -->
