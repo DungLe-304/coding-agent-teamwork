@@ -5,9 +5,12 @@ This project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-20
+
 ### Fixed
 - The installer and uninstaller move retired skill folders to backup when a
-  skill is renamed. Dry runs report the folders they would move.
+  skill is renamed. Dry runs report the folders they would move. No skill has
+  been renamed yet, so this changes nothing for now.
 - `wrap-up` describes the repository as it will be after the suggested commit.
   Before, the handoff listed files as uncommitted and "commit" as the next step,
   which was wrong as soon as you committed. For existing projects, `maintenance`
