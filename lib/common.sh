@@ -12,6 +12,9 @@ TOOLS=(
   "antigravity|$HOME/.gemini|$HOME/.gemini/AGENTS.md|$HOME/.gemini/config/skills"
 )
 
+# Old names of renamed skills.
+RETIRED_SKILLS=()
+
 # One backup dir per run, even when two runs start in the same second.
 BACKUP_BASE="$HOME/.multi-agent-setup-backups/$(date +%Y%m%d-%H%M%S)"
 BACKUP_DIR="$BACKUP_BASE"
@@ -77,6 +80,20 @@ backup_move() {  # Move a skill out of the skills dir, so no tool loads duplicat
   local dest
   dest="$(backup_path "$1")"
   change mkdir -p "$(dirname "$dest")" && change mv "$1" "$dest"
+}
+
+remove_retired_skills() {  # $1 = target skills dir. Sets changed for uninstall.
+  local name target
+  # Bash 3.2 treats an empty array as unset under set -u.
+  for name in ${RETIRED_SKILLS[@]+"${RETIRED_SKILLS[@]}"}; do
+    target="$1/$name"
+    if [ -d "$target" ] || [ -L "$target" ]; then
+      backup_move "$target" || return 1
+      report "skills -> retired $target"
+      # shellcheck disable=SC2034  # read by uninstall.sh
+      changed=1
+    fi
+  done
 }
 
 markers_ok() {  # True if every BEGIN in the file has its END, in order.

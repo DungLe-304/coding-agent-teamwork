@@ -31,7 +31,8 @@ Goals and scope: `docs/project-brief.md`.
 - During work: when a design choice is made, add a note to docs/decisions/
   using docs/decisions/_template.md.
 - Session end (when the user says "wrap up"): overwrite docs/handoff.md
-  with `status: wrapped up`, write docs/devlog/YYYY-MM-DD.md from the template
+  with `status: wrapped up`, describing the repo as it will be after the
+  suggested commit. Write docs/devlog/YYYY-MM-DD.md from the template
   (append a new section if the file exists), and suggest a git commit message.
 - Never put session state in AGENTS.md.
 - Only one agent edits the repo at a time.

@@ -66,6 +66,7 @@ install_skills() {  # $1 = target skills dir
     updated=$((updated + 1))
   done
   report "skills -> $dest ($updated installed, $unchanged unchanged)"
+  remove_retired_skills "$dest"
 }
 
 parse_args "$@"

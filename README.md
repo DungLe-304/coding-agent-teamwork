@@ -50,6 +50,29 @@ flowchart TB
 after three sessions with three different agents. Its
 [handoff](examples/demo-project/docs/handoff.md) is the best place to start.
 
+## A real handoff
+
+One feature of this repo was passed through all three agents:
+
+<img src="docs/assets/handoff-demo.gif" width="600" alt="Nine captioned screenshots: Codex starts from Claude Code's commit, implements the feature, and stops without wrapping up. Antigravity sees that, asks whether Codex is still working, re-runs the tests, wraps up, and commits.">
+
+1. **Claude Code** wrote failing tests and committed them with a handoff
+   ([72f1a34](https://github.com/DungLe-304/multi-agent-setup/commit/72f1a34)).
+2. **Codex** implemented the feature and updated the handoff. It finished its
+   turn, but did not wrap up or commit.
+3. **Antigravity** saw that the handoff was still `in progress`, asked whether
+   Codex was still working, re-ran the tests, wrapped up, and committed
+   ([8ebe281](https://github.com/DungLe-304/multi-agent-setup/commit/8ebe281)).
+
+The GIF shows selected frames, not the full sessions. Antigravity calls the Codex
+session "interrupted", but Codex was not cut off mid-edit: its code was complete
+and all tests passed. A session that stops in the middle of an edit has not been
+tested yet.
+
+Chat sync between Claude and Codex was on, so Codex may have had access to synced
+Claude chats as well as the repo. That makes its step weaker evidence for the
+handoff files than Antigravity's.
+
 ## Quick start
 
 You need macOS or Linux, and at least one of the three tools, run at least once.

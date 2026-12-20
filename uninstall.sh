@@ -48,9 +48,11 @@ uninstall_skills() {  # $1 = skills dir
       count=$((count + 1))
     fi
   done
-  if [ "$count" = 0 ]; then return 0; fi
-  report "skills -> removed $count from $dest"
-  changed=1
+  if [ "$count" != 0 ]; then
+    report "skills -> removed $count from $dest"
+    changed=1
+  fi
+  remove_retired_skills "$dest"
 }
 
 parse_args "$@"

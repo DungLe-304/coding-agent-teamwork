@@ -302,6 +302,14 @@ test_global_rules_include_the_milestone_rule() {
   assert_has "$HOME/.claude/CLAUDE.md" "status: in progress"
 }
 
+test_wrap_up_describes_the_state_after_the_commit() {
+  local f
+  for f in skills/wrap-up/SKILL.md skills/project-setup/SKILL.md; do
+    tr -s ' \n' ' ' < "$REPO/$f" > "$WORK/$TEST/text"  # ignore line breaks
+    assert_has "$WORK/$TEST/text" "as it will be after the suggested commit"
+  done
+}
+
 test_personal_notes_are_ignored_before_they_are_created() {
   local skill="$REPO/skills/project-setup/SKILL.md" ignore create
   ignore="$(grep -nx 'docs/personal-notes.md' "$skill" | cut -d: -f1)"
@@ -558,6 +566,7 @@ test_language_rule_is_neutral_unless_set_in_personal_rules() {
   cp "$RUN/personal-rules.example.md" "$RUN/personal-rules.md"
   install
   assert_has "$HOME/.claude/CLAUDE.md" "always in English"
+  assert_has "$HOME/.claude/CLAUDE.md" "replaces the general language rule"
 }
 
 test_personal_rules_changes_are_picked_up() {
@@ -666,6 +675,77 @@ test_uninstall_rejects_unknown_argument() {
   assert_fails uninstall cluade 2> "$WORK/$TEST/err"
   assert_has "$WORK/$TEST/err" "unknown argument"
   assert_exists "$HOME/.claude/CLAUDE.md"
+}
+
+# --- retired skills --------------------------------------------------------
+
+rename_wrap_up() {  # Like a later release that renamed wrap-up to handoff.
+  mv "$RUN/skills/wrap-up" "$RUN/skills/handoff"
+  echo 'RETIRED_SKILLS=(wrap-up)' >> "$RUN/lib/common.sh"
+}
+
+test_install_moves_retired_skills_to_backup() {
+  all_tools
+  install
+  rename_wrap_up
+  install
+  backups > "$WORK/$TEST/list" || true  # fails if there are none
+  local d
+  for d in .claude/skills .agents/skills .gemini/config/skills; do
+    assert_absent "$HOME/$d/wrap-up"
+    assert_exists "$HOME/$d/handoff/SKILL.md"
+    assert_has "$WORK/$TEST/list" "$d/wrap-up/SKILL.md"
+  done
+}
+
+test_uninstall_moves_retired_skills_to_backup() {
+  all_tools
+  install
+  rename_wrap_up
+  uninstall
+  backups > "$WORK/$TEST/list"
+  local d
+  for d in .claude/skills .agents/skills .gemini/config/skills; do
+    assert_absent "$HOME/$d/wrap-up"
+    assert_has "$WORK/$TEST/list" "$d/wrap-up/SKILL.md"
+  done
+}
+
+test_dry_run_install_reports_retired_skills() {
+  all_tools
+  install
+  rename_wrap_up
+  assert_dry_run_changes_nothing install
+  assert_has "$WORK/$TEST/out" "wrap-up"
+}
+
+test_dry_run_uninstall_reports_retired_skills() {
+  all_tools
+  install
+  rename_wrap_up
+  assert_dry_run_changes_nothing uninstall
+  assert_has "$WORK/$TEST/out" "wrap-up"
+}
+
+test_scripts_work_without_retired_skills() {
+  # On bash 3.2, expanding an empty array under "set -u" is an error.
+  all_tools
+  echo 'RETIRED_SKILLS=()' >> "$RUN/lib/common.sh"
+  install
+  assert_skills "$HOME/.claude/skills"
+  uninstall
+  assert_eq "$(ls "$HOME/.claude/skills")" ""
+}
+
+test_retired_skills_are_not_current_skills() {
+  new_home
+  # shellcheck source=lib/common.sh
+  . "$REPO/lib/common.sh"
+  declare -p RETIRED_SKILLS > /dev/null 2>&1 || fail "lib/common.sh does not define RETIRED_SKILLS"
+  local s
+  for s in ${RETIRED_SKILLS[@]+"${RETIRED_SKILLS[@]}"}; do
+    assert_absent "$REPO/skills/$s"
+  done
 }
 
 # --- dry run ---------------------------------------------------------------
