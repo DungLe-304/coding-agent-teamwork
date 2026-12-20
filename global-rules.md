@@ -2,7 +2,7 @@
 # Global working rules (all projects, all coding agents)
 
 ## Language
-- Reply in Vietnamese when I write in Vietnamese.
+- Reply in the same language the user writes in.
 - Code, code comments, commit messages, and files under docs/ are always in English.
 
 ## Multi-agent project memory
