@@ -248,6 +248,33 @@ test_skills_have_the_same_invocation_policy_in_claude_and_codex() {
   done
 }
 
+test_handoff_template_is_installed_for_every_tool() {
+  all_tools
+  install
+  local d
+  for d in .claude/skills .agents/skills .gemini/config/skills; do
+    assert_exists "$HOME/$d/project-setup/templates/handoff.md"
+  done
+}
+
+test_handoff_template_copies_match_the_source() {
+  local f
+  for f in docs examples/demo-project/docs; do
+    cmp "$REPO/skills/project-setup/templates/handoff.md" "$REPO/$f/_handoff-template.md" \
+      || fail "$f/_handoff-template.md differs from the template in project-setup"
+  done
+}
+
+test_handoffs_have_every_section_of_the_template() {
+  local f section
+  for f in docs examples/demo-project/docs; do
+    grep '^## ' "$REPO/skills/project-setup/templates/handoff.md" > "$WORK/$TEST/sections"
+    while IFS= read -r section; do
+      grep -qxF -- "$section" "$REPO/$f/handoff.md" || fail "$f/handoff.md has no section: $section"
+    done < "$WORK/$TEST/sections"
+  done
+}
+
 # --- personal rules --------------------------------------------------------
 
 test_personal_rules_are_added_inside_the_block() {

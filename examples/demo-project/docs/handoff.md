@@ -8,7 +8,7 @@ last_agent: Antigravity
 ## Current objective
 Add `--json` output so the totals can be used by other scripts.
 
-## Done last session
+## Done this session
 - Switched amounts from `float` to `Decimal` in `report.py` (`load_rows`,
   `totals`). See [[2026-12-09-use-decimal]].
 - Added `test_totals_are_exact` in `test_report.py`.
@@ -16,7 +16,7 @@ Add `--json` output so the totals can be used by other scripts.
 ## Modified / uncommitted files
 None. Everything is committed.
 
-## Test status
+## Test/build status
 `python3 -m unittest`: 3 tests pass.
 
 ## Blockers and known issues

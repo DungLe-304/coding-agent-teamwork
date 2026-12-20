@@ -9,15 +9,13 @@ Stop all new feature work. Then:
 
 1. Run `git status` and `git diff --stat`. Run the test/build command from
    AGENTS.md if it is quick; record the result.
-2. **Overwrite** `docs/handoff.md`:
-   - frontmatter: `updated: <YYYY-MM-DD HH:MM>`, `last_agent: <your agent name: Claude Code | Codex | Antigravity>`
-   - Current objective
-   - Done this session (with exact file paths)
-   - Modified / uncommitted files
-   - Test/build status
-   - Blockers and known issues
-   - Next steps — numbered, each naming exact files/functions, specific
-     enough that a different agent can continue with zero guesswork
+2. **Overwrite** `docs/handoff.md` from `docs/_handoff-template.md`:
+   - Keep every section, in order. Write "None." if there is nothing to say.
+   - Fill in every frontmatter field. `last_agent` is your own name.
+   - Next steps must be specific enough that a different agent can continue with
+     zero guesswork.
+   - If the project has no `docs/_handoff-template.md`, copy it from
+     `../project-setup/templates/handoff.md`, relative to this skill's folder.
 3. Write `docs/devlog/<YYYY-MM-DD>.md` from `docs/devlog/_template.md`.
    If the file already exists, append a new section with the time and agent.
    Link any decisions with `[[wikilinks]]`.

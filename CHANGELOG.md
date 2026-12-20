@@ -5,6 +5,10 @@ This project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- `project-setup` and `wrap-up` now use the same handoff template. Projects get
+  a copy as `docs/_handoff-template.md`.
+
 ## [1.0.1] - 2026-12-19
 
 ### Fixed

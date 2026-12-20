@@ -54,9 +54,9 @@ Use Obsidian-flavored Markdown: YAML frontmatter, `[[wikilinks]]` between
 related notes, `#tags` sparingly.
 
 - `docs/project-brief.md` — goals, scope, non-goals, deadlines, success criteria
-- `docs/handoff.md` — frontmatter `updated`, `last_agent`; sections: Current
-  objective, Done last session, Modified/uncommitted files, Blockers, Next steps
-  (numbered, with exact files/functions)
+- `docs/_handoff-template.md` — exact copy of `templates/handoff.md` from this
+  skill's folder
+- `docs/handoff.md` — filled in from that template, keeping every section
 - `docs/devlog/_template.md` — frontmatter `date`, `agent`; sections: Summary,
   Changes, Problems & fixes, Decisions (wikilinks), Open questions
 - `docs/decisions/_template.md` — frontmatter `date`, `status`
