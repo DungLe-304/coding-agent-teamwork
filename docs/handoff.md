@@ -1,13 +1,13 @@
 ---
-updated: 2026-12-19 23:27
+updated: 2026-12-19 23:31
 last_agent: Claude Code
 ---
 
 # Handoff
 
 ## Current objective
-Publish v1.0.0. All roadmap items are done on the `v1.0` branch. Nothing has
-been pushed, merged, or tagged.
+None open. v1.0.0 is released from `main`:
+https://github.com/DungLe-304/multi-agent-setup/releases/tag/v1.0.0
 
 ## Done this session
 - `lib/common.sh`, `install.sh`: safe re-runs, personal rules, `--dry-run`
@@ -25,14 +25,13 @@ None.
 
 ## Test status
 `tests/run.sh`: 34 passed on macOS (bash 3.2) and Ubuntu 24.04 (bash 5.2).
-ShellCheck and actionlint are clean. The CI workflow has not run on GitHub yet.
+ShellCheck and actionlint are clean. CI passes on GitHub.
 
 ## Blockers and known issues
 - Codex ignores `disable-model-invocation`, so it may start `project-setup` or
   `maintenance` on its own. See `docs/ideas.md`.
 
 ## Next steps
-1. Merge `v1.0` into `main`.
-2. Create the GitHub repo `DungLe-304/multi-agent-setup` and push `main`.
-3. When CI passes, tag `v1.0.0` and create a release from `CHANGELOG.md`.
-   Update the date there if the release is not on 2026-12-19.
+1. Ask the user which item from `docs/ideas.md` comes next. Suggested: add
+   `agents/openai.yaml` to `skills/project-setup/` and `skills/maintenance/`
+   with `allow_implicit_invocation: false`, so Codex only runs them when asked.
