@@ -1,16 +1,16 @@
 ---
 updated: 2026-12-20 01:25
 last_agent: Claude Code
-status: in progress
+status: wrapped up
 branch: retired-skills
-commit: 8ebe281
+commit: 90779e6
 ---
 
 # Handoff
 
 ## Current objective
-Finish the `retired-skills` branch: fix the wrap-up bug that the three-agent
-handoff exposed, and show that handoff in the README.
+Get the `retired-skills` branch reviewed and merged. It moves retired skill folders
+to backup, fixes the wrap-up handoff, and adds the three-agent demo to the README.
 
 ## Done this session
 - `skills/wrap-up/SKILL.md` and the Session protocol (`AGENTS.md`,
@@ -19,18 +19,27 @@ handoff exposed, and show that handoff in the README.
 - `personal-rules.example.md`: the English rule replaces the general one.
 - `tests/run.sh`: `test_wrap_up_describes_the_state_after_the_commit`, and a new
   assertion in `test_language_rule_is_neutral_unless_set_in_personal_rules`.
+- `README.md`, section "A real handoff", with `docs/assets/handoff-demo.gif`.
+- `docs/ideas.md`: test a session cut off mid-edit.
 
 ## Modified / uncommitted files
-- `README.md`, `docs/ideas.md`, `docs/assets/handoff-demo.gif`: the handoff demo,
-  for a separate docs commit.
-
-## Test/build status
-`/bin/bash tests/run.sh`: 68 passed, 0 failed (bash 3.2.57). ShellCheck is not
-installed on this machine.
-
-## Blockers and known issues
 None.
 
+## Test/build status
+- `/bin/bash tests/run.sh`: 68 passed, 0 failed (bash 3.2.57).
+- ShellCheck is not installed on this machine. ShellCheck and Linux are pending CI.
+
+## Blockers and known issues
+- The branch is not pushed. The README links to `72f1a34` and `8ebe281` do not work
+  until it is.
+- The skills installed on this machine still have the old wrap-up text.
+
 ## Next steps
-1. Add a devlog entry to `docs/devlog/2026-12-20.md`, then wrap up and commit the
-   docs changes.
+1. Ask the user whether chat sync between Claude and Codex was on during the demo.
+   If it was, say so in `README.md`, in the paragraph below the list in "A real
+   handoff".
+2. After the user has approved the diff of `main..retired-skills`, push the branch
+   and open a pull request. Check that ShellCheck and the Linux tests pass in CI.
+3. Merge without squashing or rebasing, so that the two linked commits stay in the
+   history of `main`.
+4. Ask the user to run `./install.sh` to update the installed skills.
