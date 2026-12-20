@@ -1,7 +1,9 @@
 ---
-updated: 2026-12-19 23:41
+updated: 2026-12-19 23:57
 last_agent: Claude Code
 status: in progress
+branch: v1.1
+commit: d56b0ee
 ---
 
 # Handoff

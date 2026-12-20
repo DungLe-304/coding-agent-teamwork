@@ -16,8 +16,9 @@ also an Obsidian vault (state, history, decisions).
   what is done, what is uncommitted, and the next steps. I may run out of usage
   at any moment, so do not wait for "wrap up". This applies even if the project
   has an older protocol that does not mention milestones.
-- At session start: read `docs/handoff.md`, run `git status`, then give me a
-  3-bullet summary of the current state before doing any work.
+- At session start: read `docs/handoff.md`, run `git status`, and check whether
+  the handoff is stale (the start-session skill has the commands). Then give me
+  a 3-bullet summary of the current state before doing any work.
 - When I say "wrap up" (or invoke the wrap-up skill), follow the session-end steps.
 
 ### If the project has no AGENTS.md

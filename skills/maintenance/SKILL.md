@@ -16,6 +16,7 @@ disable-model-invocation: true
    original files.
 3. **Decisions** — find decisions that later ones replaced; set
    `status: superseded` and link to the replacement.
-4. **handoff.md** — check it still matches `git status`.
+4. **handoff.md** — check it still matches `git status` and is not stale
+   (step 4 of the start-session skill).
 5. Show the user a summary of proposed changes and wait for approval before
    saving.

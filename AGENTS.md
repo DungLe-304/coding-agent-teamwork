@@ -36,7 +36,9 @@ rules and five skills for each tool. See `docs/project-brief.md`.
 - User-visible changes go in `CHANGELOG.md`.
 
 ## Session protocol
-- Session start: read docs/handoff.md, run `git status`, then summarize the
+- Session start: read docs/handoff.md and run `git status`. Check whether the
+  handoff is stale: `status: in progress`, a different branch, or commits made
+  after it (the start-session skill has the commands). Then summarize the
   current state in 3 bullets before working.
 - Milestones: after each finished step, and before each commit, briefly update
   docs/handoff.md in place. Set `status: in progress`, refresh the other

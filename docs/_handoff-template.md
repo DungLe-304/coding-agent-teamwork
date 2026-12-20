@@ -2,6 +2,8 @@
 updated: YYYY-MM-DD HH:MM
 last_agent: Claude Code | Codex | Antigravity
 status: in progress | wrapped up
+branch: output of `git branch --show-current`
+commit: output of `git rev-parse --short HEAD`, before committing this file
 ---
 
 # Handoff

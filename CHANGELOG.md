@@ -9,6 +9,9 @@ This project uses [Semantic Versioning](https://semver.org/).
 - Agents now update `docs/handoff.md` after each finished step and before each
   commit, so it survives if they run out of usage before "wrap up". The new
   `status` field shows whether the last session was wrapped up.
+- `start-session` detects a stale handoff: an interrupted session, commits made
+  after the handoff, or rewritten history. Handoffs now store `branch` and
+  `commit`.
 
 ### Changed
 - `project-setup` and `wrap-up` now use the same handoff template. Projects get

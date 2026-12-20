@@ -302,6 +302,218 @@ test_global_rules_include_the_milestone_rule() {
   assert_has "$HOME/.claude/CLAUDE.md" "status: in progress"
 }
 
+# --- stale handoff check ---------------------------------------------------
+# These run the commands exactly as written in the start-session skill.
+
+new_project() {  # A git repo with one commit, on branch main.
+  new_home
+  export GIT_CONFIG_NOSYSTEM=1
+  export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@example.com
+  export GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@example.com
+  sed -n '/^```bash$/,/^```$/p' "$REPO/skills/start-session/SKILL.md" | sed '1d;$d' > "$WORK/$TEST/check.sh"
+  [ -s "$WORK/$TEST/check.sh" ] || fail "no bash block in start-session"
+  mkdir -p "$HOME/project/docs"
+  cd "$HOME/project"
+  git init -q
+  git symbolic-ref HEAD refs/heads/main
+  commit_file start
+}
+
+commit_file() {  # commit_file <name>  Commits a new file, with the name as message.
+  echo "$1" > "$1.txt"
+  git add "$1.txt"
+  git commit -qm "$1"
+}
+
+write_handoff() {  # write_handoff [status]  Like an agent would, at the current HEAD.
+  printf -- '---\nstatus: %s\nbranch: %s\ncommit: %s\n---\n# Handoff\n' \
+    "${1:-wrapped up}" "$(git branch --show-current)" "$(git rev-parse --short HEAD)" > docs/handoff.md
+}
+
+commit_handoff() { git add -f docs/handoff.md; git commit -qm "save handoff"; }
+
+check() { "$BASH" "$WORK/$TEST/check.sh" > "$WORK/$TEST/out" 2>&1 || fail "check failed: $(cat "$WORK/$TEST/out")"; }
+assert_warns() { assert_has "$WORK/$TEST/out" "WARNING"; assert_has "$WORK/$TEST/out" "$1"; }
+assert_no_warning() { assert_lacks "$WORK/$TEST/out" "WARNING"; }
+
+test_stale_check_is_quiet_after_a_normal_wrap_up() {
+  new_project
+  echo work > work.txt
+  write_handoff
+  git add -A
+  git commit -qm "work and handoff"
+  check
+  assert_no_warning
+  assert_lacks "$WORK/$TEST/out" "NOTE"
+}
+
+test_stale_check_is_quiet_when_work_and_handoff_are_separate_commits() {
+  new_project
+  write_handoff
+  commit_file work
+  commit_handoff
+  check
+  assert_no_warning
+}
+
+test_stale_check_lists_commits_after_the_handoff() {
+  new_project
+  write_handoff
+  commit_handoff
+  commit_file later-one
+  commit_file later-two
+  check
+  assert_warns "later-one"
+  assert_warns "later-two"
+  assert_lacks "$WORK/$TEST/out" "save handoff"
+}
+
+test_stale_check_uses_stored_commit_when_handoff_has_uncommitted_changes() {
+  new_project
+  write_handoff
+  commit_handoff
+  commit_file covered
+  write_handoff
+  check
+  assert_no_warning
+  commit_file later
+  check
+  assert_warns "later"
+  assert_lacks "$WORK/$TEST/out" "covered"
+}
+
+test_stale_check_uses_stored_commit_when_handoff_is_untracked() {
+  new_project
+  write_handoff
+  check
+  assert_no_warning
+  commit_file later
+  check
+  assert_warns "later"
+}
+
+test_stale_check_uses_stored_commit_when_handoff_is_ignored() {
+  new_project
+  echo docs/ > .gitignore
+  git add .gitignore
+  git commit -qm ignore
+  write_handoff
+  check
+  assert_no_warning
+  commit_file later
+  check
+  assert_warns "later"
+}
+
+test_stale_check_uses_stored_commit_when_handoff_was_tracked_before() {
+  new_project
+  write_handoff
+  commit_handoff
+  git rm -q --cached docs/handoff.md
+  echo docs/ > .gitignore
+  git add .gitignore
+  git commit -qm "stop tracking"
+  commit_file covered
+  write_handoff
+  commit_file later
+  check
+  assert_warns "later"
+  assert_lacks "$WORK/$TEST/out" "covered"
+}
+
+test_stale_check_reports_an_interrupted_session() {
+  new_project
+  write_handoff "in progress"
+  commit_handoff
+  check
+  assert_warns "in progress"
+}
+
+test_stale_check_only_mentions_a_new_branch() {
+  new_project
+  write_handoff
+  commit_handoff
+  git checkout -q -b feature
+  check
+  assert_no_warning
+  assert_has "$WORK/$TEST/out" "NOTE: the handoff was written on main, you are on feature"
+}
+
+test_stale_check_only_mentions_a_merged_branch() {
+  new_project
+  git checkout -q -b feature
+  commit_file work
+  write_handoff
+  commit_handoff
+  git checkout -q main
+  git merge -q --no-ff --no-edit feature
+  check
+  assert_has "$WORK/$TEST/out" "NOTE: the handoff was written on feature, you are on main"
+  assert_no_warning
+}
+
+test_stale_check_warns_about_rewritten_history() {
+  new_project
+  commit_file work
+  write_handoff
+  commit_handoff
+  local old
+  old="$(git rev-parse HEAD~1)"
+  git checkout -q -b base HEAD~2
+  commit_file upstream
+  git checkout -q main
+  git rebase -q base
+  git cat-file -e "$old" || fail "the old commit should still exist locally"
+  check
+  assert_warns "rewritten"
+}
+
+test_stale_check_warns_about_rewritten_history_with_untracked_handoff() {
+  new_project
+  commit_file work
+  write_handoff
+  git commit -q --amend -m "amended work"
+  check
+  assert_warns "rewritten"
+}
+
+test_stale_check_warns_on_an_unrelated_branch() {
+  new_project
+  git branch other
+  commit_file work
+  write_handoff
+  git checkout -q other
+  check
+  assert_warns "main"
+}
+
+test_stale_check_handles_old_handoffs_without_the_new_fields() {
+  new_project
+  printf -- '---\nupdated: 2026-01-01\n---\n' > docs/handoff.md
+  check
+  assert_no_warning
+  commit_handoff
+  commit_file later
+  check
+  assert_warns "later"
+}
+
+test_stale_check_handles_a_repo_without_commits() {
+  new_project
+  rm -rf .git
+  git init -q
+  printf -- '---\nstatus: wrapped up\nbranch: main\ncommit:\n---\n' > docs/handoff.md
+  check
+  assert_lacks "$WORK/$TEST/out" "fatal"
+}
+
+test_stale_check_ignores_a_commit_field_that_is_not_a_hash() {
+  new_project
+  printf -- '---\ncommit: --output=evil\n---\n' > docs/handoff.md
+  check
+  assert_eq "$(find . -name '*evil*')" ""
+}
+
 # --- personal rules --------------------------------------------------------
 
 test_personal_rules_are_added_inside_the_block() {
