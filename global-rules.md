@@ -2,7 +2,8 @@
 
 ## Language
 - Reply in the same language the user writes in.
-- Code, code comments, commit messages, and files under docs/ are always in English.
+- Write code, code comments, commit messages, and files under docs/ in
+  the language the project already uses, whatever language we chat in.
 
 ## Multi-agent project memory
 I work on the same projects with Claude Code, OpenAI Codex, and Google Antigravity.

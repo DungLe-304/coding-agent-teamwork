@@ -24,7 +24,8 @@ Sections:
 - **Overview** — 3–5 lines, link to `docs/project-brief.md`
 - **Tech stack & commands** — install, build, run, test
 - **Directory map**
-- **Conventions & hard constraints**
+- **Conventions & hard constraints** — include the language for code, commits,
+  and docs/: the one the repo already uses. Ask me if it is new or mixed.
 - **Session protocol** (copy exactly, adapt paths if needed):
 
 ```markdown

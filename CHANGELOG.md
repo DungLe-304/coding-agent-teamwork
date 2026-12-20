@@ -19,6 +19,9 @@ This project uses [Semantic Versioning](https://semver.org/).
   existing projects, `maintenance` checks whether the file is tracked.
 
 ### Changed
+- The global rules no longer require English for code, commits, and `docs/`.
+  Agents follow the language the project already uses. To keep the old behavior,
+  copy the rule from `personal-rules.example.md` to `personal-rules.md`.
 - `project-setup` and `wrap-up` now use the same handoff template. Projects get
   a copy as `docs/_handoff-template.md`.
 

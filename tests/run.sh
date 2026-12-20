@@ -548,6 +548,16 @@ test_personal_rules_example_is_not_installed() {
   assert_lacks "$HOME/.claude/CLAUDE.md" "Vietnamese"
 }
 
+test_language_rule_is_neutral_unless_set_in_personal_rules() {
+  new_home .claude
+  install
+  assert_lacks "$HOME/.claude/CLAUDE.md" "in English"
+  assert_has "$HOME/.claude/CLAUDE.md" "the language the project already uses"
+  cp "$RUN/personal-rules.example.md" "$RUN/personal-rules.md"
+  install
+  assert_has "$HOME/.claude/CLAUDE.md" "always in English"
+}
+
 test_personal_rules_changes_are_picked_up() {
   new_home .claude
   echo "rule one" > "$RUN/personal-rules.md"

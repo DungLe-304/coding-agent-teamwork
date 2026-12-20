@@ -83,7 +83,8 @@ say "start session".
 
 ### Personal rules
 
-For rules of your own in every tool, such as your preferred language:
+For rules of your own in every tool, such as "commit messages are always in
+English":
 
 ```bash
 cp personal-rules.example.md personal-rules.md   # then edit it
