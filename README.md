@@ -1,9 +1,17 @@
 # multi-agent-setup
 
+[![CI](https://github.com/DungLe-304/multi-agent-setup/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/DungLe-304/multi-agent-setup/actions/workflows/ci.yml)
+[![Latest release](https://img.shields.io/github/v/release/DungLe-304/multi-agent-setup)](https://github.com/DungLe-304/multi-agent-setup/releases/latest)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
 Let Claude Code, OpenAI Codex, and Google Antigravity continue each other's
 work on the same repository.
 
 Plain Markdown files, two Bash scripts, no dependencies.
+
+<img src="docs/assets/handoff-demo.gif" width="600" alt="Nine captioned screenshots: Codex starts from Claude Code's commit, implements the feature, and stops without wrapping up. Antigravity sees that, asks whether Codex is still working, re-runs the tests, wraps up, and commits.">
+
+What you see here, and what it does not prove: [A real handoff](#a-real-handoff).
 
 ## The problem
 
@@ -54,8 +62,6 @@ after three sessions with three different agents. Its
 
 One feature of this repo was passed through all three agents:
 
-<img src="docs/assets/handoff-demo.gif" width="600" alt="Nine captioned screenshots: Codex starts from Claude Code's commit, implements the feature, and stops without wrapping up. Antigravity sees that, asks whether Codex is still working, re-runs the tests, wraps up, and commits.">
-
 1. **Claude Code** wrote failing tests and committed them with a handoff
    ([72f1a34](https://github.com/DungLe-304/multi-agent-setup/commit/72f1a34)).
 2. **Codex** implemented the feature and updated the handoff. It finished its
@@ -64,10 +70,10 @@ One feature of this repo was passed through all three agents:
    Codex was still working, re-ran the tests, wrapped up, and committed
    ([8ebe281](https://github.com/DungLe-304/multi-agent-setup/commit/8ebe281)).
 
-The GIF shows selected frames, not the full sessions. Antigravity calls the Codex
-session "interrupted", but Codex was not cut off mid-edit: its code was complete
-and all tests passed. A session that stops in the middle of an edit has not been
-tested yet.
+The GIF at the top shows selected frames, not the full sessions. Antigravity
+calls the Codex session "interrupted", but Codex was not cut off mid-edit: its
+code was complete and all tests passed. A session that stops in the middle of an
+edit has not been tested yet.
 
 Chat sync between Claude and Codex was on, so Codex may have had access to synced
 Claude chats as well as the repo. That makes its step weaker evidence for the
