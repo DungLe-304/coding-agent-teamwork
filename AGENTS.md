@@ -8,6 +8,7 @@ rules and five skills for each tool. See `docs/project-brief.md`.
 
 ## Directory map
 - `global-rules.md` — rules installed for every tool
+- `personal-rules.example.md` — template for the gitignored `personal-rules.md`
 - `skills/<name>/SKILL.md` — the five skills
 - `install.sh` — installer
 - `lib/common.sh` — shared by the scripts: tool paths, markers, backups

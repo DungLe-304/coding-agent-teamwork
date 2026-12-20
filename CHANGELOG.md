@@ -7,6 +7,8 @@ This project uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 - MIT license, changelog, and `.gitignore`.
+- Personal rules: `install.sh` adds `personal-rules.md` (gitignored) to the
+  global rules. `personal-rules.example.md` is a starting point.
 - `tests/run.sh`, a test suite that only ever uses a temporary HOME.
 
 ### Changed

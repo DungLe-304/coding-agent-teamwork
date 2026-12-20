@@ -15,13 +15,24 @@ Usage: ./install.sh [claude | codex | antigravity]
 Installs the global rules and skills for every tool found on this machine,
 or only for the tool you name.
 
+Your own additions go in personal-rules.md (see personal-rules.example.md).
+
   -h, --help   show this help
 USAGE
 }
 
+build_block() {  # Print the managed block: global rules, then personal rules if any.
+  local rules
+  rules="$(cat "$SRC/global-rules.md")" || return 1
+  if [ -f "$SRC/personal-rules.md" ]; then
+    rules="$rules"$'\n\n'"$(cat "$SRC/personal-rules.md")" || return 1
+  fi
+  printf '%s\n%s\n%s\n' "$MARK_BEGIN" "$rules" "$MARK_END"
+}
+
 install_rules() {  # $1 = target rules file
   local file="$1" own new
-  new="$(cat "$SRC/global-rules.md")" || return 1
+  new="$BLOCK"
   if [ -f "$file" ]; then
     check_markers "$file" || return 1
     own="$(strip_block "$file")" || return 1
@@ -38,7 +49,7 @@ install_rules() {  # $1 = target rules file
 }
 
 install_skills() {  # $1 = target skills dir
-  local dest="$1" dir name target
+  local dest="$1" dir name target updated=0 unchanged=0
   mkdir -p "$dest" || return 1
   for dir in "$SRC"/skills/*/; do
     dir="${dir%/}"
@@ -46,17 +57,25 @@ install_skills() {  # $1 = target skills dir
     target="$dest/$name"
     if [ -e "$target" ] || [ -L "$target" ]; then
       if diff -r -x .DS_Store "$dir" "$target" > /dev/null 2>&1; then
-        echo "  skill  -> $target (unchanged)"
+        unchanged=$((unchanged + 1))
         continue
       fi
       backup_move "$target" || return 1
     fi
     cp -R "$dir" "$target" || return 1
-    echo "  skill  -> $target"
+    updated=$((updated + 1))
   done
+  echo "  skills -> $dest ($updated installed, $unchanged unchanged)"
 }
 
 parse_args "$@"
+
+if [ -f "$SRC/personal-rules.md" ] && grep -qF -e "$MARK_BEGIN" -e "$MARK_END" "$SRC/personal-rules.md"; then
+  echo "error: personal-rules.md must not contain the multi-agent-setup marker lines." >&2
+  exit 1
+fi
+BLOCK="$(build_block)"
+
 found=0
 failed=0
 for entry in "${TOOLS[@]}"; do

@@ -225,6 +225,48 @@ test_install_help_changes_nothing() {
   assert_absent "$HOME/.claude/CLAUDE.md"
 }
 
+# --- personal rules --------------------------------------------------------
+
+test_personal_rules_are_added_inside_the_block() {
+  all_tools
+  printf 'Always greet me in Klingon.' > "$RUN/personal-rules.md"
+  install
+  local f
+  for f in .claude/CLAUDE.md .codex/AGENTS.md .gemini/AGENTS.md; do
+    assert_count "$HOME/$f" "Klingon" 1
+    assert_count "$HOME/$f" "$END" 1
+    assert_eq "$(tail -n 1 "$HOME/$f")" "$END"
+  done
+}
+
+test_personal_rules_example_is_not_installed() {
+  new_home .claude
+  assert_exists "$RUN/personal-rules.example.md"
+  install
+  assert_lacks "$HOME/.claude/CLAUDE.md" "Vietnamese"
+}
+
+test_personal_rules_changes_are_picked_up() {
+  new_home .claude
+  echo "rule one" > "$RUN/personal-rules.md"
+  install
+  echo "rule two" > "$RUN/personal-rules.md"
+  install
+  assert_lacks "$HOME/.claude/CLAUDE.md" "rule one"
+  assert_count "$HOME/.claude/CLAUDE.md" "rule two" 1
+  rm "$RUN/personal-rules.md"
+  install
+  assert_lacks "$HOME/.claude/CLAUDE.md" "rule two"
+}
+
+test_personal_rules_containing_a_marker_are_rejected() {
+  new_home .claude
+  printf 'a\n%s\nb\n' "$END" > "$RUN/personal-rules.md"
+  assert_fails install 2> "$WORK/$TEST/err"
+  assert_has "$WORK/$TEST/err" "personal-rules.md"
+  assert_absent "$HOME/.claude/CLAUDE.md"
+}
+
 # --- runner ----------------------------------------------------------------
 
 fingerprint_real_home() {

@@ -1,4 +1,3 @@
-<!-- BEGIN multi-agent-setup -->
 # Global working rules (all projects, all coding agents)
 
 ## Language
@@ -29,4 +28,3 @@ also an Obsidian vault (state, history, decisions).
 - Never edit files I mark as personal (e.g. `docs/personal-notes.md`).
 - Assume only one agent edits a repo at a time; if `docs/handoff.md` says
   another agent left work uncommitted, tell me before changing those files.
-<!-- END multi-agent-setup -->
