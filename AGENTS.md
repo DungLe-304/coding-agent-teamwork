@@ -1,0 +1,38 @@
+# multi-agent-setup
+
+## Overview
+A minimal, zero-dependency setup that lets Claude Code, OpenAI Codex, and
+Google Antigravity hand off work on the same repo through `AGENTS.md` and a
+`docs/` Obsidian vault committed with the code. It installs one set of global
+rules and five skills for each tool. See `docs/project-brief.md`.
+
+## Directory map
+- `global-rules.md` — rules installed for every tool
+- `skills/<name>/SKILL.md` — the five skills
+- `install.sh` — installer
+- `docs/` — this project's own handoff, devlog, and decisions
+
+## Conventions & hard constraints
+- Bash only. Must run on macOS bash 3.2 and on Linux. No dependencies:
+  no associative arrays, `mapfile`, `${var,,}`, or GNU-only flags.
+- Never run the scripts against the real HOME during development. Always set
+  `HOME` to a temporary directory.
+- `install.sh` must stay re-runnable, keep users' existing rules, and back up
+  replaced files outside the skills directories.
+- The marker lines `<!-- BEGIN multi-agent-setup -->` and
+  `<!-- END multi-agent-setup -->` are a stable format. Do not change them.
+- Never create GEMINI.md. No background agents, no permission bypass.
+- English everywhere in the repo. Conventional commit messages.
+- User-visible changes go in `CHANGELOG.md`.
+
+## Session protocol
+- Session start: read docs/handoff.md, run `git status`, then summarize the
+  current state in 3 bullets before working.
+- During work: when a design choice is made, add a note to docs/decisions/
+  using docs/decisions/_template.md.
+- Session end (when the user says "wrap up"): overwrite docs/handoff.md,
+  write docs/devlog/YYYY-MM-DD.md from the template (append a new section if
+  the file exists), and suggest a git commit message.
+- Never put session state in AGENTS.md.
+- Only one agent edits the repo at a time.
+- Do not edit docs/personal-notes.md.
