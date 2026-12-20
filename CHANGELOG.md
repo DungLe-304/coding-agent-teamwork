@@ -5,6 +5,8 @@ This project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-20
+
 ### Added
 - Agents now update `docs/handoff.md` after each finished step and before each
   commit, so it survives if they run out of usage before "wrap up". The new

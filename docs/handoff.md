@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-20 00:00
+updated: 2026-12-20 00:02
 last_agent: Claude Code
 status: in progress
 branch: v1.1
-commit: 452a60c
+commit: 1864ce3
 ---
 
 # Handoff
@@ -30,11 +30,10 @@ None.
 ShellCheck is clean.
 
 ## Blockers and known issues
-- Waiting for the user's OK before pushing, releasing, or installing v1.1.0.
+None.
 
 ## Next steps
-1. After the OK: date the `[Unreleased]` section in `CHANGELOG.md` as 1.1.0,
-   write the devlog, merge `v1.1` into `main`, push, wait for CI, tag, release.
+1. Merge `v1.1` into `main`, push, wait for CI, then tag and release v1.1.0.
 2. On the user's Mac: create `personal-rules.md` with the English rule, then run
    `./install.sh`.
 3. Phase B, on a `retired-skills` branch. Goal: when a skill is renamed, install
