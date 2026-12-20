@@ -8,6 +8,9 @@ disable-model-invocation: true
 
 1. **AGENTS.md** — compare against the actual codebase (commands, directory
    map, stack). Fix anything outdated. Keep it under 150 lines.
+   Compare its Session protocol with the one in `../project-setup/SKILL.md`
+   (relative to this skill's folder) and propose the missing lines. Keep the
+   project's own changes.
 2. **Devlog roll-up** — summarize devlogs older than 2 weeks into
    `docs/devlog/summary.md` (key progress, decisions, lessons). Keep the
    original files.

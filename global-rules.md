@@ -10,7 +10,12 @@ Projects share context through `AGENTS.md` (rules) and a `docs/` folder that is
 also an Obsidian vault (state, history, decisions).
 
 ### If the project already has AGENTS.md with a "Session protocol"
-- Follow that protocol. It overrides the defaults below.
+- Follow that protocol. It overrides the defaults below, except for milestones.
+- Milestones, if `docs/handoff.md` exists: after each finished step, and before
+  each commit, briefly update it in place. Set `status: in progress` and refresh
+  what is done, what is uncommitted, and the next steps. I may run out of usage
+  at any moment, so do not wait for "wrap up". This applies even if the project
+  has an older protocol that does not mention milestones.
 - At session start: read `docs/handoff.md`, run `git status`, then give me a
   3-bullet summary of the current state before doing any work.
 - When I say "wrap up" (or invoke the wrap-up skill), follow the session-end steps.

@@ -11,7 +11,8 @@ Stop all new feature work. Then:
    AGENTS.md if it is quick; record the result.
 2. **Overwrite** `docs/handoff.md` from `docs/_handoff-template.md`:
    - Keep every section, in order. Write "None." if there is nothing to say.
-   - Fill in every frontmatter field. `last_agent` is your own name.
+   - Fill in every frontmatter field. `last_agent` is your own name, and
+     `status` is `wrapped up`. Only this skill sets that status.
    - Next steps must be specific enough that a different agent can continue with
      zero guesswork.
    - If the project has no `docs/_handoff-template.md`, copy it from

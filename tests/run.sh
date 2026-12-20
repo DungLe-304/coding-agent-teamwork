@@ -275,6 +275,33 @@ test_handoffs_have_every_section_of_the_template() {
   done
 }
 
+test_handoffs_have_every_frontmatter_field_of_the_template() {
+  local f field
+  for f in docs examples/demo-project/docs; do
+    sed -n '2,/^---$/s/^\([a-z_]*\):.*/\1/p' "$REPO/skills/project-setup/templates/handoff.md" > "$WORK/$TEST/fields"
+    assert_has "$WORK/$TEST/fields" "status"
+    while IFS= read -r field; do
+      grep -q "^$field: ." "$REPO/$f/handoff.md" || fail "$f/handoff.md has no value for: $field"
+    done < "$WORK/$TEST/fields"
+  done
+}
+
+test_session_protocol_is_the_same_everywhere() {
+  local f
+  sed -n '/^## Session protocol/,/^```/p' "$REPO/skills/project-setup/SKILL.md" | sed '$d' > "$WORK/$TEST/source"
+  assert_has "$WORK/$TEST/source" "status: in progress"
+  for f in AGENTS.md examples/demo-project/AGENTS.md; do
+    sed -n '/^## Session protocol/,$p' "$REPO/$f" | diff "$WORK/$TEST/source" - \
+      || fail "the Session protocol in $f differs from the one in project-setup"
+  done
+}
+
+test_global_rules_include_the_milestone_rule() {
+  new_home .claude
+  install
+  assert_has "$HOME/.claude/CLAUDE.md" "status: in progress"
+}
+
 # --- personal rules --------------------------------------------------------
 
 test_personal_rules_are_added_inside_the_block() {

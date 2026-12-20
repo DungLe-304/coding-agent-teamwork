@@ -31,11 +31,15 @@ Sections:
 ## Session protocol
 - Session start: read docs/handoff.md, run `git status`, then summarize the
   current state in 3 bullets before working.
+- Milestones: after each finished step, and before each commit, briefly update
+  docs/handoff.md in place. Set `status: in progress`, refresh the other
+  frontmatter fields, then Done this session, Modified / uncommitted files (as
+  they will be after the commit), and Next steps. No devlog entry yet.
 - During work: when a design choice is made, add a note to docs/decisions/
   using docs/decisions/_template.md.
-- Session end (when the user says "wrap up"): overwrite docs/handoff.md,
-  write docs/devlog/YYYY-MM-DD.md from the template (append a new section if
-  the file exists), and suggest a git commit message.
+- Session end (when the user says "wrap up"): overwrite docs/handoff.md
+  with `status: wrapped up`, write docs/devlog/YYYY-MM-DD.md from the template
+  (append a new section if the file exists), and suggest a git commit message.
 - Never put session state in AGENTS.md.
 - Only one agent edits the repo at a time.
 - Do not edit docs/personal-notes.md.

@@ -5,6 +5,11 @@ This project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- Agents now update `docs/handoff.md` after each finished step and before each
+  commit, so it survives if they run out of usage before "wrap up". The new
+  `status` field shows whether the last session was wrapped up.
+
 ### Changed
 - `project-setup` and `wrap-up` now use the same handoff template. Projects get
   a copy as `docs/_handoff-template.md`.

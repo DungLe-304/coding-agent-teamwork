@@ -1,6 +1,7 @@
 ---
 updated: YYYY-MM-DD HH:MM
 last_agent: Claude Code | Codex | Antigravity
+status: in progress | wrapped up
 ---
 
 # Handoff
