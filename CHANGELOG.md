@@ -5,6 +5,10 @@ This project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- The installer and uninstaller move retired skill folders to backup when a
+  skill is renamed. Dry runs report the folders they would move.
+
 ## [1.1.0] - 2026-12-20
 
 ### Added

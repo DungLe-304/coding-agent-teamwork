@@ -29,6 +29,7 @@ rules and five skills for each tool. See `docs/project-brief.md`.
   `HOME` to a temporary directory.
 - `install.sh` must stay re-runnable, keep users' existing rules, and back up
   replaced files outside the skills directories.
+- When renaming a skill, add its old name to `RETIRED_SKILLS` in `lib/common.sh`.
 - The marker lines `<!-- BEGIN multi-agent-setup -->` and
   `<!-- END multi-agent-setup -->` are a stable format. Do not change them.
 - Never create GEMINI.md. No background agents, no permission bypass.
