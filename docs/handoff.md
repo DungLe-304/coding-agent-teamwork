@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-20 01:25
+updated: 2026-12-20 01:29
 last_agent: Claude Code
-status: wrapped up
+status: in progress
 branch: retired-skills
-commit: 90779e6
+commit: 02e233b
 ---
 
 # Handoff
@@ -20,6 +20,7 @@ to backup, fixes the wrap-up handoff, and adds the three-agent demo to the READM
 - `tests/run.sh`: `test_wrap_up_describes_the_state_after_the_commit`, and a new
   assertion in `test_language_rule_is_neutral_unless_set_in_personal_rules`.
 - `README.md`, section "A real handoff", with `docs/assets/handoff-demo.gif`.
+  It says that chat sync between Claude and Codex was on, which the user confirmed.
 - `docs/ideas.md`: test a session cut off mid-edit.
 
 ## Modified / uncommitted files
@@ -30,16 +31,14 @@ None.
 - ShellCheck is not installed on this machine. ShellCheck and Linux are pending CI.
 
 ## Blockers and known issues
-- The branch is not pushed. The README links to `72f1a34` and `8ebe281` do not work
-  until it is.
 - The skills installed on this machine still have the old wrap-up text.
 
 ## Next steps
-1. Ask the user whether chat sync between Claude and Codex was on during the demo.
-   If it was, say so in `README.md`, in the paragraph below the list in "A real
-   handoff".
-2. After the user has approved the diff of `main..retired-skills`, push the branch
-   and open a pull request. Check that ShellCheck and the Linux tests pass in CI.
-3. Merge without squashing or rebasing, so that the two linked commits stay in the
-   history of `main`.
-4. Ask the user to run `./install.sh` to update the installed skills.
+1. Push `retired-skills`, open a pull request into `main`, and wait for CI. If CI
+   fails, stop and show the user.
+2. If CI passes, merge with a merge commit, not squash or rebase, and check that the
+   README links to `72f1a34` and `8ebe281` work.
+3. Prepare v1.1.1: date the changelog, update this file and the devlog, and show the
+   user the release notes.
+4. Only after the user's OK: tag and publish v1.1.1, and run `./install.sh` on this
+   machine.

@@ -69,6 +69,10 @@ session "interrupted", but Codex was not cut off mid-edit: its code was complete
 and all tests passed. A session that stops in the middle of an edit has not been
 tested yet.
 
+Chat sync between Claude and Codex was on, so Codex may have had access to synced
+Claude chats as well as the repo. That makes its step weaker evidence for the
+handoff files than Antigravity's.
+
 ## Quick start
 
 You need macOS or Linux, and at least one of the three tools, run at least once.
