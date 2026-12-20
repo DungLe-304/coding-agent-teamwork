@@ -1,68 +1,58 @@
 ---
-updated: 2026-12-20 00:04
+updated: 2026-12-20 00:13
 last_agent: Claude Code
 status: wrapped up
-branch: main
-commit: 77ef004
+branch: retired-skills
+commit: adeeda4
 ---
 
 # Handoff
 
 ## Current objective
-Phase B: a real handoff between Claude Code, Codex, and Antigravity, including an
-interrupted session. The shared task is a list of retired skill names, so that
-renaming a skill does not leave the old folder behind.
+Add a list of retired skill names, `RETIRED_SKILLS`, so that renaming a skill does
+not leave the old folder behind in the tools' skills directories.
 
 ## Done this session
-- Released v1.1.0 from `main`:
-  https://github.com/DungLe-304/multi-agent-setup/releases/tag/v1.1.0
-- One handoff template: `skills/project-setup/templates/handoff.md`
-- Milestone updates and `status`: `global-rules.md`, and the Session protocol in
-  `skills/project-setup/SKILL.md`, `AGENTS.md`, and the demo
-- Stale handoff check: `skills/start-session/SKILL.md`, step 4
-- `docs/personal-notes.md` is ignored: `skills/project-setup/SKILL.md`
-- English-only rule moved to `personal-rules.example.md`
-- Decisions: [[2026-12-19-detect-stale-handoffs]],
-  [[2026-12-19-language-rule-is-personal]]
+- `tests/run.sh`, section "retired skills": six tests and the helper
+  `rename_wrap_up`. After an install, the helper renames `skills/wrap-up` to
+  `skills/handoff` in the test's repo copy and appends `RETIRED_SKILLS=(wrap-up)`
+  to the copied `lib/common.sh`.
 
 ## Modified / uncommitted files
 None.
 
 ## Test/build status
-`/bin/bash tests/run.sh`: 61 passed on macOS bash 3.2 and Ubuntu. ShellCheck is
-clean. CI passed on the `v1.1.0` commit.
+- `/bin/bash tests/run.sh` on macOS bash 3.2: 62 passed, 5 failed. The failures are
+  expected, because `RETIRED_SKILLS` is not implemented yet:
+  - `test_install_moves_retired_skills_to_backup`
+  - `test_uninstall_moves_retired_skills_to_backup`
+  - `test_dry_run_install_reports_retired_skills`
+  - `test_dry_run_uninstall_reports_retired_skills`
+  - `test_retired_skills_are_not_current_skills`
+- `test_scripts_work_without_retired_skills` passes already. It guards against
+  expanding an empty array under `set -u`, which is an error on bash 3.2.
+- ShellCheck was not run on the new tests: it is not installed on this machine.
 
 ## Blockers and known issues
 - No blockers.
 - `install.sh` and `uninstall.sh` only know the skills that are in `skills/` now.
-  A renamed skill would leave its old folder in all three tools.
+  A renamed skill leaves its old folder in all three tools until this is done.
+- Separate from this feature: in `personal-rules.example.md`, the English rule does
+  not say that it replaces the general language rule, so the two contradict each
+  other.
 
 ## Next steps
-1. **Claude Code:** create the branch `retired-skills` from `main`. In `tests/run.sh`, add failing tests. Use the repo copy in `$RUN`
-   (from `new_home`): rename `skills/wrap-up` to `skills/handoff` there after an
-   install, and put `wrap-up` in `RETIRED_SKILLS` in the copied `lib/common.sh`.
-   - `install.sh` moves the old folder to the backup folder.
-   - `uninstall.sh` does the same.
-   - With `--dry-run`, neither script changes anything.
-   - Both scripts work while `RETIRED_SKILLS` is empty. On bash 3.2, expanding an
-     empty array under `set -u` is an error, so run this with `/bin/bash`.
-   - No name in `RETIRED_SKILLS` is also a folder in `skills/`.
-
-   Do not implement it. Wrap up and commit on the branch.
-2. **Codex**, after the user says "start session": add `RETIRED_SKILLS` (empty) to
-   `lib/common.sh`. Use it in `install_skills()` in `install.sh` and in
-   `uninstall_skills()` in `uninstall.sh`, with `backup_move()`. Do one script at a
-   time and update this handoff after each. The user stops Codex partway, after at
-   least one milestone update and without "wrap up".
-3. **Antigravity**, after the user says "start session": it must notice
-   `status: in progress` and say so. Then it finishes the code, adds the change to
-   `CHANGELOG.md` under `[Unreleased]`, and adds a rule to `AGENTS.md`: when you
-   rename a skill, add the old name to `RETIRED_SKILLS`. Then wrap up.
-4. **Claude Code:** review the branch, run all tests, and record in the devlog what
-   worked and what did not. Make a GIF from the user's recording and add it to
-   `README.md` with links to the real commits. First check the recording for
-   emails, chat history, and other project names. Ask the user before installing
-   `ffmpeg`, pushing, or releasing.
-5. Small fix to include: in `personal-rules.example.md`, the English rule should say
-   that it replaces the general language rule. Otherwise the two contradict each
-   other.
+1. `lib/common.sh`: define `RETIRED_SKILLS=()` near `TOOLS`, with a comment that it
+   holds the old names of renamed skills. It stays empty for now, since no skill has
+   been renamed.
+2. `install.sh`, `install_skills()`: move every folder in the target skills dir whose
+   name is in `RETIRED_SKILLS` to the backup folder with `backup_move()`. Print its
+   path with `report()`, so that `--dry-run` shows it too.
+3. `uninstall.sh`, `uninstall_skills()`: do the same, and make sure that `changed=1`
+   is set when only a retired skill was removed.
+4. Expand the array as `${RETIRED_SKILLS[@]+"${RETIRED_SKILLS[@]}"}`, which is safe
+   when it is empty on bash 3.2. Run `/bin/bash tests/run.sh`: all 67 tests should
+   pass. Run ShellCheck if it is available.
+5. `CHANGELOG.md`: describe the change under `[Unreleased]`.
+6. `AGENTS.md`, "Conventions & hard constraints": add a rule that when you rename a
+   skill, you add its old name to `RETIRED_SKILLS` in `lib/common.sh`.
