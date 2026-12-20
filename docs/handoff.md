@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-19 23:58
+updated: 2026-12-20 00:00
 last_agent: Claude Code
 status: in progress
 branch: v1.1
-commit: b46b9cd
+commit: 452a60c
 ---
 
 # Handoff
@@ -26,7 +26,8 @@ agents (phase B).
 None.
 
 ## Test/build status
-`/bin/bash tests/run.sh`: 61 passed on macOS bash 3.2.
+`/bin/bash tests/run.sh`: 61 passed on macOS bash 3.2 and Ubuntu 24.04.
+ShellCheck is clean.
 
 ## Blockers and known issues
 - Waiting for the user's OK before pushing, releasing, or installing v1.1.0.

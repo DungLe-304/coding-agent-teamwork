@@ -305,6 +305,7 @@ test_global_rules_include_the_milestone_rule() {
 test_personal_notes_are_ignored_before_they_are_created() {
   local skill="$REPO/skills/project-setup/SKILL.md" ignore create
   ignore="$(grep -nx 'docs/personal-notes.md' "$skill" | cut -d: -f1)"
+  # shellcheck disable=SC2016  # literal backticks
   create="$(grep -n '^- `docs/personal-notes.md`' "$skill" | cut -d: -f1)"
   [ -n "$ignore" ] || fail "project-setup does not add docs/personal-notes.md to .gitignore"
   [ "$ignore" -lt "$create" ] || fail "project-setup ignores the file after creating it"
@@ -323,6 +324,7 @@ new_project() {  # A git repo with one commit, on branch main.
   export GIT_CONFIG_NOSYSTEM=1
   export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@example.com
   export GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@example.com
+  # shellcheck disable=SC2016  # literal backticks
   sed -n '/^```bash$/,/^```$/p' "$REPO/skills/start-session/SKILL.md" | sed '1d;$d' > "$WORK/$TEST/check.sh"
   [ -s "$WORK/$TEST/check.sh" ] || fail "no bash block in start-session"
   mkdir -p "$HOME/project/docs"
