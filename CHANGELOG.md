@@ -6,6 +6,8 @@ This project uses [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- `uninstall.sh` removes the rules block and the five skills, and keeps your own
+  rules and other skills.
 - MIT license, changelog, and `.gitignore`.
 - Personal rules: `install.sh` adds `personal-rules.md` (gitignored) to the
   global rules. `personal-rules.example.md` is a starting point.

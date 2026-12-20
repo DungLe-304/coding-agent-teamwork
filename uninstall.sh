@@ -1,0 +1,75 @@
+#!/usr/bin/env bash
+# Removes the multi-agent setup: our block in each rules file, and our skills.
+# Your own rules and other skills are kept. Everything removed is backed up.
+set -euo pipefail
+
+SRC="$(cd "$(dirname "$0")" && pwd)"
+# shellcheck source=lib/common.sh
+. "$SRC/lib/common.sh"
+
+usage() {
+  cat <<'USAGE'
+Usage: ./uninstall.sh [claude | codex | antigravity]
+
+Removes the global rules and skills from every tool, or only from the tool
+you name. Project files (AGENTS.md, docs/) are never touched.
+
+  -h, --help   show this help
+USAGE
+}
+
+uninstall_rules() {  # $1 = rules file
+  local file="$1" own
+  if [ ! -f "$file" ]; then return 0; fi
+  check_markers "$file" || return 1
+  if ! has_block "$file"; then return 0; fi
+  own="$(strip_block "$file")" || return 1
+  backup_copy "$file" || return 1
+  if [ -n "$own" ]; then
+    printf '%s\n' "$own" > "$file" || return 1
+    echo "  rules  -> removed our block from $file"
+  elif [ -L "$file" ]; then
+    : > "$file" || return 1
+    echo "  rules  -> emptied $file (kept the symlink)"
+  else
+    rm "$file" || return 1
+    echo "  rules  -> removed $file (nothing else was in it)"
+  fi
+  changed=1
+}
+
+uninstall_skills() {  # $1 = skills dir
+  local dest="$1" dir target count=0
+  for dir in "$SRC"/skills/*/; do
+    target="$dest/$(basename "$dir")"
+    if [ -e "$target" ] || [ -L "$target" ]; then
+      backup_move "$target" || return 1
+      count=$((count + 1))
+    fi
+  done
+  if [ "$count" = 0 ]; then return 0; fi
+  echo "  skills -> removed $count from $dest"
+  changed=1
+}
+
+parse_args "$@"
+changed=0
+failed=0
+for entry in "${TOOLS[@]}"; do
+  IFS='|' read -r name _ rules skills <<< "$entry"
+  if [ -n "$ONLY" ] && [ "$ONLY" != "$name" ]; then continue; fi
+  echo "[$name]"
+  uninstall_rules "$rules" || failed=1
+  uninstall_skills "$skills" || failed=1
+done
+
+echo
+if [ -d "$BACKUP_DIR" ]; then echo "Backups of removed files: $BACKUP_DIR"; fi
+if [ "$failed" = 1 ]; then
+  echo "Finished with errors, see above." >&2
+  exit 1
+elif [ "$changed" = 1 ]; then
+  echo "Done. Restart each tool (new session) to load the changes."
+else
+  echo "Nothing to remove."
+fi

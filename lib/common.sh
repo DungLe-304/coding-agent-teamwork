@@ -88,3 +88,10 @@ strip_block() {  # Print the file without our block and without trailing blank l
     line == "" { blank = blank $0 "\n"; next }
     { printf "%s%s\n", blank, $0; blank = "" }' "$1"
 }
+
+has_block() {  # True if the file contains our block.
+  awk -v b="$MARK_BEGIN" '
+    { sub(/[ \t\r]+$/, "") }
+    $0 == b { found = 1 }
+    END { exit found ? 0 : 1 }' "$1"
+}

@@ -38,6 +38,7 @@ new_home() {  # new_home <tool-dir>...  Creates an isolated HOME and repo copy.
 all_tools() { new_home .claude .codex .gemini; }
 
 install() { "$BASH" "$RUN/install.sh" "$@"; }
+uninstall() { "$BASH" "$RUN/uninstall.sh" "$@"; }
 
 snapshot() {  # Lists every path under a directory, with checksums and link targets.
   (
@@ -265,6 +266,93 @@ test_personal_rules_containing_a_marker_are_rejected() {
   assert_fails install 2> "$WORK/$TEST/err"
   assert_has "$WORK/$TEST/err" "personal-rules.md"
   assert_absent "$HOME/.claude/CLAUDE.md"
+}
+
+# --- uninstall -------------------------------------------------------------
+
+test_uninstall_restores_original_rules() {
+  all_tools
+  printf '# Mine\n\nrule one\n\nrule two\n' > "$HOME/.claude/CLAUDE.md"
+  cp "$HOME/.claude/CLAUDE.md" "$WORK/$TEST/before"
+  echo "personal" > "$RUN/personal-rules.md"
+  install
+  uninstall
+  cmp "$HOME/.claude/CLAUDE.md" "$WORK/$TEST/before" || fail "rules differ from the original"
+}
+
+test_uninstall_removes_rules_files_that_only_held_the_block() {
+  all_tools
+  install
+  uninstall
+  assert_absent "$HOME/.claude/CLAUDE.md"
+  assert_absent "$HOME/.codex/AGENTS.md"
+  assert_absent "$HOME/.gemini/AGENTS.md"
+}
+
+test_uninstall_removes_only_our_skills() {
+  all_tools
+  install
+  mkdir -p "$HOME/.claude/skills/other"
+  echo "unrelated" > "$HOME/.claude/skills/other/SKILL.md"
+  uninstall
+  assert_eq "$(ls "$HOME/.claude/skills")" "other"
+  assert_eq "$(ls "$HOME/.agents/skills")" ""
+  assert_eq "$(ls "$HOME/.gemini/config/skills")" ""
+}
+
+test_uninstall_moves_skills_to_backup() {
+  new_home .claude
+  install
+  echo "my edit" >> "$HOME/.claude/skills/wrap-up/SKILL.md"
+  uninstall
+  backups > "$WORK/$TEST/list"
+  assert_has "$WORK/$TEST/list" ".claude/skills/wrap-up/SKILL.md"
+  assert_has "$(grep wrap-up "$WORK/$TEST/list")" "my edit"
+}
+
+test_uninstall_single_tool() {
+  all_tools
+  install
+  uninstall claude
+  assert_absent "$HOME/.claude/CLAUDE.md"
+  assert_exists "$HOME/.codex/AGENTS.md"
+  assert_skills "$HOME/.agents/skills"
+}
+
+test_uninstall_without_install_changes_nothing() {
+  all_tools
+  printf 'mine\n\n\n' > "$HOME/.claude/CLAUDE.md"
+  snapshot "$HOME" > "$WORK/$TEST/before"
+  uninstall
+  snapshot "$HOME" > "$WORK/$TEST/after"
+  cmp "$WORK/$TEST/before" "$WORK/$TEST/after" || fail "files were changed"
+}
+
+test_uninstall_leaves_file_with_missing_end_marker_alone() {
+  new_home .claude
+  printf 'top\n%s\nold\nprecious\n' "$BEGIN" > "$HOME/.claude/CLAUDE.md"
+  cp "$HOME/.claude/CLAUDE.md" "$WORK/$TEST/before"
+  assert_fails uninstall 2> "$WORK/$TEST/err"
+  cmp "$HOME/.claude/CLAUDE.md" "$WORK/$TEST/before" || fail "file was changed"
+  assert_has "$WORK/$TEST/err" "markers"
+}
+
+test_uninstall_keeps_symlinked_rules_file() {
+  new_home .claude dotfiles
+  : > "$HOME/dotfiles/CLAUDE.md"
+  ln -s "$HOME/dotfiles/CLAUDE.md" "$HOME/.claude/CLAUDE.md"
+  install
+  uninstall
+  [ -L "$HOME/.claude/CLAUDE.md" ] || fail "symlink was removed"
+  assert_eq "$(cat "$HOME/dotfiles/CLAUDE.md")" ""
+}
+
+test_uninstall_rejects_unknown_argument() {
+  all_tools
+  install
+  assert_fails uninstall cluade 2> "$WORK/$TEST/err"
+  assert_has "$WORK/$TEST/err" "unknown argument"
+  assert_exists "$HOME/.claude/CLAUDE.md"
 }
 
 # --- runner ----------------------------------------------------------------
