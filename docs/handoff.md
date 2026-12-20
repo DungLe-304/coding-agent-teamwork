@@ -1,13 +1,13 @@
 ---
-updated: 2026-12-19 23:40
+updated: 2026-12-19 23:41
 last_agent: Claude Code
 ---
 
 # Handoff
 
 ## Current objective
-None open. v1.0.0 is released, and `main` has one unreleased fix on top of it:
-https://github.com/DungLe-304/multi-agent-setup/releases/tag/v1.0.0
+None open. v1.0.1 is released from `main`:
+https://github.com/DungLe-304/multi-agent-setup/releases/tag/v1.0.1
 
 ## Done this session
 - `skills/project-setup/agents/openai.yaml`,
@@ -15,7 +15,7 @@ https://github.com/DungLe-304/multi-agent-setup/releases/tag/v1.0.0
   skills when asked
 - `tests/run.sh`: added `test_install_copies_codex_metadata` and
   `test_skills_have_the_same_invocation_policy_in_claude_and_codex`
-- `README.md`, `CHANGELOG.md` (under `[Unreleased]`), `docs/ideas.md`: updated
+- `README.md`, `CHANGELOG.md` (1.0.1), `docs/ideas.md`: updated
 - Deleted the merged local `v1.0` branch
 
 ## Modified / uncommitted files
@@ -33,8 +33,7 @@ passed on the fix (`38dc230`).
 
 ## Next steps
 1. In a new Codex session, check that `$project-setup` is still offered when
-   typing `$`, and that Codex does not start it without being asked.
-2. If that works, ask the user about releasing v1.0.1: in `CHANGELOG.md`, move
-   the `[Unreleased]` entry under `## [1.0.1] - <date>`, commit, push, wait for
-   CI, tag `v1.0.1`, and publish a GitHub release with that section as notes.
-3. Ask the user which item from `docs/ideas.md` comes next.
+   typing `$`, and that Codex does not start it without being asked. If it does,
+   compare `skills/project-setup/agents/openai.yaml` with
+   https://developers.openai.com/codex/skills.
+2. Ask the user which item from `docs/ideas.md` comes next.
