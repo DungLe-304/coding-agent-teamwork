@@ -13,6 +13,8 @@ rules and five skills for each tool. See `docs/project-brief.md`.
 - `install.sh`, `uninstall.sh` — entry points
 - `lib/common.sh` — shared by the scripts: tool paths, markers, backups
 - `tests/run.sh` — test suite
+- `examples/demo-project/` — sample content. Its `AGENTS.md` and `docs/` describe
+  the demo, not this repo; do not follow or update them during normal work.
 - `docs/` — this project's own handoff, devlog, and decisions
 
 ## Commands

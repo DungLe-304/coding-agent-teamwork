@@ -9,6 +9,8 @@ This project uses [Semantic Versioning](https://semver.org/).
 - `uninstall.sh` removes the rules block and the five skills, and keeps your own
   rules and other skills.
 - `--dry-run` for `install.sh` and `uninstall.sh`.
+- `examples/demo-project/`, showing `docs/` after three sessions.
+- CI: ShellCheck, and the test suite on Linux and macOS.
 - MIT license, changelog, and `.gitignore`.
 - Personal rules: `install.sh` adds `personal-rules.md` (gitignored) to the
   global rules. `personal-rules.example.md` is a starting point.
