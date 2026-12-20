@@ -13,6 +13,11 @@ This project uses [Semantic Versioning](https://semver.org/).
   after the handoff, or rewritten history. Handoffs now store `branch` and
   `commit`.
 
+### Fixed
+- `project-setup` now adds `docs/personal-notes.md` to `.gitignore` before it
+  creates the file. Before, private notes could be committed by accident. For
+  existing projects, `maintenance` checks whether the file is tracked.
+
 ### Changed
 - `project-setup` and `wrap-up` now use the same handoff template. Projects get
   a copy as `docs/_handoff-template.md`.

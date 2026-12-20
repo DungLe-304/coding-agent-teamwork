@@ -139,8 +139,10 @@ notes and a graph view.
 
 **Should I commit `docs/`?**
 Yes, that is how the next agent, or you on another computer, gets the context.
-In a public repo, remember that everyone can read it. Add
-`docs/personal-notes.md` to `.gitignore` if you keep private notes there.
+In a public repo, remember that everyone can read it. Only
+`docs/personal-notes.md` stays on your computer: `project-setup` adds it to
+`.gitignore`. If you set up a project with v1.0, run the `maintenance` skill to
+check that it is not committed.
 
 **Can two agents work at the same time?**
 Not in the same checkout. The handoff assumes one agent at a time.

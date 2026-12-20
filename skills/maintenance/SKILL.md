@@ -18,5 +18,9 @@ disable-model-invocation: true
    `status: superseded` and link to the replacement.
 4. **handoff.md** — check it still matches `git status` and is not stale
    (step 4 of the start-session skill).
-5. Show the user a summary of proposed changes and wait for approval before
+5. **Personal notes** — `docs/personal-notes.md` should be in `.gitignore`. If
+   `git ls-files docs/personal-notes.md` shows that it is tracked, offer to run
+   `git rm --cached docs/personal-notes.md`, which keeps the file on disk. Tell
+   the user that earlier commits still contain it.
+6. Show the user a summary of proposed changes and wait for approval before
    saving.

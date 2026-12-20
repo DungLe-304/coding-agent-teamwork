@@ -55,7 +55,17 @@ Sections:
 - (none yet)
 ```
 
-## Step 4 — Create docs/ as an Obsidian vault
+## Step 4 — Update .gitignore
+Do this before creating docs/, so that private notes are never committed.
+Append (create the file if missing):
+```
+docs/.obsidian/workspace*.json
+docs/personal-notes.md
+```
+If `git ls-files docs/personal-notes.md` shows that the file is already tracked,
+tell me: ignoring it is not enough then.
+
+## Step 5 — Create docs/ as an Obsidian vault
 Use Obsidian-flavored Markdown: YAML frontmatter, `[[wikilinks]]` between
 related notes, `#tags` sparingly.
 
@@ -69,16 +79,12 @@ related notes, `#tags` sparingly.
   (proposed | accepted | superseded); sections: Context, Options considered,
   Decision, Reasoning, Consequences
 - `docs/ideas.md` — loose backlog
-- `docs/personal-notes.md` — for the user only; header line says agents may
-  read but never edit
+- `docs/personal-notes.md` — for the user only, not committed; header line says
+  agents may read but never edit
 
-## Step 5 — Git hygiene
-Append to `.gitignore` (create if missing):
-```
-docs/.obsidian/workspace*.json
-```
-Do NOT create GEMINI.md. Do not commit; suggest a commit message instead.
+Do NOT create GEMINI.md.
 
 ## Step 6 — Report
+Do not commit; suggest a commit message instead.
 List every file created, show AGENTS.md in full, and remind the user to open
 `docs/` as an Obsidian vault.

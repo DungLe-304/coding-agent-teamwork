@@ -302,6 +302,19 @@ test_global_rules_include_the_milestone_rule() {
   assert_has "$HOME/.claude/CLAUDE.md" "status: in progress"
 }
 
+test_personal_notes_are_ignored_before_they_are_created() {
+  local skill="$REPO/skills/project-setup/SKILL.md" ignore create
+  ignore="$(grep -nx 'docs/personal-notes.md' "$skill" | cut -d: -f1)"
+  create="$(grep -n '^- `docs/personal-notes.md`' "$skill" | cut -d: -f1)"
+  [ -n "$ignore" ] || fail "project-setup does not add docs/personal-notes.md to .gitignore"
+  [ "$ignore" -lt "$create" ] || fail "project-setup ignores the file after creating it"
+}
+
+test_demo_project_does_not_contain_personal_notes() {
+  assert_absent "$REPO/examples/demo-project/docs/personal-notes.md"
+  grep -qx 'docs/personal-notes.md' "$REPO/examples/demo-project/.gitignore" || fail "not ignored in the demo"
+}
+
 # --- stale handoff check ---------------------------------------------------
 # These run the commands exactly as written in the start-session skill.
 
