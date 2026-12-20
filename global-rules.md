@@ -24,7 +24,7 @@ also an Obsidian vault (state, history, decisions).
 ### Hard rules
 - Never write session state (progress, next steps, bugs) into AGENTS.md or
   CLAUDE.md. Session state goes in `docs/handoff.md` and `docs/devlog/`.
-- Never create GEMINI.md (it overrides AGENTS.md in Antigravity).
+- Never create GEMINI.md. Antigravity reads AGENTS.md, and would load both files.
 - Never edit files I mark as personal (e.g. `docs/personal-notes.md`).
 - Assume only one agent edits a repo at a time; if `docs/handoff.md` says
   another agent left work uncommitted, tell me before changing those files.

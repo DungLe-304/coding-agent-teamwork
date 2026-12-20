@@ -20,6 +20,8 @@ This project uses [Semantic Versioning](https://semver.org/).
   skipped instead of backed up again.
 
 ### Fixed
+- The global rules gave a wrong reason for avoiding `GEMINI.md`. Antigravity
+  combines it with `AGENTS.md`; it does not override it.
 - A rules file whose END marker is missing is now left alone and reported.
   Before, everything after the BEGIN marker was removed.
 - A symlinked rules file stays a symlink.
