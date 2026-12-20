@@ -9,11 +9,12 @@ SRC="$(cd "$(dirname "$0")" && pwd)"
 
 usage() {
   cat <<'USAGE'
-Usage: ./uninstall.sh [claude | codex | antigravity]
+Usage: ./uninstall.sh [--dry-run] [claude | codex | antigravity]
 
 Removes the global rules and skills from every tool, or only from the tool
 you name. Project files (AGENTS.md, docs/) are never touched.
 
+  --dry-run    show what would change, without changing anything
   -h, --help   show this help
 USAGE
 }
@@ -26,14 +27,14 @@ uninstall_rules() {  # $1 = rules file
   own="$(strip_block "$file")" || return 1
   backup_copy "$file" || return 1
   if [ -n "$own" ]; then
-    printf '%s\n' "$own" > "$file" || return 1
-    echo "  rules  -> removed our block from $file"
+    write_file "$file" "$own" || return 1
+    report "rules  -> removed our block from $file"
   elif [ -L "$file" ]; then
-    : > "$file" || return 1
-    echo "  rules  -> emptied $file (kept the symlink)"
+    write_file "$file" "" || return 1
+    report "rules  -> emptied $file (kept the symlink)"
   else
-    rm "$file" || return 1
-    echo "  rules  -> removed $file (nothing else was in it)"
+    change rm "$file" || return 1
+    report "rules  -> removed $file (nothing else was in it)"
   fi
   changed=1
 }
@@ -48,7 +49,7 @@ uninstall_skills() {  # $1 = skills dir
     fi
   done
   if [ "$count" = 0 ]; then return 0; fi
-  echo "  skills -> removed $count from $dest"
+  report "skills -> removed $count from $dest"
   changed=1
 }
 
@@ -68,6 +69,8 @@ if [ -d "$BACKUP_DIR" ]; then echo "Backups of removed files: $BACKUP_DIR"; fi
 if [ "$failed" = 1 ]; then
   echo "Finished with errors, see above." >&2
   exit 1
+elif [ "$DRY_RUN" = 1 ]; then
+  echo "Dry run: nothing was changed."
 elif [ "$changed" = 1 ]; then
   echo "Done. Restart each tool (new session) to load the changes."
 else

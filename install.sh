@@ -10,13 +10,14 @@ SRC="$(cd "$(dirname "$0")" && pwd)"
 
 usage() {
   cat <<'USAGE'
-Usage: ./install.sh [claude | codex | antigravity]
+Usage: ./install.sh [--dry-run] [claude | codex | antigravity]
 
 Installs the global rules and skills for every tool found on this machine,
 or only for the tool you name.
 
 Your own additions go in personal-rules.md (see personal-rules.example.md).
 
+  --dry-run    show what would change, without changing anything
   -h, --help   show this help
 USAGE
 }
@@ -38,19 +39,18 @@ install_rules() {  # $1 = target rules file
     own="$(strip_block "$file")" || return 1
     if [ -n "$own" ]; then new="$own"$'\n\n'"$new"; fi
     if [ "$new" = "$(cat "$file")" ]; then
-      echo "  rules  -> $file (unchanged)"
+      report "rules  -> $file (unchanged)"
       return 0
     fi
     backup_copy "$file" || return 1
   fi
-  # Write in place instead of mv, so a symlinked rules file stays a symlink.
-  printf '%s\n' "$new" > "$file" || return 1
-  echo "  rules  -> $file"
+  write_file "$file" "$new" || return 1
+  report "rules  -> $file"
 }
 
 install_skills() {  # $1 = target skills dir
   local dest="$1" dir name target updated=0 unchanged=0
-  mkdir -p "$dest" || return 1
+  change mkdir -p "$dest" || return 1
   for dir in "$SRC"/skills/*/; do
     dir="${dir%/}"
     name="$(basename "$dir")"
@@ -62,10 +62,10 @@ install_skills() {  # $1 = target skills dir
       fi
       backup_move "$target" || return 1
     fi
-    cp -R "$dir" "$target" || return 1
+    change cp -R "$dir" "$target" || return 1
     updated=$((updated + 1))
   done
-  echo "  skills -> $dest ($updated installed, $unchanged unchanged)"
+  report "skills -> $dest ($updated installed, $unchanged unchanged)"
 }
 
 parse_args "$@"
@@ -96,6 +96,8 @@ if [ -d "$BACKUP_DIR" ]; then echo "Backups of replaced files: $BACKUP_DIR"; fi
 if [ "$failed" = 1 ]; then
   echo "Finished with errors, see above." >&2
   exit 1
+elif [ "$DRY_RUN" = 1 ]; then
+  echo "Dry run: nothing was changed."
 elif [ "$found" = 1 ]; then
   echo "Done. Restart each tool (new session) to load the changes."
 else

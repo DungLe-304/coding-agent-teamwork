@@ -23,11 +23,13 @@ done
 unset n
 
 ONLY=""
+DRY_RUN=0
 
-parse_args() {  # Sets ONLY. Needs a usage() function in the calling script.
+parse_args() {  # Sets ONLY and DRY_RUN. Needs a usage() function in the calling script.
   while [ $# -gt 0 ]; do
     case "$1" in
       -h|--help) usage; exit 0 ;;
+      --dry-run) DRY_RUN=1 ;;
       claude|codex|antigravity)
         if [ -n "$ONLY" ]; then
           echo "error: name one tool, or none for all of them" >&2
@@ -43,6 +45,24 @@ parse_args() {  # Sets ONLY. Needs a usage() function in the calling script.
   done
 }
 
+# Every change to the disk goes through the functions below, so --dry-run only
+# has to be handled here.
+
+change() {  # Run a command that modifies files, unless this is a dry run.
+  if [ "$DRY_RUN" = 1 ]; then return 0; fi
+  "$@"
+}
+
+write_file() {  # write_file <path> <content>
+  # In place instead of mv, so a symlinked rules file stays a symlink.
+  if [ "$DRY_RUN" = 1 ]; then return 0; fi
+  printf '%s\n' "$2" > "$1"
+}
+
+report() {  # Print one line about a change.
+  if [ "$DRY_RUN" = 1 ]; then echo "  (dry run) $*"; else echo "  $*"; fi
+}
+
 backup_path() {  # Backups mirror the layout of HOME.
   echo "$BACKUP_DIR/${1#"$HOME"/}"
 }
@@ -50,13 +70,13 @@ backup_path() {  # Backups mirror the layout of HOME.
 backup_copy() {  # Copy a file into the backup dir.
   local dest
   dest="$(backup_path "$1")"
-  mkdir -p "$(dirname "$dest")" && cp "$1" "$dest"
+  change mkdir -p "$(dirname "$dest")" && change cp "$1" "$dest"
 }
 
 backup_move() {  # Move a skill out of the skills dir, so no tool loads duplicates.
   local dest
   dest="$(backup_path "$1")"
-  mkdir -p "$(dirname "$dest")" && mv "$1" "$dest"
+  change mkdir -p "$(dirname "$dest")" && change mv "$1" "$dest"
 }
 
 markers_ok() {  # True if every BEGIN in the file has its END, in order.

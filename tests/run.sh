@@ -355,6 +355,56 @@ test_uninstall_rejects_unknown_argument() {
   assert_exists "$HOME/.claude/CLAUDE.md"
 }
 
+# --- dry run ---------------------------------------------------------------
+
+assert_dry_run_changes_nothing() {  # assert_dry_run_changes_nothing <command> [arg]...
+  snapshot "$HOME" > "$WORK/$TEST/before"
+  "$@" --dry-run > "$WORK/$TEST/out"
+  snapshot "$HOME" > "$WORK/$TEST/after"
+  diff "$WORK/$TEST/before" "$WORK/$TEST/after" || fail "dry run changed files"
+  assert_has "$WORK/$TEST/out" "Dry run: nothing was changed."
+}
+
+test_dry_run_install_on_fresh_home() {
+  all_tools
+  assert_dry_run_changes_nothing install
+  assert_has "$WORK/$TEST/out" ".claude/CLAUDE.md"
+  assert_has "$WORK/$TEST/out" "5 installed"
+}
+
+test_dry_run_install_over_existing_files() {
+  all_tools
+  printf 'mine\n' > "$HOME/.claude/CLAUDE.md"
+  mkdir -p "$HOME/.claude/skills/wrap-up"
+  echo "user version" > "$HOME/.claude/skills/wrap-up/SKILL.md"
+  assert_dry_run_changes_nothing install
+  assert_dry_run_changes_nothing install claude
+}
+
+test_dry_run_uninstall() {
+  all_tools
+  printf 'mine\n' > "$HOME/.claude/CLAUDE.md"
+  install
+  assert_dry_run_changes_nothing uninstall
+  assert_has "$WORK/$TEST/out" "removed 5 from"
+  assert_dry_run_changes_nothing uninstall codex
+}
+
+test_dry_run_flag_works_before_the_tool_name() {
+  all_tools
+  install --dry-run claude > "$WORK/$TEST/out"
+  assert_has "$WORK/$TEST/out" "[claude]"
+  assert_lacks "$WORK/$TEST/out" "[codex]"
+  assert_absent "$HOME/.claude/CLAUDE.md"
+}
+
+test_dry_run_reports_broken_markers() {
+  new_home .claude
+  printf '%s\nprecious\n' "$BEGIN" > "$HOME/.claude/CLAUDE.md"
+  assert_fails install --dry-run 2> "$WORK/$TEST/err"
+  assert_has "$WORK/$TEST/err" "markers"
+}
+
 # --- runner ----------------------------------------------------------------
 
 fingerprint_real_home() {
