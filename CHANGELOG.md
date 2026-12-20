@@ -8,6 +8,12 @@ This project uses [Semantic Versioning](https://semver.org/).
 ### Fixed
 - The installer and uninstaller move retired skill folders to backup when a
   skill is renamed. Dry runs report the folders they would move.
+- `wrap-up` describes the repository as it will be after the suggested commit.
+  Before, the handoff listed files as uncommitted and "commit" as the next step,
+  which was wrong as soon as you committed. For existing projects, `maintenance`
+  proposes the new Session protocol line.
+- The English rule in `personal-rules.example.md` says that it replaces the
+  general language rule. Before, the two contradicted each other.
 
 ## [1.1.0] - 2026-12-20
 

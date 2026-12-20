@@ -13,6 +13,9 @@ Stop all new feature work. Then:
    - Keep every section, in order. Write "None." if there is nothing to say.
    - Fill in every frontmatter field. `last_agent` is your own name, and
      `status` is `wrapped up`. Only this skill sets that status.
+   - Describe the repo as it will be after the suggested commit. Under
+     Modified / uncommitted files, list only what that commit leaves out, with
+     the reason, or write "None." Do not list the commit itself as a next step.
    - Next steps must be specific enough that a different agent can continue with
      zero guesswork.
    - If the project has no `docs/_handoff-template.md`, copy it from

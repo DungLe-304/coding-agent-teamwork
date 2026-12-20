@@ -302,6 +302,14 @@ test_global_rules_include_the_milestone_rule() {
   assert_has "$HOME/.claude/CLAUDE.md" "status: in progress"
 }
 
+test_wrap_up_describes_the_state_after_the_commit() {
+  local f
+  for f in skills/wrap-up/SKILL.md skills/project-setup/SKILL.md; do
+    tr -s ' \n' ' ' < "$REPO/$f" > "$WORK/$TEST/text"  # ignore line breaks
+    assert_has "$WORK/$TEST/text" "as it will be after the suggested commit"
+  done
+}
+
 test_personal_notes_are_ignored_before_they_are_created() {
   local skill="$REPO/skills/project-setup/SKILL.md" ignore create
   ignore="$(grep -nx 'docs/personal-notes.md' "$skill" | cut -d: -f1)"
@@ -558,6 +566,7 @@ test_language_rule_is_neutral_unless_set_in_personal_rules() {
   cp "$RUN/personal-rules.example.md" "$RUN/personal-rules.md"
   install
   assert_has "$HOME/.claude/CLAUDE.md" "always in English"
+  assert_has "$HOME/.claude/CLAUDE.md" "replaces the general language rule"
 }
 
 test_personal_rules_changes_are_picked_up() {
