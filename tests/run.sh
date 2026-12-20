@@ -226,6 +226,28 @@ test_install_help_changes_nothing() {
   assert_absent "$HOME/.claude/CLAUDE.md"
 }
 
+test_install_copies_codex_metadata() {
+  new_home .codex
+  install
+  local s
+  for s in project-setup maintenance; do
+    assert_has "$HOME/.agents/skills/$s/agents/openai.yaml" "allow_implicit_invocation: false"
+  done
+}
+
+# --- skills ----------------------------------------------------------------
+
+test_skills_have_the_same_invocation_policy_in_claude_and_codex() {
+  local s claude codex
+  for s in $SKILLS; do
+    claude=auto
+    codex=auto
+    if grep -qx 'disable-model-invocation: true' "$REPO/skills/$s/SKILL.md"; then claude=manual; fi
+    if grep -qx '  allow_implicit_invocation: false' "$REPO/skills/$s/agents/openai.yaml" 2>/dev/null; then codex=manual; fi
+    [ "$claude" = "$codex" ] || fail "$s is $claude in Claude Code (SKILL.md) but $codex in Codex (agents/openai.yaml)"
+  done
+}
+
 # --- personal rules --------------------------------------------------------
 
 test_personal_rules_are_added_inside_the_block() {

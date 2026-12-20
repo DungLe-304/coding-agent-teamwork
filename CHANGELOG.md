@@ -5,6 +5,11 @@ This project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- Codex no longer starts `project-setup` and `maintenance` on its own. They now
+  include `agents/openai.yaml`, which Codex reads instead of
+  `disable-model-invocation`.
+
 ## [1.0.0] - 2026-12-19
 
 ### Added

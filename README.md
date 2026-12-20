@@ -123,9 +123,9 @@ How to run one:
 | OpenAI Codex | `$wrap-up`, or pick it from `/skills` | "wrap up" |
 | Google Antigravity | `/wrap-up` | "wrap up" |
 
-In Claude Code, `project-setup` and `maintenance` only run when you type their
-name. Codex does not use that setting, so it may suggest them on its own. Both
-ask before they overwrite anything.
+In Claude Code and Codex, `project-setup` and `maintenance` only run when you
+call them by name. Antigravity has no such setting, so it may start them on its
+own. Both ask before they overwrite anything.
 
 ## FAQ
 
