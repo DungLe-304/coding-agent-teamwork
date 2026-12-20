@@ -6,6 +6,7 @@ This project uses [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- README with setup guide, tool paths, FAQ, comparison, and limitations.
 - `uninstall.sh` removes the rules block and the five skills, and keeps your own
   rules and other skills.
 - `--dry-run` for `install.sh` and `uninstall.sh`.

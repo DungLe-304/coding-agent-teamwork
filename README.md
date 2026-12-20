@@ -1,0 +1,206 @@
+# multi-agent-setup
+
+Let Claude Code, OpenAI Codex, and Google Antigravity continue each other's
+work on the same repository.
+
+Plain Markdown files, two Bash scripts, no dependencies.
+
+## The problem
+
+You are halfway through a task in Claude Code and hit your usage limit. You
+open the same repo in Codex, and it knows nothing: not the goal, not what was
+just changed, not the approach you rejected an hour ago. So you explain it all
+again.
+
+Chat history stays inside each tool. The repository is the one thing they all
+share, so this setup keeps the context there:
+
+- **`AGENTS.md`** holds the project rules, which rarely change.
+- **`docs/`** holds the current state, a daily log, and past decisions. It is
+  also an [Obsidian](https://obsidian.md) vault, so you can read and link the
+  notes yourself.
+
+Both are committed with the code. When you stop, you say "wrap up" and the
+agent writes a handoff. The next agent, whichever tool it runs in, reads the
+handoff and continues.
+
+## How it works
+
+```mermaid
+flowchart TB
+    subgraph machine["Once per machine: install.sh"]
+        S["global-rules.md<br/>+ personal-rules.md<br/>+ 5 skills"]
+    end
+    S --> C["Claude Code"]
+    S --> X["OpenAI Codex"]
+    S --> A["Google Antigravity"]
+    subgraph repo["In each project, committed with the code"]
+        R["AGENTS.md<br/>rules"]
+        H["docs/handoff.md<br/>current state"]
+        L["docs/devlog/<br/>daily log"]
+        D["docs/decisions/<br/>what was decided and why"]
+    end
+    C <--> repo
+    X <--> repo
+    A <--> repo
+```
+
+[examples/demo-project](examples/demo-project/) shows what these files look like
+after three sessions with three different agents. Its
+[handoff](examples/demo-project/docs/handoff.md) is the best place to start.
+
+## Quick start
+
+You need macOS or Linux, and at least one of the three tools, run at least once.
+
+**1. Install for every tool found on your machine**
+
+```bash
+git clone https://github.com/DungLe-304/multi-agent-setup.git
+cd multi-agent-setup
+./install.sh --dry-run   # optional: see what would change
+./install.sh
+```
+
+Then start a new session in each tool so it loads the changes.
+
+**2. Set up a project.** Open your repo in Claude Code or Antigravity and type
+`/project-setup`, or in Codex `$project-setup`. The agent looks at the repo,
+asks about anything it cannot work out, and creates `AGENTS.md`, `CLAUDE.md`,
+and `docs/`.
+
+**3. Work, then hand off.** Say "wrap up" before you stop. In the next tool,
+say "start session".
+
+### Options
+
+| Command | What it does |
+|---|---|
+| `./install.sh` | Install for every tool found. Run it again after `git pull` to update. |
+| `./install.sh codex` | Only one tool: `claude`, `codex`, or `antigravity` |
+| `./install.sh --dry-run` | Show what would change, without changing anything |
+| `./uninstall.sh` | Remove the rules and the skills. Also takes a tool name and `--dry-run`. |
+
+### Personal rules
+
+For rules of your own in every tool, such as your preferred language:
+
+```bash
+cp personal-rules.example.md personal-rules.md   # then edit it
+./install.sh
+```
+
+`personal-rules.md` is gitignored, so `git pull` never touches it.
+
+## Where files are installed
+
+| Tool | Global rules | Skills |
+|---|---|---|
+| Claude Code | `~/.claude/CLAUDE.md` | `~/.claude/skills/` |
+| OpenAI Codex | `~/.codex/AGENTS.md` | `~/.agents/skills/` |
+| Google Antigravity | `~/.gemini/AGENTS.md` | `~/.gemini/config/skills/` |
+
+The rules go between two marker lines,
+`<!-- BEGIN multi-agent-setup -->` and `<!-- END multi-agent-setup -->`.
+Everything outside them is yours and is kept. Before a file is changed or
+removed, a copy goes to `~/.multi-agent-setup-backups/<date-time>/`.
+
+## Skills
+
+| Skill | What it does | When |
+|---|---|---|
+| `project-setup` | Creates `AGENTS.md`, `CLAUDE.md`, and `docs/` | Once per project |
+| `start-session` | Reads the handoff, checks `git status`, proposes the next step | Start of a session |
+| `wrap-up` | Rewrites the handoff, updates the daily log, suggests a commit | End of a session |
+| `log-decision` | Records a decision with its alternatives and reasons | After an important choice |
+| `maintenance` | Cleans up old notes and outdated rules | Every week or two |
+
+How to run one:
+
+| Tool | Type | Or say |
+|---|---|---|
+| Claude Code | `/wrap-up` | "wrap up" |
+| OpenAI Codex | `$wrap-up`, or pick it from `/skills` | "wrap up" |
+| Google Antigravity | `/wrap-up` | "wrap up" |
+
+In Claude Code, `project-setup` and `maintenance` only run when you type their
+name. Codex does not use that setting, so it may suggest them on its own. Both
+ask before they overwrite anything.
+
+## FAQ
+
+**Will this overwrite my own CLAUDE.md or AGENTS.md?**
+No. The installer only manages the part between its markers. If a marker is
+missing, it leaves the file alone and tells you how to fix it.
+
+**Do I need Obsidian?**
+No. The notes are ordinary Markdown. Obsidian only adds clickable links between
+notes and a graph view.
+
+**Should I commit `docs/`?**
+Yes, that is how the next agent, or you on another computer, gets the context.
+In a public repo, remember that everyone can read it. Add
+`docs/personal-notes.md` to `.gitignore` if you keep private notes there.
+
+**Can two agents work at the same time?**
+Not in the same checkout. The handoff assumes one agent at a time.
+
+**Why is there no GEMINI.md?**
+Antigravity reads `AGENTS.md`. It would load a `GEMINI.md` as well, so you would
+have two sets of rules to keep in sync.
+
+**Codex ignores the rules. Why?**
+If `~/.codex/AGENTS.override.md` exists, Codex reads it instead of
+`~/.codex/AGENTS.md`.
+
+**What if I forget to wrap up?**
+The next agent still has `AGENTS.md`, the last handoff, and git history.
+`start-session` compares the handoff with `git status` and points out changes
+it does not mention.
+
+## Compared with similar projects
+
+These solve related problems, and you may want one of them instead. Details are
+from their READMEs in December 2026.
+
+| | multi-agent-setup | [obsidian-second-brain](https://github.com/eugeniughelbur/obsidian-second-brain) | [Ruler](https://github.com/intellectronica/ruler) |
+|---|---|---|---|
+| Main purpose | Hand off work on one repo between agents | Long-term memory in a personal Obsidian vault | Keep one set of rules in sync across many agents |
+| Where context lives | In the project repo, next to the code | In your vault; its Crew feature keeps a shared log in any folder | In `.ruler/`, copied to each agent's own files |
+| Tracks progress and decisions | Yes | Yes, plus research, web and PDF import, and search | No, rules and configuration only |
+| Supported agents | 3 | 8 | 30 or so |
+| Background agents | None | Optional scheduled agents | None |
+| Needs | Bash | Python for many features | Node.js |
+
+- Choose **obsidian-second-brain** if you want a knowledge base that covers your
+  whole life or job, not one repository.
+- Choose **Ruler** if you use many different agents, or also need to share MCP
+  server settings.
+
+## Limitations
+
+- **No Windows support yet.** WSL should behave like Linux, but it is untested.
+- **Agents follow the rules because they are told to.** Nothing enforces them.
+  Skim the handoff before you switch tools.
+- **Only the default config folders are supported.** Custom locations set with
+  variables such as `CODEX_HOME` are ignored.
+- **Antigravity also reads `~/.agents/skills/`**, the folder used for Codex. If
+  you uninstall only `antigravity`, it can still see the skills installed for
+  Codex.
+- **Skills are matched by name.** If you already have a skill called, for
+  example, `maintenance`, the installer replaces it and puts yours in the backup
+  folder.
+
+## Development
+
+```bash
+tests/run.sh   # uses temporary home folders, never your real one
+shellcheck -x install.sh uninstall.sh lib/common.sh tests/run.sh
+```
+
+The project uses its own setup: see [AGENTS.md](AGENTS.md) for the rules and
+[docs/decisions](docs/decisions/) for the reasons behind the design.
+
+## License
+
+[MIT](LICENSE)
