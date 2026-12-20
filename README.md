@@ -20,9 +20,10 @@ share, so this setup keeps the context there:
   also an [Obsidian](https://obsidian.md) vault, so you can read and link the
   notes yourself.
 
-Both are committed with the code. When you stop, you say "wrap up" and the
-agent writes a handoff. The next agent, whichever tool it runs in, reads the
-handoff and continues.
+Both are committed with the code. The agent updates a short handoff after each
+finished step, so there is one even if you run out of usage mid-task. When you
+stop on your own terms, you say "wrap up" and it writes a complete one. The next
+agent, whichever tool it runs in, reads the handoff and continues.
 
 ## How it works
 
@@ -111,7 +112,7 @@ removed, a copy goes to `~/.multi-agent-setup-backups/<date-time>/`.
 | Skill | What it does | When |
 |---|---|---|
 | `project-setup` | Creates `AGENTS.md`, `CLAUDE.md`, and `docs/` | Once per project |
-| `start-session` | Reads the handoff, checks `git status`, proposes the next step | Start of a session |
+| `start-session` | Reads the handoff, checks whether it is stale, proposes the next step | Start of a session |
 | `wrap-up` | Rewrites the handoff, updates the daily log, suggests a commit | End of a session |
 | `log-decision` | Records a decision with its alternatives and reasons | After an important choice |
 | `maintenance` | Cleans up old notes and outdated rules | Every week or two |
@@ -156,10 +157,15 @@ have two sets of rules to keep in sync.
 If `~/.codex/AGENTS.override.md` exists, Codex reads it instead of
 `~/.codex/AGENTS.md`.
 
-**What if I forget to wrap up?**
-The next agent still has `AGENTS.md`, the last handoff, and git history.
-`start-session` compares the handoff with `git status` and points out changes
-it does not mention.
+**What if I run out of usage before I wrap up, or forget to?**
+Agents are told to update the handoff after every finished step, so it should be
+at most one step behind. It is marked `in progress` until you wrap up, so the next
+agent knows the session was cut off. `start-session` also warns about uncommitted
+changes and later commits that the handoff does not cover.
+
+**How do I update a project I set up with an older version?**
+Run `git pull` and `./install.sh` in this repo, then the `maintenance` skill in
+your project. It proposes the new lines for the project's `AGENTS.md`.
 
 ## Compared with similar projects
 

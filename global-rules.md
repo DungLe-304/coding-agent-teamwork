@@ -12,8 +12,8 @@ also an Obsidian vault (state, history, decisions).
 
 ### If the project already has AGENTS.md with a "Session protocol"
 - Follow that protocol. It overrides the defaults below, except for milestones.
-- Milestones, if `docs/handoff.md` exists: after each finished step, and before
-  each commit, briefly update it in place. Set `status: in progress` and refresh
+- Milestones, only if `docs/handoff.md` exists: after each finished step, and
+  before each commit, briefly update it in place. Set `status: in progress` and refresh
   what is done, what is uncommitted, and the next steps. I may run out of usage
   at any moment, so do not wait for "wrap up". This applies even if the project
   has an older protocol that does not mention milestones.
