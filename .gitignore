@@ -1,0 +1,8 @@
+.DS_Store
+
+# Your own additions to the global rules (see personal-rules.example.md)
+/personal-rules.md
+
+# Private notes and per-machine Obsidian state
+/docs/personal-notes.md
+/docs/.obsidian/workspace*.json
