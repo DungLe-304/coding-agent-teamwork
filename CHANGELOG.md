@@ -5,6 +5,8 @@ This project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-19
+
 ### Added
 - README with setup guide, tool paths, FAQ, comparison, and limitations.
 - `uninstall.sh` removes the rules block and the five skills, and keeps your own
