@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-20 01:34
+updated: 2026-12-20 01:46
 last_agent: Claude Code
 status: wrapped up
 branch: main
-commit: 9959c35
+commit: 57c2a5f
 ---
 
 # Handoff
@@ -22,13 +22,15 @@ None. v1.1.1 is released, and no feature is in progress.
 - Tagged `9959c35` as v1.1.1 and published it on GitHub, marked as latest.
 - Ran `./install.sh` on the user's Mac. It updated `project-setup` and `wrap-up`
   for all three tools.
+- Deleted the merged branches `retired-skills` (local and GitHub) and `v1.1` (local).
+  `main` is the only branch left.
 
 ## Modified / uncommitted files
 None.
 
 ## Test/build status
 - `/bin/bash tests/run.sh`: 68 passed, 0 failed (bash 3.2.57).
-- CI passed on `9959c35`: ShellCheck, and the tests on Ubuntu and macOS.
+- CI passed on `9959c35` and `57c2a5f`: ShellCheck, and the tests on Ubuntu and macOS.
 
 ## Blockers and known issues
 - Sessions that were open during the install still use the old `wrap-up` text. Start
