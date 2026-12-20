@@ -1,0 +1,90 @@
+# shellcheck shell=bash
+# Shared by install.sh and uninstall.sh. Must work on macOS bash 3.2 and Linux.
+
+MARK_BEGIN="<!-- BEGIN multi-agent-setup -->"
+MARK_END="<!-- END multi-agent-setup -->"
+
+# shellcheck disable=SC2034  # used by the scripts that source this file
+# tool | config home (must exist) | global rules file | global skills dir
+TOOLS=(
+  "claude|$HOME/.claude|$HOME/.claude/CLAUDE.md|$HOME/.claude/skills"
+  "codex|$HOME/.codex|$HOME/.codex/AGENTS.md|$HOME/.agents/skills"
+  "antigravity|$HOME/.gemini|$HOME/.gemini/AGENTS.md|$HOME/.gemini/config/skills"
+)
+
+# One backup dir per run, even when two runs start in the same second.
+BACKUP_BASE="$HOME/.multi-agent-setup-backups/$(date +%Y%m%d-%H%M%S)"
+BACKUP_DIR="$BACKUP_BASE"
+n=1
+while [ -e "$BACKUP_DIR" ]; do
+  n=$((n + 1))
+  BACKUP_DIR="$BACKUP_BASE-$n"
+done
+unset n
+
+ONLY=""
+
+parse_args() {  # Sets ONLY. Needs a usage() function in the calling script.
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      -h|--help) usage; exit 0 ;;
+      claude|codex|antigravity)
+        if [ -n "$ONLY" ]; then
+          echo "error: name one tool, or none for all of them" >&2
+          exit 2
+        fi
+        ONLY="$1" ;;
+      *)
+        echo "error: unknown argument: $1" >&2
+        usage >&2
+        exit 2 ;;
+    esac
+    shift
+  done
+}
+
+backup_path() {  # Backups mirror the layout of HOME.
+  echo "$BACKUP_DIR/${1#"$HOME"/}"
+}
+
+backup_copy() {  # Copy a file into the backup dir.
+  local dest
+  dest="$(backup_path "$1")"
+  mkdir -p "$(dirname "$dest")" && cp "$1" "$dest"
+}
+
+backup_move() {  # Move a skill out of the skills dir, so no tool loads duplicates.
+  local dest
+  dest="$(backup_path "$1")"
+  mkdir -p "$(dirname "$dest")" && mv "$1" "$dest"
+}
+
+markers_ok() {  # True if every BEGIN in the file has its END, in order.
+  awk -v b="$MARK_BEGIN" -v e="$MARK_END" '
+    { sub(/[ \t\r]+$/, "") }
+    $0 == b { if (inside) bad = 1; inside = 1 }
+    $0 == e { if (!inside) bad = 1; inside = 0 }
+    END { exit (bad || inside) ? 1 : 0 }' "$1"
+}
+
+check_markers() {  # Refuse to touch a file whose block boundaries are unclear.
+  if markers_ok "$1"; then return 0; fi
+  {
+    echo "  error: $1 was not changed."
+    echo "         Its multi-agent-setup markers do not match up, so it is unclear which"
+    echo "         lines are yours. Make sure there is one line of each, or neither:"
+    echo "           $MARK_BEGIN"
+    echo "           $MARK_END"
+  } >&2
+  return 1
+}
+
+strip_block() {  # Print the file without our block and without trailing blank lines.
+  awk -v b="$MARK_BEGIN" -v e="$MARK_END" '
+    { line = $0; sub(/[ \t\r]+$/, "", line) }
+    line == b { skip = 1; next }
+    line == e { skip = 0; next }
+    skip { next }
+    line == "" { blank = blank $0 "\n"; next }
+    { printf "%s%s\n", blank, $0; blank = "" }' "$1"
+}

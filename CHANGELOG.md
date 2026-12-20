@@ -7,9 +7,20 @@ This project uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 - MIT license, changelog, and `.gitignore`.
+- `tests/run.sh`, a test suite that only ever uses a temporary HOME.
 
 ### Changed
 - The language rule is now neutral: agents reply in the language you write in.
+- Backups mirror the layout of your home directory, and unchanged files are
+  skipped instead of backed up again.
+
+### Fixed
+- A rules file whose END marker is missing is now left alone and reported.
+  Before, everything after the BEGIN marker was removed.
+- A symlinked rules file stays a symlink.
+- Two runs in the same second no longer share a backup directory.
+- Unknown arguments are rejected instead of reported as "Nothing installed".
+- Re-running no longer adds a blank line above the block each time.
 
 ## [0.1.0] - 2026-12-18
 

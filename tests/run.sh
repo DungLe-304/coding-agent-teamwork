@@ -1,0 +1,265 @@
+#!/usr/bin/env bash
+# Test suite for install.sh and uninstall.sh. Plain bash, no dependencies.
+#
+# Every test runs in its own temporary HOME with its own copy of the repo, so
+# neither your real tool config nor your personal-rules.md is ever used.
+#
+# Usage: tests/run.sh [name-filter]
+set -u
+
+REPO="$(cd "$(dirname "$0")/.." && pwd)"
+REAL_HOME="$HOME"
+FILTER="${1:-}"
+BEGIN="<!-- BEGIN multi-agent-setup -->"
+END="<!-- END multi-agent-setup -->"
+SKILLS="log-decision maintenance project-setup start-session wrap-up"
+
+WORK="$(mktemp -d "${TMPDIR:-/tmp}/multi-agent-setup-tests.XXXXXX")" || exit 1
+WORK="$(cd "$WORK" && pwd -P)"
+trap 'rm -rf "$WORK"' EXIT
+
+# --- helpers ---------------------------------------------------------------
+
+fail() { echo "ASSERT: $*"; exit 1; }
+
+new_home() {  # new_home <tool-dir>...  Creates an isolated HOME and repo copy.
+  HOME="$WORK/$TEST/home dir"
+  RUN="$WORK/$TEST/repo copy"
+  export HOME
+  [ "$HOME" != "$REAL_HOME" ] || fail "refusing to run against the real HOME"
+  mkdir -p "$HOME" "$RUN"
+  local item
+  for item in install.sh uninstall.sh lib skills global-rules.md personal-rules.example.md; do
+    if [ -e "$REPO/$item" ]; then cp -R "$REPO/$item" "$RUN/$item"; fi
+  done
+  for item in "$@"; do mkdir -p "$HOME/$item"; done
+}
+
+all_tools() { new_home .claude .codex .gemini; }
+
+install() { "$BASH" "$RUN/install.sh" "$@"; }
+
+snapshot() {  # Lists every path under a directory, with checksums and link targets.
+  (
+    cd "$1" || exit 1
+    find . | LC_ALL=C sort
+    find . -type f -exec cksum {} + | LC_ALL=C sort
+    find . -type l -exec ls -l {} + | LC_ALL=C sort
+  )
+}
+
+backups() { find "$HOME/.multi-agent-setup-backups" -type f 2>/dev/null; }
+
+assert_has() { grep -qF -- "$2" "$1" || fail "$1 should contain: $2"; }
+assert_lacks() { ! grep -qF -- "$2" "$1" || fail "$1 should not contain: $2"; }
+assert_exists() { [ -e "$1" ] || fail "missing: $1"; }
+assert_absent() { [ ! -e "$1" ] && [ ! -L "$1" ] || fail "should not exist: $1"; }
+assert_eq() { [ "$1" = "$2" ] || fail "expected [$2], got [$1]"; }
+assert_count() { assert_eq "$(grep -cF -- "$2" "$1")" "$3"; }
+assert_fails() { if "$@"; then fail "should have failed: $*"; fi; }
+
+assert_skills() {  # assert_skills <skills-dir>
+  local s
+  for s in $SKILLS; do assert_exists "$1/$s/SKILL.md"; done
+}
+
+# --- install ---------------------------------------------------------------
+
+test_install_fresh_all_tools() {
+  all_tools
+  install
+  local f
+  for f in .claude/CLAUDE.md .codex/AGENTS.md .gemini/AGENTS.md; do
+    assert_count "$HOME/$f" "$BEGIN" 1
+    assert_count "$HOME/$f" "$END" 1
+    assert_has "$HOME/$f" "Global working rules"
+  done
+  assert_skills "$HOME/.claude/skills"
+  assert_skills "$HOME/.agents/skills"
+  assert_skills "$HOME/.gemini/config/skills"
+}
+
+test_install_never_creates_gemini_md() {
+  all_tools
+  install
+  assert_eq "$(find "$HOME" -name GEMINI.md)" ""
+}
+
+test_install_skips_missing_tool() {
+  new_home .claude
+  install
+  assert_exists "$HOME/.claude/CLAUDE.md"
+  assert_absent "$HOME/.codex"
+  assert_absent "$HOME/.agents"
+  assert_absent "$HOME/.gemini"
+}
+
+test_install_single_tool() {
+  all_tools
+  install codex
+  assert_exists "$HOME/.codex/AGENTS.md"
+  assert_absent "$HOME/.claude/CLAUDE.md"
+  assert_absent "$HOME/.gemini/AGENTS.md"
+}
+
+test_install_keeps_and_backs_up_existing_rules() {
+  new_home .claude
+  printf 'my own rule' > "$HOME/.claude/CLAUDE.md"  # no trailing newline
+  install
+  assert_eq "$(head -n 1 "$HOME/.claude/CLAUDE.md")" "my own rule"
+  assert_count "$HOME/.claude/CLAUDE.md" "$BEGIN" 1
+  assert_eq "$(cat "$(backups)")" "my own rule"
+}
+
+test_install_keeps_rules_written_after_the_block() {
+  new_home .claude
+  install
+  printf 'late rule\n' >> "$HOME/.claude/CLAUDE.md"
+  install
+  assert_count "$HOME/.claude/CLAUDE.md" "late rule" 1
+  assert_count "$HOME/.claude/CLAUDE.md" "$BEGIN" 1
+}
+
+test_install_second_run_changes_nothing() {
+  all_tools
+  printf 'mine\n' > "$HOME/.claude/CLAUDE.md"
+  install
+  snapshot "$HOME" > "$WORK/$TEST/before"
+  install
+  snapshot "$HOME" > "$WORK/$TEST/after"
+  diff "$WORK/$TEST/before" "$WORK/$TEST/after" || fail "second run changed files"
+}
+
+test_install_updates_do_not_pile_up_blank_lines() {
+  new_home .claude
+  printf 'mine\n' > "$HOME/.claude/CLAUDE.md"
+  install
+  local before i
+  before="$(wc -l < "$HOME/.claude/CLAUDE.md")"
+  for i in 1 2 3; do
+    sed "s/^# Global working rules.*/# Global working rules v$i/" "$RUN/global-rules.md" > "$RUN/g"
+    mv "$RUN/g" "$RUN/global-rules.md"
+    install
+  done
+  assert_has "$HOME/.claude/CLAUDE.md" "# Global working rules v3"
+  assert_eq "$(wc -l < "$HOME/.claude/CLAUDE.md")" "$before"
+}
+
+test_install_upgrades_v0_1_block() {
+  new_home .claude
+  printf 'mine\n\n\n\n%s\nold v0.1 rule\n%s\n' "$BEGIN" "$END" > "$HOME/.claude/CLAUDE.md"
+  install
+  assert_has "$HOME/.claude/CLAUDE.md" "mine"
+  assert_lacks "$HOME/.claude/CLAUDE.md" "old v0.1 rule"
+  assert_count "$HOME/.claude/CLAUDE.md" "$BEGIN" 1
+  assert_eq "$(sed -n 3p "$HOME/.claude/CLAUDE.md")" "$BEGIN"
+}
+
+test_install_leaves_file_with_missing_end_marker_alone() {
+  all_tools
+  printf 'top\n%s\nold\nprecious\n' "$BEGIN" > "$HOME/.claude/CLAUDE.md"
+  cp "$HOME/.claude/CLAUDE.md" "$WORK/$TEST/before"
+  assert_fails install 2> "$WORK/$TEST/err"
+  cmp "$HOME/.claude/CLAUDE.md" "$WORK/$TEST/before" || fail "file was changed"
+  assert_has "$WORK/$TEST/err" "CLAUDE.md"
+  assert_exists "$HOME/.codex/AGENTS.md"  # the other tools still get installed
+}
+
+test_install_leaves_file_with_missing_begin_marker_alone() {
+  new_home .claude
+  printf 'top\nold\n%s\nprecious\n' "$END" > "$HOME/.claude/CLAUDE.md"
+  cp "$HOME/.claude/CLAUDE.md" "$WORK/$TEST/before"
+  assert_fails install
+  cmp "$HOME/.claude/CLAUDE.md" "$WORK/$TEST/before" || fail "file was changed"
+}
+
+test_install_writes_through_symlinked_rules_file() {
+  new_home .claude dotfiles
+  printf 'mine\n%s\nold\n%s\n' "$BEGIN" "$END" > "$HOME/dotfiles/CLAUDE.md"
+  ln -s "$HOME/dotfiles/CLAUDE.md" "$HOME/.claude/CLAUDE.md"
+  install
+  [ -L "$HOME/.claude/CLAUDE.md" ] || fail "symlink was replaced"
+  assert_has "$HOME/dotfiles/CLAUDE.md" "Global working rules"
+}
+
+test_install_runs_in_same_second_keep_separate_backups() {
+  new_home .claude bin
+  printf '#!/bin/sh\necho 20260101-000000\n' > "$HOME/bin/date"
+  chmod +x "$HOME/bin/date"
+  PATH="$HOME/bin:$PATH"
+  printf 'original\n' > "$HOME/.claude/CLAUDE.md"
+  install
+  printf 'changed\n' > "$HOME/.claude/CLAUDE.md"
+  install
+  assert_eq "$(backups | wc -l | tr -d ' ')" 2
+  backups | while IFS= read -r f; do cat "$f"; done | LC_ALL=C sort > "$WORK/$TEST/all"
+  assert_eq "$(tr '\n' ' ' < "$WORK/$TEST/all")" "changed original "
+}
+
+test_install_backs_up_changed_skill_outside_skills_dir() {
+  new_home .claude
+  mkdir -p "$HOME/.claude/skills/wrap-up" "$HOME/.claude/skills/other"
+  echo "user version" > "$HOME/.claude/skills/wrap-up/SKILL.md"
+  echo "unrelated" > "$HOME/.claude/skills/other/SKILL.md"
+  install
+  cmp "$HOME/.claude/skills/wrap-up/SKILL.md" "$RUN/skills/wrap-up/SKILL.md" || fail "not updated"
+  assert_eq "$(cat "$HOME/.claude/skills/other/SKILL.md")" "unrelated"
+  assert_eq "$(cat "$(backups)")" "user version"
+  assert_eq "$(find "$HOME/.claude/skills" -mindepth 1 -maxdepth 1 | wc -l | tr -d ' ')" 6
+}
+
+test_install_rejects_unknown_argument() {
+  all_tools
+  snapshot "$HOME" > "$WORK/$TEST/before"
+  assert_fails install cluade
+  assert_fails install --nope
+  assert_fails install claude codex
+  snapshot "$HOME" > "$WORK/$TEST/after"
+  cmp "$WORK/$TEST/before" "$WORK/$TEST/after" || fail "files were changed"
+}
+
+test_install_help_changes_nothing() {
+  all_tools
+  install --help > "$WORK/$TEST/out"
+  assert_has "$WORK/$TEST/out" "Usage:"
+  assert_absent "$HOME/.claude/CLAUDE.md"
+}
+
+# --- runner ----------------------------------------------------------------
+
+fingerprint_real_home() {
+  local f
+  for f in .claude/CLAUDE.md .codex/AGENTS.md .gemini/AGENTS.md; do
+    if [ -f "$REAL_HOME/$f" ]; then cksum "$REAL_HOME/$f"; fi
+  done
+  for f in .claude/skills .agents/skills .gemini/config/skills; do
+    if [ -d "$REAL_HOME/$f" ]; then find "$REAL_HOME/$f" -name SKILL.md -exec cksum {} + | LC_ALL=C sort; fi
+  done
+  ls "$REAL_HOME/.multi-agent-setup-backups" 2>/dev/null
+}
+
+real_before="$(fingerprint_real_home)"
+passed=0
+failed=0
+for TEST in $(declare -F | awk '{print $3}' | grep '^test_' | grep -F -- "$FILTER"); do
+  mkdir -p "$WORK/$TEST"
+  # Not inside an "if": that would switch off "set -e" in the test body.
+  ( set -e; "$TEST" ) > "$WORK/$TEST/log" 2>&1
+  status=$?
+  if [ "$status" -eq 0 ]; then
+    passed=$((passed + 1))
+    echo "ok    $TEST"
+  else
+    failed=$((failed + 1))
+    echo "FAIL  $TEST"
+    sed 's/^/      /' "$WORK/$TEST/log"
+  fi
+done
+
+echo
+echo "$passed passed, $failed failed (bash $BASH_VERSION)"
+if [ "$real_before" != "$(fingerprint_real_home)" ]; then
+  echo "ERROR: files in the real HOME changed during the test run"
+  exit 1
+fi
+[ "$failed" -eq 0 ] && [ "$passed" -gt 0 ]
