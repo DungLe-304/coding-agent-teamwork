@@ -38,7 +38,7 @@ agent, whichever tool it runs in, reads the handoff and continues.
 ```mermaid
 flowchart TB
     subgraph machine["Once per machine: install.sh"]
-        S["global-rules.md<br/>+ personal-rules.md<br/>+ 5 skills"]
+        S["global-rules.md<br/>+ personal-rules.md<br/>+ 7 skills"]
     end
     S --> C["Claude Code"]
     S --> X["OpenAI Codex"]
@@ -156,9 +156,11 @@ removed, a copy goes to `~/.multi-agent-setup-backups/<date-time>/`.
 | Skill | What it does | When |
 |---|---|---|
 | `project-setup` | Creates `AGENTS.md`, `CLAUDE.md`, and `docs/`, and recommends installed skills | Once per project |
-| `start-session` | Reads the handoff, checks whether it is stale, checks push, pull request, and CI status, proposes the next step | Start of a session |
+| `start-session` | Reads the handoff, checks whether it is stale, checks push, pull request, and CI status, lists parallel tasks, warns if another agent may be working in the folder, proposes the next step | Start of a session |
 | `wrap-up` | Rewrites the handoff, updates the daily log, suggests a commit | End of a session |
 | `log-decision` | Records a decision with its alternatives and reasons | After an important choice |
+| `split-work` | Splits work into 2 or 3 independent tasks, each with its own worktree, branch, and handoff | To work in parallel |
+| `merge-work` | Merges finished tasks one at a time, with tests, and cleans up their worktrees | When the tasks are wrapped up |
 | `maintenance` | Cleans up old notes and outdated rules, and keeps the recommended skills up to date | Every week or two |
 
 How to run one:
@@ -169,9 +171,51 @@ How to run one:
 | OpenAI Codex | `$wrap-up`, or pick it from `/skills` | "wrap up" |
 | Google Antigravity | `/wrap-up` | "wrap up" |
 
-In Claude Code and Codex, `project-setup` and `maintenance` only run when you
-call them by name. Antigravity has no such setting, so it may start them on its
-own. Both ask before they overwrite anything.
+In Claude Code and Codex, `project-setup`, `split-work`, `merge-work`, and
+`maintenance` only run when you call them by name. Antigravity has no such setting,
+so it may start them on its own. `project-setup` and `maintenance` ask before they
+overwrite anything, and `split-work` and `merge-work` before they create, merge, or
+remove anything.
+
+## Working in parallel
+
+Two or three agents can work on one project at the same time, each in its own
+[git worktree](https://git-scm.com/docs/git-worktree): a second folder with its own
+branch. One agent at a time still works as before, and needs none of this.
+
+1. **Split.** With everything committed, run `split-work` and say what you want done.
+   The agent proposes tasks that do not edit the same files. After you approve, it
+   creates a folder for each one in `../<repo>-worktrees/`, with a branch and a handoff.
+   If the work does not split cleanly, it says so.
+2. **Open each folder** in its own editor window, in any of the three tools. Agents are
+   not launched for you.
+3. **Say "start session"** in each window. The agent reads the handoff of its own task.
+   In any of the folders, `start-session` also lists the other tasks and their state.
+4. **Say "wrap up"** when a task is done, and commit it on its branch.
+5. **Merge.** In the original folder, run `merge-work`. It merges one task at a time,
+   runs the tests, and moves what matters from the task's handoff into
+   `docs/handoff.md`. Then it offers to remove the worktrees. If your project uses pull
+   requests, it tells you which ones to open, and you run it again after they are merged.
+
+Leave the original folder alone until the merge. Also good to know:
+
+- **Ignored files are not copied.** A new worktree has no `.env` and no installed
+  dependencies. `split-work` lists what may be missing, and copies nothing without asking.
+- **Codex may ask for approval** to create a worktree or commit, because its sandbox
+  makes git's own files read-only.
+- **After a squash merge,** git does not know that the branch is merged, so you delete
+  the branch yourself. Commits added to it after the merge still show as `merged`.
+
+### Two agents in the same folder
+
+`start-session` writes a small marker, `docs/.session/active`, which git ignores, and
+`wrap-up` empties it. If you start a second agent in the same folder, it warns you and
+asks whether the first one is still working.
+
+It is only a warning. It never blocks anything, and it cannot see an agent that skips
+the session-start check. A marker older than 8 hours is ignored, even if that session is
+still open. If a session was cut off more recently, you get one question at the next
+start.
 
 ## FAQ
 
@@ -191,7 +235,8 @@ In a public repo, remember that everyone can read it. Only
 check that it is not committed.
 
 **Can two agents work at the same time?**
-Not in the same checkout. The handoff assumes one agent at a time.
+Yes, if each has its own folder: see [Working in parallel](#working-in-parallel). Not in
+the same folder. `start-session` warns you if another agent may be working there.
 
 **Why is there no GEMINI.md?**
 Antigravity reads `AGENTS.md`. It would load a `GEMINI.md` as well, so you would

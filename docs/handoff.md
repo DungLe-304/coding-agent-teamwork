@@ -1,37 +1,51 @@
 ---
 updated: 2026-12-22 03:25
 last_agent: Claude Code
-status: in progress
+status: wrapped up
 branch: feat/parallel-tasks
-commit: e6b7ce9
+commit: db19723
 ---
 
 # Handoff
 
 ## Current objective
 v1.3, parallel mode: several agents on one project, each in its own worktree, on its own
-branch, with its own handoff. The user approved the design.
+branch, with its own handoff. It is implemented and documented on `feat/parallel-tasks`,
+and has not been tried with real agents yet.
 
 ## Done this session
-- `tests/run.sh`: tests for the task handoff, the task list, the session marker, and
-  real merges. The skill blocks run in bash and in zsh, and must print the same.
 - `skills/split-work/` and `skills/merge-work/`: new, run by name only.
-- `skills/start-session/SKILL.md`, `skills/wrap-up/SKILL.md`, `skills/maintenance/SKILL.md`,
-  `skills/log-decision/SKILL.md`: task handoffs, the task list, and the session marker.
-- Session protocol in its three copies, `global-rules.md`, and the handoff template.
+- `skills/start-session/SKILL.md`: reads the task handoff on a task branch, lists the other
+  tasks (block 3), and checks and writes the session marker (blocks 4 and 5).
+- `skills/wrap-up/SKILL.md`, `skills/maintenance/SKILL.md`, `skills/log-decision/SKILL.md`,
+  `skills/project-setup/SKILL.md`: the matching changes for parallel tasks.
+- Session protocol in its three copies, `global-rules.md`, and the handoff template with
+  the new status `ready`.
+- `tests/run.sh`: 18 new tests, with real merges. The skill blocks run in bash and in zsh,
+  and must print the same.
+- `README.md`, `CHANGELOG.md` (Unreleased), `docs/project-brief.md`, `docs/ideas.md`, and
+  four decision notes dated 2026-12-22: `one-handoff-per-task`,
+  `worktrees-beside-the-repo`, `do-not-launch-agents`, and `session-marker`.
 
 ## Modified / uncommitted files
 None.
 
 ## Test/build status
 - `/bin/bash tests/run.sh`: 94 passed, 0 failed (bash 3.2.57, zsh 5.9).
+- The whole flow, from split to cleanup, also ran once in a scratch copy of the demo
+  project, with the skill commands typed by a script in zsh. No agent took part.
 - ShellCheck is not installed on this Mac, so it was not run locally.
 
 ## Blockers and known issues
-None.
+- Not tested: how Codex and Antigravity behave in a worktree, and whether agents follow
+  the new skills as written.
+- After a squash merge, commits added to the same task branch still show as `merged`
+  (see the decision note `one-handoff-per-task`).
 
 ## Next steps
-1. Documentation: `README.md`, `CHANGELOG.md` (Unreleased), `docs/ideas.md`, and
-   decision notes for one handoff per task, worktrees beside the repo, not launching
-   agents, and the session marker.
-2. Wrap up.
+1. After the user's review, merge `feat/parallel-tasks` into `main`, unless
+   `skills/split-work/` is already there.
+2. Before the release, test parallel mode with two different tools on a small side repo
+   (last item in `docs/ideas.md`). The user has to run `./install.sh` first.
+3. Release v1.3.0, unless `git tag` already lists it: date the Unreleased section in
+   `CHANGELOG.md`, and wrap up in the release commit.
