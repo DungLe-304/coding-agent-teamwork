@@ -97,7 +97,8 @@ Then start a new session in each tool so it loads the changes.
 **2. Set up a project.** Open your repo in Claude Code or Antigravity and type
 `/project-setup`, or in Codex `$project-setup`. The agent looks at the repo,
 asks about anything it cannot work out, and creates `AGENTS.md`, `CLAUDE.md`,
-and `docs/`.
+and `docs/`. It also proposes a few of your installed skills that fit the project,
+and lists the ones you approve in `AGENTS.md`. It never installs any.
 
 **3. Work, then hand off.** Say "wrap up" before you stop. In the next tool,
 say "start session".
@@ -140,7 +141,7 @@ removed, a copy goes to `~/.multi-agent-setup-backups/<date-time>/`.
 
 | Skill | What it does | When |
 |---|---|---|
-| `project-setup` | Creates `AGENTS.md`, `CLAUDE.md`, and `docs/` | Once per project |
+| `project-setup` | Creates `AGENTS.md`, `CLAUDE.md`, and `docs/`, and recommends installed skills | Once per project |
 | `start-session` | Reads the handoff, checks whether it is stale, proposes the next step | Start of a session |
 | `wrap-up` | Rewrites the handoff, updates the daily log, suggests a commit | End of a session |
 | `log-decision` | Records a decision with its alternatives and reasons | After an important choice |
@@ -194,7 +195,8 @@ changes and later commits that the handoff does not cover.
 
 **How do I update a project I set up with an older version?**
 Run `git pull` and `./install.sh` in this repo, then the `maintenance` skill in
-your project. It proposes the new lines for the project's `AGENTS.md`.
+your project. It proposes the new lines for the project's `AGENTS.md`, and offers
+to add a list of recommended skills if there is none.
 
 ## Compared with similar projects
 
@@ -225,6 +227,9 @@ from their READMEs in December 2026.
 - **Antigravity also reads `~/.agents/skills/`**, the folder used for Codex. If
   you uninstall only `antigravity`, it can still see the skills installed for
   Codex.
+- **Skill recommendations come from one tool.** The agent only sees the skills of
+  the tool it runs in. In Claude Code and Codex, it also cannot see skills that
+  only run when you call them by name.
 - **Skills are matched by name.** If you already have a skill called, for
   example, `maintenance`, the installer replaces it and puts yours in the backup
   folder.

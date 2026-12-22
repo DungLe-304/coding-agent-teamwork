@@ -310,6 +310,30 @@ test_wrap_up_describes_the_state_after_the_commit() {
   done
 }
 
+test_project_setup_proposes_skills_before_writing_agents_md() {
+  local skill="$REPO/skills/project-setup/SKILL.md" choose write
+  choose="$(grep -n '^## Step [0-9]* — Choose recommended skills$' "$skill" | cut -d: -f1)"
+  write="$(grep -n '^## Step [0-9]* — Create AGENTS.md' "$skill" | cut -d: -f1)"
+  [ -n "$choose" ] || fail "project-setup has no step that chooses skills"
+  [ "$choose" -lt "$write" ] || fail "project-setup chooses skills after writing AGENTS.md"
+  sed -n "$choose,${write}p" "$skill" | tr -s ' \n' ' ' > "$WORK/$TEST/step"  # ignore line breaks
+  assert_has "$WORK/$TEST/step" "wait for my approval"
+  assert_has "$WORK/$TEST/step" "Never install anything"
+  assert_has "$WORK/$TEST/step" "## Recommended skills"
+  assert_has "$WORK/$TEST/step" "tell the user once, then work without it"
+  assert_has "$WORK/$TEST/step" "leave the section out"
+  assert_has "$WORK/$TEST/step" "Keep the prefix if two installed skills share the name"
+}
+
+test_maintenance_points_to_the_skill_step_in_project_setup() {
+  tr -s ' \n' ' ' < "$REPO/skills/maintenance/SKILL.md" > "$WORK/$TEST/text"
+  # shellcheck disable=SC2016  # literal backticks
+  assert_has "$WORK/$TEST/text" '"Choose recommended skills" in `../project-setup/SKILL.md`'
+  assert_has "$WORK/$TEST/text" "has no such section, offer to add one"
+  assert_has "$WORK/$TEST/text" "Do not propose removing a skill only because this tool does not have it"
+  assert_lacks "$WORK/$TEST/text" "work without it"  # the rule is not copied
+}
+
 test_personal_notes_are_ignored_before_they_are_created() {
   local skill="$REPO/skills/project-setup/SKILL.md" ignore create
   ignore="$(grep -nx 'docs/personal-notes.md' "$skill" | cut -d: -f1)"

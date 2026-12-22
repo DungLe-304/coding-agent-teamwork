@@ -1,42 +1,40 @@
 ---
-updated: 2026-12-20 01:54
+updated: 2026-12-22 02:13
 last_agent: Claude Code
-status: wrapped up
-branch: main
-commit: 9fdd01f
+status: in progress
+branch: feat/recommended-skills
+commit: 26b5399
 ---
 
 # Handoff
 
 ## Current objective
-None. v1.1.1 is released, and no feature is in progress.
+Build v1.2, one goal at a time:
+1. Skill selection in `project-setup`
+2. Stop the handoff-commit loop after a push or release
+3. Test an interrupted session
 
 ## Done this session
-- `README.md`: moved `docs/assets/handoff-demo.gif` from the section "A real
-  handoff" to just below the intro, with one line that links to the section. The
-  explanation and caveats stay in the section.
-- `README.md`: added CI, latest release, and license badges under the title.
-- `docs/ideas.md`: added that pushing or releasing after a wrap-up makes the
-  handoff outdated.
-- Pushed everything to `main`.
-- No release and no `CHANGELOG.md` entry: only the README changed.
+- Goal 1 is done: `project-setup` has a new step 2, "Choose recommended skills",
+  and `maintenance` points to it. Decision:
+  [[2026-12-22-portable-recommended-skills]].
+- The user tried the step with Claude Code on a small Python CLI repo, and it
+  passed. It proposed four skills and waited. Only the three approved ones went
+  into `AGENTS.md`. It installed and committed nothing.
+- Goal 1 is on `feat/recommended-skills`, with a draft pull request to `main`.
 
 ## Modified / uncommitted files
 None.
 
 ## Test/build status
-- `/bin/bash tests/run.sh`: 68 passed, 0 failed (bash 3.2.57).
-- ShellCheck is not installed on this Mac, so it was not run. No scripts changed.
-- CI passed on `9fdd01f`, the README change: ShellCheck, and the tests on Ubuntu and
-  macOS. The wrap-up commit after it only changes files in `docs/`.
+- `/bin/bash tests/run.sh`: 70 passed, 0 failed (bash 3.2.57).
+- ShellCheck is not installed on this Mac. CI runs it on the pull request:
+  `gh pr checks feat/recommended-skills`.
 
 ## Blockers and known issues
 None.
 
 ## Next steps
-1. Ask the user which item in `docs/ideas.md` to start. Suggested: "Test a session
-   cut off mid-edit", because the README says that this case is untested. Stop an
-   agent halfway through a change, say "start session" in another tool, and record
-   in the devlog whether it recovers from `docs/handoff.md` and `git diff`.
-2. If that test changes what is known, update the section "A real handoff" in
-   `README.md`.
+1. Goal 2: show 2 or 3 options and wait for the user's choice.
+2. Goal 3: give the exact test steps, then record the result in the devlog.
+3. Ask before every commit, push, merge, tag, or release.
