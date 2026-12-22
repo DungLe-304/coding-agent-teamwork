@@ -18,7 +18,32 @@ repo, understand the project, and continue where the last agent stopped.
 4. If AGENTS.md, CLAUDE.md, or docs/ already exist, show me what is there and
    ask whether to merge or skip. Never overwrite silently.
 
-## Step 2 — Create AGENTS.md (repo root)
+## Step 2 — Choose recommended skills
+1. Compare the project's stack and goals with the skills in your own list of
+   installed skills, including plugin skills. If you cannot see such a list, ask
+   me to paste the names from this tool's skill menu.
+2. Read a candidate's SKILL.md if its description is missing or shortened. Do not
+   guess from the name.
+3. Propose about 3 to 8 skills, each with one line on when to use it in this
+   project. Propose fewer if fewer fit. Leave out project-setup, start-session,
+   wrap-up, log-decision, and maintenance: the Session protocol covers them.
+4. You may also name missing skills worth adding, in chat only. Never install
+   anything.
+5. Show me the proposal and wait for my approval. Only the skills I approve go
+   into AGENTS.md, in this section, before the Session protocol. Write names
+   without a plugin prefix (`skill`, not `plugin:skill`). Keep the prefix if two
+   installed skills share the name:
+
+```markdown
+## Recommended skills
+Names usually have no plugin prefix; your tool may show one. If a skill is missing,
+tell the user once, then work without it. Never install it.
+- `skill-name`: when to use it in this project
+```
+
+If nothing fits or I decline, say so and leave the section out.
+
+## Step 3 — Create AGENTS.md (repo root)
 Single source of truth for rules. Under 150 lines. Static content only.
 Sections:
 - **Overview** — 3–5 lines, link to `docs/project-brief.md`
@@ -26,6 +51,7 @@ Sections:
 - **Directory map**
 - **Conventions & hard constraints** — include the language for code, commits,
   and docs/: the one the repo already uses. Ask me if it is new or mixed.
+- **Recommended skills** — only what I approved in step 2
 - **Session protocol** (copy exactly, adapt paths if needed):
 
 ```markdown
@@ -49,7 +75,7 @@ Sections:
 - Do not edit docs/personal-notes.md.
 ```
 
-## Step 3 — Create CLAUDE.md (repo root)
+## Step 4 — Create CLAUDE.md (repo root)
 ```markdown
 @AGENTS.md
 
@@ -57,7 +83,7 @@ Sections:
 - (none yet)
 ```
 
-## Step 4 — Update .gitignore
+## Step 5 — Update .gitignore
 Do this before creating docs/, so that private notes are never committed.
 Append (create the file if missing):
 ```
@@ -67,7 +93,7 @@ docs/personal-notes.md
 If `git ls-files docs/personal-notes.md` shows that the file is already tracked,
 tell me: ignoring it is not enough then.
 
-## Step 5 — Create docs/ as an Obsidian vault
+## Step 6 — Create docs/ as an Obsidian vault
 Use Obsidian-flavored Markdown: YAML frontmatter, `[[wikilinks]]` between
 related notes, `#tags` sparingly.
 
@@ -86,7 +112,7 @@ related notes, `#tags` sparingly.
 
 Do NOT create GEMINI.md.
 
-## Step 6 — Report
+## Step 7 — Report
 Do not commit; suggest a commit message instead.
 List every file created, show AGENTS.md in full, and remind the user to open
 `docs/` as an Obsidian vault.

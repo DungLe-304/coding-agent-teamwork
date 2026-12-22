@@ -11,6 +11,10 @@ disable-model-invocation: true
    Compare its Session protocol with the one in `../project-setup/SKILL.md`
    (relative to this skill's folder) and propose the missing lines. Keep the
    project's own changes.
+   Check that its "Recommended skills" still fit the project, and propose what to
+   add or remove. Do not propose removing a skill only because this tool does not
+   have it. If it has no such section, offer to add one. For both, follow the step
+   "Choose recommended skills" in `../project-setup/SKILL.md`.
 2. **Devlog roll-up** — summarize devlogs older than 2 weeks into
    `docs/devlog/summary.md` (key progress, decisions, lessons). Keep the
    original files.
