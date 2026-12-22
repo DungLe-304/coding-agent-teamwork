@@ -1,47 +1,45 @@
 ---
 updated: 2026-12-22 02:40
 last_agent: Claude Code
-status: in progress
+status: wrapped up
 branch: test/interrupted-session
-commit: a55e891
+commit: 6ae591a
 ---
 
 # Handoff
 
 ## Current objective
-Build v1.2, one goal at a time:
-1. Skill selection in `project-setup`
-2. Stop the handoff-commit loop after a push or release
-3. Test an interrupted session
+Release v1.2.0. All three goals are done, and the release commit is prepared.
 
 ## Done this session
-- Goal 1 is done: `project-setup` has a new step 2, "Choose recommended skills",
-  and `maintenance` points to it. Decision:
-  [[2026-12-22-portable-recommended-skills]]. The user tried it with Claude Code on a
-  small Python CLI repo, and it passed.
-- Goal 2, option A: the handoff leaves out push, pull request, CI, tag, and release
-  status, and `start-session` looks it up. Decision:
-  [[2026-12-22-handoff-leaves-out-remote-status]]. Changed: `global-rules.md`, the
-  Session protocol and its copies, the handoff template and its copies,
-  `skills/wrap-up/SKILL.md`, `skills/start-session/SKILL.md`, `tests/run.sh`,
-  `README.md`, `CHANGELOG.md`, `docs/ideas.md`.
-- `start-session` prints a note instead of a false "history was rewritten" warning
-  after a squash merge. The trade-offs are in the same decision note.
-- Goal 3 is done: the interrupted session test passed. The result, deviations, and
-  limits are in `docs/devlog/2026-12-22.md`. "A real handoff" in `README.md` is updated.
+- `skills/project-setup/SKILL.md` proposes installed skills that fit the project, and
+  `skills/maintenance/SKILL.md` keeps the list up to date. Decision:
+  [[2026-12-22-portable-recommended-skills]].
+- The handoff leaves out push, pull request, CI, tag, and release status, and
+  `skills/start-session/SKILL.md` looks it up. It also prints a note instead of a false
+  warning after a squash merge. Decision:
+  [[2026-12-22-handoff-leaves-out-remote-status]].
+- The interrupted session test passed. Result, deviations, and limits:
+  `docs/devlog/2026-12-22.md`. "A real handoff" in `README.md` is updated.
+- `CHANGELOG.md` is dated v1.2.0.
 
 ## Modified / uncommitted files
 None.
 
 ## Test/build status
-- `/bin/bash tests/run.sh`: 76 passed, 0 failed (bash 3.2.57). Only files in `docs/`
-  changed since then.
+- `/bin/bash tests/run.sh`: 76 passed, 0 failed (bash 3.2.57).
 - ShellCheck is not installed on this Mac, so it was not run locally.
 
 ## Blockers and known issues
-None.
+- `README.md`, "What if I run out of usage before I wrap up, or forget to?", says that
+  the handoff is marked `in progress` until the wrap-up. That is not true if the agent
+  stops before its first update, as in the interrupted session test.
 
 ## Next steps
-1. Prepare v1.2.0: date the changelog entries, wrap up, and include the handoff and
-   devlog in the release commit.
-2. Ask before every merge, tag, or release.
+1. After the user's review and approval, merge `test/interrupted-session` into `main`
+   with a merge commit, unless `git log main` already contains the commit "chore:
+   prepare release v1.2.0".
+2. With the user's approval, tag that commit as `v1.2.0` and publish the release with
+   the notes from `CHANGELOG.md`, unless `git tag` already lists it.
+3. Ask the user whether to correct the README answer named above.
+4. Then ask which item in `docs/ideas.md` to start.
