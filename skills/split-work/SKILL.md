@@ -13,7 +13,13 @@ run anything in the background.
    - This is a git repo with an AGENTS.md and at least one commit.
    - A branch is checked out (`git branch --show-current` prints a name). It is the
      base branch.
-   - `git status --porcelain` prints nothing.
+   - There are no uncommitted changes. This prints nothing (it leaves out untracked
+     `.DS_Store` files, which step 3 handles):
+
+```bash
+git status --porcelain -uall | sed '/^?? "\{0,1\}\(.*\/\)\{0,1\}\.DS_Store"\{0,1\}$/d'
+```
+
    - This is not a task worktree: there is no `docs/handoffs/<branch>.md` for the current
      branch, with each `/` in the branch name written as `-`.
    - `git check-ignore docs/handoffs/task-x.md` prints nothing. The task handoffs must be
@@ -28,7 +34,16 @@ run anything in the background.
    - If one task needs another's result, it is not parallel. Leave it for after the
      merge.
    - If the work does not split cleanly, say so and recommend doing it in sequence.
-3. **Show** the proposal, the branches, and the full worktree paths. Wait for approval.
+3. **Show** the proposal, the branches, and the full worktree paths. On macOS, if
+   `git check-ignore .DS_Store` prints nothing, also offer to add `.DS_Store` to
+   `.git/info/exclude`: Finder creates these files, and they would stop `merge-work`.
+   All worktrees of the repo share this setting, and it is not committed. Never delete
+   the file. Wait for approval. Only if the user approves the `.DS_Store` part, run:
+
+```bash
+printf '\n.DS_Store\n' >> "$(git rev-parse --git-path info/exclude)"
+```
+
 4. **Create the branch and worktree** of each task from the base branch. Run this from
    the root of the repo, whose folder name is `<repo>`. Keep the quotes: paths may
    contain spaces.
@@ -55,6 +70,7 @@ git worktree add -b "task/<name>" "../<repo>-worktrees/<name>" "<base>"
    installed dependencies: git does not copy them into a worktree. Do not copy any
    without asking. For dependencies, prefer the install command from AGENTS.md.
 7. **Report** the full path of each worktree, and what the user does next, for each one:
-   open the folder in a new editor window, accept the tool's trust prompt if it shows
-   one, and type "start session". Say that the main checkout should stay untouched until
-   the merge, and that `merge-work` brings the tasks back.
+   open each worktree in its own editor window, one at a time (two "open" commands in a
+   row can put both in one window), check the folder name, accept the tool's trust prompt
+   if it shows one, and type "start session". Say that the main checkout should stay
+   untouched until the merge, and that `merge-work` brings the tasks back.

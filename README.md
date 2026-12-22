@@ -187,8 +187,9 @@ branch. One agent at a time still works as before, and needs none of this.
    The agent proposes tasks that do not edit the same files. After you approve, it
    creates a folder for each one in `../<repo>-worktrees/`, with a branch and a handoff.
    If the work does not split cleanly, it says so.
-2. **Open each folder** in its own editor window, in any of the three tools. Agents are
-   not launched for you.
+2. **Open each folder** in its own editor window, one at a time, in any of the three
+   tools. Two "open" commands in a row can put both folders in one window, so check the
+   folder name before you go on. Agents are not launched for you.
 3. **Say "start session"** in each window. The agent reads the handoff of its own task.
    In any of the folders, `start-session` also lists the other tasks and their state.
 4. **Say "wrap up"** when a task is done, and commit it on its branch.

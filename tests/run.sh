@@ -960,6 +960,56 @@ test_two_tasks_wrapped_up_on_the_same_day_merge_without_conflicts() {
   assert_no_output
 }
 
+test_ds_store_does_not_count_as_an_uncommitted_change() {
+  new_project
+  echo '.DS_Store' > tracked.txt
+  mkdir "my folder"
+  touch .DS_Store "my folder/.DS_Store"
+  git add tracked.txt
+  git commit -qm tracked
+  local s
+  for s in split-work merge-work; do
+    run_block 1 "$s"
+    assert_no_output
+  done
+  touch "my folder/notes.txt" not.DS_Store
+  echo change >> tracked.txt
+  for s in split-work merge-work; do
+    run_block 1 "$s"
+    assert_eq "$(wc -l < "$WORK/$TEST/out" | tr -d ' ')" 3
+    assert_has "$WORK/$TEST/out" "notes.txt"
+    assert_has "$WORK/$TEST/out" "not.DS_Store"
+    assert_has "$WORK/$TEST/out" " M tracked.txt"
+  done
+}
+
+test_ds_store_can_be_excluded_without_changing_the_project() {
+  local s
+  for s in split-work merge-work; do
+    new_parallel_project
+    split_task a
+    touch .DS_Store "$TREES/a/.DS_Store"
+    printf 'mine' > .git/info/exclude  # no trailing newline
+    run_block 2 "$s"
+    assert_eq "$(head -n 1 .git/info/exclude)" "mine"
+    assert_eq "$(git status --porcelain)" ""
+    assert_eq "$(git -C "$TREES/a" status --porcelain)" ""  # worktrees share the file
+    assert_exists .DS_Store
+    git worktree remove "$TREES/a"
+    cd "$WORK"
+    mv "$HOME/project" "$HOME/project-$s"
+  done
+}
+
+test_split_work_says_to_open_one_window_at_a_time() {
+  local f
+  for f in skills/split-work/SKILL.md README.md; do
+    tr -s ' \n' ' ' < "$REPO/$f" > "$WORK/$TEST/text"  # ignore line breaks
+    assert_has "$WORK/$TEST/text" "in its own editor window, one at a time"
+    assert_has "$WORK/$TEST/text" "check the folder name"
+  done
+}
+
 # --- session marker --------------------------------------------------------
 # Block 4 of start-session looks for another agent, block 5 writes the marker, and
 # the block in wrap-up empties it.

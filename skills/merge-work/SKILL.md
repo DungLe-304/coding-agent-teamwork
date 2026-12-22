@@ -8,8 +8,21 @@ disable-model-invocation: true
 
 1. **Check the folder.** Run this in the checkout that has the base branch: the `base`
    field in the task handoffs. In a task worktree, name the right folder
-   (`git worktree list` shows it) and stop. If `git status --porcelain` prints
-   anything, stop as well.
+   (`git worktree list` shows it) and stop. If there are uncommitted changes, stop as
+   well. This lists them, without untracked `.DS_Store` files:
+
+```bash
+git status --porcelain -uall | sed '/^?? "\{0,1\}\(.*\/\)\{0,1\}\.DS_Store"\{0,1\}$/d'
+```
+
+   If it prints nothing but `git status --porcelain` does, `.DS_Store` is the only
+   problem. Offer to add it to `.git/info/exclude`, which is not committed. If the user
+   declines, stop. Never delete the file. Only after the user approves, run:
+
+```bash
+printf '\n.DS_Store\n' >> "$(git rev-parse --git-path info/exclude)"
+```
+
 2. **List the tasks** with the bash block in step 6 of `../start-session/SKILL.md`,
    relative to this skill's folder. Only merge a task that is `wrapped up` and has
    0 uncommitted files. For the others, say what is missing and leave them. A task
