@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-22 03:35
+updated: 2026-12-22 03:39
 last_agent: Claude Code
 status: wrapped up
 branch: feat/parallel-tasks
-commit: 60b009c
+commit: 4b91568
 ---
 
 # Handoff
@@ -44,11 +44,12 @@ None.
   the handoff was not updated with them (see the decision note `one-handoff-per-task`).
 - New work in the worktree of a merged task shows as `merged` until it is committed, even
   if its handoff says `in progress`. The list does show the number of uncommitted files.
+  The user decided to keep this limit for v1.3 (see `docs/ideas.md`).
 
 ## Next steps
 1. After the user's review, merge `feat/parallel-tasks` into `main`, unless
    `skills/split-work/` is already there.
 2. Before the release, test parallel mode with two different tools on a small side repo
-   (last item in `docs/ideas.md`). The user has to run `./install.sh` first.
+   (see `docs/ideas.md`). The user has to run `./install.sh` first.
 3. Release v1.3.0, unless `git tag` already lists it: date the Unreleased section in
    `CHANGELOG.md`, and wrap up in the release commit.
