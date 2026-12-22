@@ -11,6 +11,19 @@ This project uses [Semantic Versioning](https://semver.org/).
   on when to use it. It never installs a skill.
 - `maintenance` keeps that section up to date, and offers to add it to projects
   that have none.
+- `start-session` shows whether the branch is pushed, the latest tag, and, if `gh`
+  is installed and signed in, pull request and CI status.
+
+### Changed
+- The handoff no longer records push, pull request, CI, tag, or release status, so
+  it stays correct after a push and needs no extra commit. A failure that needs a fix
+  is still listed as a next step. For existing projects, `maintenance` proposes the
+  new Session protocol lines.
+
+### Fixed
+- `start-session` no longer warns that history was rewritten after a squash merge. It
+  prints a note instead, which says that the handoff may not cover the last commits
+  of the branch.
 
 ## [1.1.1] - 2026-12-20
 

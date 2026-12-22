@@ -17,10 +17,16 @@ also an Obsidian vault (state, history, decisions).
   what is done, what is uncommitted, and the next steps. I may run out of usage
   at any moment, so do not wait for "wrap up". This applies even if the project
   has an older protocol that does not mention milestones.
+- Pushing, merging, tagging, and releasing are not milestones. Never write push,
+  pull request, CI, tag, or release status into `docs/handoff.md`. If a failure
+  needs a fix, list the fix as a next step, naming the failing test or file. If a
+  next step depends on a push or release, add a check, such as "Release v1.2, unless
+  `git tag` already lists it". This also applies to older protocols.
 - At session start: read `docs/handoff.md`, run `git status`, and check whether
   the handoff is stale (the start-session skill has the commands). Then give me
   a 3-bullet summary of the current state before doing any work.
 - When I say "wrap up" (or invoke the wrap-up skill), follow the session-end steps.
+  For a release, wrap up first and include the handoff in the release commit.
 
 ### If the project has no AGENTS.md
 - In a git repository with real project code, mention once at the start that

@@ -26,8 +26,12 @@ if git ls-files --error-unmatch "$f" >/dev/null 2>&1 && [ -z "$(git status --por
   base=$(git log -1 --format=%H -- "$f")
 fi
 if [ -n "$saved" ] && ! git merge-base --is-ancestor "$saved" HEAD 2>/dev/null; then
-  echo "WARNING: $saved (on $branch) is not part of $now: history was rewritten, or this is another line of work"
-  if [ "$base" = "$saved" ]; then base=; fi
+  if [ -n "$branch" ] && [ "$branch" != "$now" ] && [ "$base" != "$saved" ]; then
+    echo "NOTE: the handoff came from $branch without its original commits, as after a squash merge. It may not cover the last commits of that branch"
+  else
+    echo "WARNING: $saved (on $branch) is not part of $now: history was rewritten, or this is another line of work"
+    if [ "$base" = "$saved" ]; then base=; fi
+  fi
 elif [ -n "$branch" ] && [ "$branch" != "$now" ]; then
   echo "NOTE: the handoff was written on $branch, you are on $now"
 fi
@@ -47,9 +51,27 @@ fi
    - If the status is `in progress`, first ask the user whether another agent is
      still working in this repo. If not, you are taking over an interrupted
      session: include its work in your own devlog entry when you wrap up.
-5. Reply with exactly:
-   - 3 bullets: where the project stands, what the last agent did, what is
-     blocked. Include every WARNING.
+5. Check what the handoff leaves out on purpose. These commands only read:
+
+```bash
+git status -sb | head -n 1  # ahead/behind as of the last fetch
+echo "Latest tag: $(git describe --tags 2>/dev/null || echo none)"
+branch=$(git branch --show-current)
+if pr=$(gh pr list --head "${branch:-HEAD}" --state all --limit 1 2>/dev/null) &&
+  ci=$(gh run list --commit "$(git rev-parse HEAD)" --limit 5 2>/dev/null); then
+  echo "PR: ${pr:-none}"
+  echo "CI for this commit: ${ci:-none}"
+else
+  echo "NOTE: PR and CI status skipped: gh is missing, not signed in, or cannot reach the repo"
+fi
+```
+
+   If CI failed, find the failing test or file (`gh run view <id> --log-failed`)
+   and propose the fix as the next step. Do not edit the handoff only to record
+   push, pull request, CI, tag, or release status.
+6. Reply with exactly:
+   - 3 bullets: where the project stands (with the status from step 5), what the
+     last agent did, what is blocked. Include every WARNING.
    - The next step you propose (from the handoff's Next steps, corrected for
-     what you found in step 4)
-6. Wait for the user to confirm before starting work.
+     what you found in steps 4 and 5)
+7. Wait for the user to confirm before starting work.

@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-22 02:13
+updated: 2026-12-22 02:20
 last_agent: Claude Code
 status: in progress
-branch: feat/recommended-skills
-commit: 26b5399
+branch: feat/stop-handoff-loop
+commit: 55e7b90
 ---
 
 # Handoff
@@ -17,24 +17,32 @@ Build v1.2, one goal at a time:
 ## Done this session
 - Goal 1 is done: `project-setup` has a new step 2, "Choose recommended skills",
   and `maintenance` points to it. Decision:
-  [[2026-12-22-portable-recommended-skills]].
-- The user tried the step with Claude Code on a small Python CLI repo, and it
-  passed. It proposed four skills and waited. Only the three approved ones went
-  into `AGENTS.md`. It installed and committed nothing.
-- Goal 1 is on `feat/recommended-skills`, with a draft pull request to `main`.
+  [[2026-12-22-portable-recommended-skills]]. The user tried it with Claude Code on a
+  small Python CLI repo, and it passed.
+- Goal 2, option A: the handoff leaves out push, pull request, CI, tag, and release
+  status, and `start-session` looks it up. Decision:
+  [[2026-12-22-handoff-leaves-out-remote-status]]. Changed: `global-rules.md`, the
+  Session protocol and its copies, the handoff template and its copies,
+  `skills/wrap-up/SKILL.md`, `skills/start-session/SKILL.md`, `tests/run.sh`,
+  `README.md`, `CHANGELOG.md`, `docs/ideas.md`.
+- `start-session` prints a note instead of a false "history was rewritten" warning
+  after a squash merge. The trade-offs are in the same decision note.
 
 ## Modified / uncommitted files
 None.
 
 ## Test/build status
-- `/bin/bash tests/run.sh`: 70 passed, 0 failed (bash 3.2.57).
-- ShellCheck is not installed on this Mac. CI runs it on the pull request:
-  `gh pr checks feat/recommended-skills`.
+- `/bin/bash tests/run.sh`: 76 passed, 0 failed (bash 3.2.57).
+- ShellCheck is not installed on this Mac, so it was not run locally.
 
 ## Blockers and known issues
 None.
 
 ## Next steps
-1. Goal 2: show 2 or 3 options and wait for the user's choice.
-2. Goal 3: give the exact test steps, then record the result in the devlog.
+1. Wait for the user's review of goal 2, unless `git log main` already contains
+   `feat/stop-handoff-loop`.
+2. Goal 3, on a new branch from `main`: give the user the exact steps to stop one
+   agent halfway through an edit and let another take over. Record the real result in
+   `docs/devlog/`, even if it failed. Change "A real handoff" in `README.md` only if
+   the result changes what it says.
 3. Ask before every commit, push, merge, tag, or release.

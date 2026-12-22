@@ -16,6 +16,10 @@ Stop all new feature work. Then:
    - Describe the repo as it will be after the suggested commit. Under
      Modified / uncommitted files, list only what that commit leaves out, with
      the reason, or write "None." Do not list the commit itself as a next step.
+   - Leave out push, pull request, CI, tag, or release status. If a failure needs a
+     fix, list the fix under Next steps, naming the failing test or file. If a next
+     step depends on a push or release, add a check, such as "Release v1.2, unless
+     `git tag` already lists it".
    - Next steps must be specific enough that a different agent can continue with
      zero guesswork.
    - If the project has no `docs/_handoff-template.md`, copy it from
@@ -27,5 +31,6 @@ Stop all new feature work. Then:
    `docs/decisions/` from the template.
 5. Do not touch AGENTS.md, CLAUDE.md, or docs/personal-notes.md.
 6. Suggest a git commit message (e.g. `wip: <summary> (handoff)`). Do not commit
-   unless the user asks.
+   unless the user asks. For a release, include these files in the release commit,
+   so that tagging and pushing need no further update.
 7. Confirm in 2–3 lines what was saved.
