@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-22 02:40
+updated: 2026-12-22 02:43
 last_agent: Claude Code
 status: wrapped up
 branch: test/interrupted-session
-commit: 6ae591a
+commit: 827b805
 ---
 
 # Handoff
@@ -20,7 +20,8 @@ Release v1.2.0. All three goals are done, and the release commit is prepared.
   warning after a squash merge. Decision:
   [[2026-12-22-handoff-leaves-out-remote-status]].
 - The interrupted session test passed. Result, deviations, and limits:
-  `docs/devlog/2026-12-22.md`. "A real handoff" in `README.md` is updated.
+  `docs/devlog/2026-12-22.md`. "A real handoff" and the answer about running out of
+  usage in `README.md` are updated.
 - `CHANGELOG.md` is dated v1.2.0.
 
 ## Modified / uncommitted files
@@ -31,15 +32,13 @@ None.
 - ShellCheck is not installed on this Mac, so it was not run locally.
 
 ## Blockers and known issues
-- `README.md`, "What if I run out of usage before I wrap up, or forget to?", says that
-  the handoff is marked `in progress` until the wrap-up. That is not true if the agent
-  stops before its first update, as in the interrupted session test.
+None.
 
 ## Next steps
-1. After the user's review and approval, merge `test/interrupted-session` into `main`
-   with a merge commit, unless `git log main` already contains the commit "chore:
-   prepare release v1.2.0".
-2. With the user's approval, tag that commit as `v1.2.0` and publish the release with
-   the notes from `CHANGELOG.md`, unless `git tag` already lists it.
-3. Ask the user whether to correct the README answer named above.
-4. Then ask which item in `docs/ideas.md` to start.
+1. With the user's approval, merge `test/interrupted-session` into `main` with a merge
+   commit, unless `git log main` already contains the commit "chore: prepare release
+   v1.2.0".
+2. With the user's approval, create the annotated tag `v1.2.0` on that merge commit and
+   publish the release with the notes from `CHANGELOG.md`, unless `git tag` and
+   `gh release view v1.2.0` show that this is done.
+3. Ask the user which item in `docs/ideas.md` to start.

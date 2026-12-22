@@ -195,9 +195,9 @@ If `~/.codex/AGENTS.override.md` exists, Codex reads it instead of
 
 **What if I run out of usage before I wrap up, or forget to?**
 Agents are told to update the handoff after every finished step, so it should be
-at most one step behind. It is marked `in progress` until you wrap up, so the next
-agent knows the session was cut off. `start-session` also warns about uncommitted
-changes and later commits that the handoff does not cover.
+at most one step behind. It is marked `in progress` from the first update until you
+wrap up. If the agent stops before that, `start-session` still finds uncommitted
+changes through git. It also warns about later commits that the handoff does not cover.
 
 **Do I need another handoff commit after a push or release?**
 No. The handoff leaves out push, pull request, CI, tag, and release status, and
