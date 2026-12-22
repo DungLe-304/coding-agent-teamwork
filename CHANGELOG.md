@@ -5,6 +5,8 @@ This project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-22
+
 ### Added
 - Parallel mode: two or three agents can work on one project at the same time, each in
   its own git worktree, on its own branch, with its own handoff in `docs/handoffs/` and
