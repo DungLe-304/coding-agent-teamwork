@@ -16,6 +16,7 @@ commit: output of `git rev-parse --short HEAD`, before committing this file
 ## Modified / uncommitted files
 
 ## Test/build status
+<!-- Local results only, no push, pull request, CI, tag, or release status. -->
 
 ## Blockers and known issues
 

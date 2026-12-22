@@ -64,12 +64,19 @@ Sections:
   docs/handoff.md in place. Set `status: in progress`, refresh the other
   frontmatter fields, then Done this session, Modified / uncommitted files (as
   they will be after the commit), and Next steps. No devlog entry yet.
+  Pushing, merging, tagging, and releasing are not milestones.
+- Never write push, pull request, CI, tag, or release status into
+  docs/handoff.md: git and GitHub already have it, and the start-session skill
+  checks it. If a failure needs a fix, list the fix under Next steps, naming the
+  failing test or file. If a next step depends on a push or release, add a check,
+  such as "Release v1.2, unless `git tag` already lists it".
 - During work: when a design choice is made, add a note to docs/decisions/
   using docs/decisions/_template.md.
 - Session end (when the user says "wrap up"): overwrite docs/handoff.md
   with `status: wrapped up`, describing the repo as it will be after the
   suggested commit. Write docs/devlog/YYYY-MM-DD.md from the template
   (append a new section if the file exists), and suggest a git commit message.
+  For a release, wrap up first and include these files in the release commit.
 - Never put session state in AGENTS.md.
 - Only one agent edits the repo at a time.
 - Do not edit docs/personal-notes.md.

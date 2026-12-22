@@ -193,6 +193,13 @@ at most one step behind. It is marked `in progress` until you wrap up, so the ne
 agent knows the session was cut off. `start-session` also warns about uncommitted
 changes and later commits that the handoff does not cover.
 
+**Do I need another handoff commit after a push or release?**
+No. The handoff leaves out push, pull request, CI, tag, and release status, and
+`start-session` looks it up. Pull request and CI status needs the
+[GitHub CLI](https://cli.github.com/) (`gh`). Without it, `start-session` says so
+and skips that part. For a release, wrap up first and put the handoff in the release
+commit.
+
 **How do I update a project I set up with an older version?**
 Run `git pull` and `./install.sh` in this repo, then the `maintenance` skill in
 your project. It proposes the new lines for the project's `AGENTS.md`, and offers

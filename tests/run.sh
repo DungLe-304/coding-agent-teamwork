@@ -310,6 +310,23 @@ test_wrap_up_describes_the_state_after_the_commit() {
   done
 }
 
+test_handoff_leaves_out_what_git_and_github_know() {
+  local f
+  for f in global-rules.md skills/project-setup/SKILL.md skills/wrap-up/SKILL.md; do
+    tr -s ' \n' ' ' < "$REPO/$f" > "$WORK/$TEST/text"  # ignore line breaks
+    assert_has "$WORK/$TEST/text" "push, pull request, CI, tag, or release status"
+    assert_has "$WORK/$TEST/text" "naming the failing test or file"
+    # shellcheck disable=SC2016  # literal backticks
+    assert_has "$WORK/$TEST/text" 'unless `git tag` already lists it'
+    assert_has "$WORK/$TEST/text" "in the release commit"
+  done
+  for f in global-rules.md skills/project-setup/SKILL.md; do
+    tr -s ' \n' ' ' < "$REPO/$f" > "$WORK/$TEST/text"
+    assert_has "$WORK/$TEST/text" "Pushing, merging, tagging, and releasing are not milestones"
+  done
+  assert_has "$REPO/skills/project-setup/templates/handoff.md" "CI, tag, or release status"
+}
+
 test_project_setup_proposes_skills_before_writing_agents_md() {
   local skill="$REPO/skills/project-setup/SKILL.md" choose write
   choose="$(grep -n '^## Step [0-9]* — Choose recommended skills$' "$skill" | cut -d: -f1)"
@@ -351,13 +368,19 @@ test_demo_project_does_not_contain_personal_notes() {
 # --- stale handoff check ---------------------------------------------------
 # These run the commands exactly as written in the start-session skill.
 
+skill_block() {  # skill_block <n>  Prints the nth bash block of start-session.
+  awk -v n="$1" '
+    /^```bash$/ { i++; inside = 1; next }
+    /^```$/ { inside = 0 }
+    inside && i == n' "$REPO/skills/start-session/SKILL.md"
+}
+
 new_project() {  # A git repo with one commit, on branch main.
   new_home
   export GIT_CONFIG_NOSYSTEM=1
   export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@example.com
   export GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@example.com
-  # shellcheck disable=SC2016  # literal backticks
-  sed -n '/^```bash$/,/^```$/p' "$REPO/skills/start-session/SKILL.md" | sed '1d;$d' > "$WORK/$TEST/check.sh"
+  skill_block 1 > "$WORK/$TEST/check.sh"
   [ -s "$WORK/$TEST/check.sh" ] || fail "no bash block in start-session"
   mkdir -p "$HOME/project/docs"
   cd "$HOME/project"
@@ -499,6 +522,55 @@ test_stale_check_only_mentions_a_merged_branch() {
   assert_no_warning
 }
 
+test_stale_check_is_quiet_after_push_tag_and_merge_commit() {
+  new_project
+  git init -q --bare "$HOME/remote.git"
+  git remote add origin "$HOME/remote.git"
+  git push -q origin main
+  git checkout -q -b feature
+  commit_file one
+  commit_file two
+  write_handoff
+  commit_handoff
+  git push -q -u origin feature
+  check
+  assert_no_warning
+  git checkout -q main
+  git merge -q --no-ff --no-edit feature
+  git tag v1
+  git push -q origin main v1
+  check
+  assert_no_warning
+  assert_eq "$(git status --porcelain)" ""  # nothing left to commit
+}
+
+test_stale_check_only_mentions_a_squash_merged_branch() {
+  new_project
+  git checkout -q -b feature
+  commit_file one
+  write_handoff
+  commit_handoff
+  commit_file two
+  write_handoff
+  commit_handoff
+  git checkout -q main
+  commit_file upstream
+  git merge -q --squash feature
+  git commit -qm "squashed feature"
+  check
+  assert_no_warning
+  assert_has "$WORK/$TEST/out" "NOTE: the handoff came from feature"
+  assert_has "$WORK/$TEST/out" "may not cover the last commits of that branch"
+  # A fresh clone does not have the commits of the branch.
+  git clone -q --no-local --single-branch --branch main . "$HOME/clone"
+  cd "$HOME/clone"
+  check
+  assert_no_warning
+  commit_file later
+  check
+  assert_warns "later"
+}
+
 test_stale_check_warns_about_rewritten_history() {
   new_project
   commit_file work
@@ -559,6 +631,49 @@ test_stale_check_ignores_a_commit_field_that_is_not_a_hash() {
   printf -- '---\ncommit: --output=evil\n---\n' > docs/handoff.md
   check
   assert_eq "$(find . -name '*evil*')" ""
+}
+
+# --- live status -----------------------------------------------------------
+# The second block of start-session: what the handoff leaves out.
+
+live_status() {  # live_status [gh-script]  Runs it with only git, head, and maybe a fake gh.
+  local bin="$WORK/$TEST/bin" tool
+  rm -rf "$bin"
+  mkdir -p "$bin"
+  for tool in git head; do
+    printf '#!/bin/sh\nexec "%s" "$@"\n' "$(command -v "$tool")" > "$bin/$tool"
+  done
+  if [ $# -gt 0 ]; then printf '#!/bin/sh\n%s\n' "$1" > "$bin/gh"; fi
+  chmod +x "$bin"/*
+  skill_block 2 > "$WORK/$TEST/live.sh"
+  [ -s "$WORK/$TEST/live.sh" ] || fail "start-session has no live status block"
+  PATH="$bin" "$BASH" "$WORK/$TEST/live.sh" > "$WORK/$TEST/out" 2>&1 || fail "failed: $(cat "$WORK/$TEST/out")"
+}
+
+test_live_status_works_without_gh() {
+  new_project
+  git tag v1
+  live_status
+  assert_has "$WORK/$TEST/out" "main"
+  assert_has "$WORK/$TEST/out" "v1"
+  assert_count "$WORK/$TEST/out" "PR and CI status skipped" 1
+  assert_lacks "$WORK/$TEST/out" "not found"
+}
+
+test_live_status_works_when_gh_is_not_signed_in() {
+  new_project
+  live_status 'echo "run gh auth login" >&2; exit 4'
+  assert_count "$WORK/$TEST/out" "PR and CI status skipped" 1
+  assert_lacks "$WORK/$TEST/out" "auth login"
+}
+
+test_live_status_shows_pr_and_ci() {
+  new_project
+  # shellcheck disable=SC2016  # expanded by the fake gh
+  live_status 'echo "fake $1 result"'
+  assert_has "$WORK/$TEST/out" "fake pr result"
+  assert_has "$WORK/$TEST/out" "fake run result"
+  assert_lacks "$WORK/$TEST/out" "skipped"
 }
 
 # --- personal rules --------------------------------------------------------
