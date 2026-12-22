@@ -12,7 +12,7 @@ REAL_HOME="$HOME"
 FILTER="${1:-}"
 BEGIN="<!-- BEGIN multi-agent-setup -->"
 END="<!-- END multi-agent-setup -->"
-SKILLS="log-decision maintenance project-setup start-session wrap-up"
+SKILLS="log-decision maintenance merge-work project-setup split-work start-session wrap-up"
 
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/multi-agent-setup-tests.XXXXXX")" || exit 1
 WORK="$(cd "$WORK" && pwd -P)"
@@ -206,7 +206,7 @@ test_install_backs_up_changed_skill_outside_skills_dir() {
   cmp "$HOME/.claude/skills/wrap-up/SKILL.md" "$RUN/skills/wrap-up/SKILL.md" || fail "not updated"
   assert_eq "$(cat "$HOME/.claude/skills/other/SKILL.md")" "unrelated"
   assert_eq "$(cat "$(backups)")" "user version"
-  assert_eq "$(find "$HOME/.claude/skills" -mindepth 1 -maxdepth 1 | wc -l | tr -d ' ')" 6
+  assert_eq "$(find "$HOME/.claude/skills" -mindepth 1 -maxdepth 1 | wc -l | tr -d ' ')" 8
 }
 
 test_install_rejects_unknown_argument() {
@@ -230,7 +230,7 @@ test_install_copies_codex_metadata() {
   new_home .codex
   install
   local s
-  for s in project-setup maintenance; do
+  for s in project-setup maintenance split-work merge-work; do
     assert_has "$HOME/.agents/skills/$s/agents/openai.yaml" "allow_implicit_invocation: false"
   done
 }
@@ -302,6 +302,11 @@ test_global_rules_include_the_milestone_rule() {
   assert_has "$HOME/.claude/CLAUDE.md" "status: in progress"
 }
 
+test_global_rules_include_the_parallel_rules() {
+  assert_has "$REPO/global-rules.md" "docs/handoffs/<branch>.md"
+  assert_has "$REPO/global-rules.md" "docs/.session/active"
+}
+
 test_wrap_up_describes_the_state_after_the_commit() {
   local f
   for f in skills/wrap-up/SKILL.md skills/project-setup/SKILL.md; do
@@ -368,11 +373,22 @@ test_demo_project_does_not_contain_personal_notes() {
 # --- stale handoff check ---------------------------------------------------
 # These run the commands exactly as written in the start-session skill.
 
-skill_block() {  # skill_block <n>  Prints the nth bash block of start-session.
+skill_block() {  # skill_block <n> [skill]  Prints the nth bash block of a skill.
   awk -v n="$1" '
     /^```bash$/ { i++; inside = 1; next }
     /^```$/ { inside = 0 }
-    inside && i == n' "$REPO/skills/start-session/SKILL.md"
+    inside && i == n' "$REPO/skills/${2:-start-session}/SKILL.md"
+}
+
+run_block() {  # run_block <n> [skill]  Runs it in bash and in zsh, which must print the same.
+  local block="$WORK/$TEST/block.sh" out="$WORK/$TEST/out"
+  skill_block "$@" | sed "s/<your tool name>/${AGENT:-Codex}/" > "$block"
+  [ -s "$block" ] || fail "no bash block $*"
+  "$BASH" "$block" > "$out" 2>&1 || fail "block $* failed: $(cat "$out")"
+  if command -v zsh > /dev/null; then
+    zsh -f "$block" > "$out.zsh" 2>&1 || fail "block $* failed in zsh: $(cat "$out.zsh")"
+    diff "$out" "$out.zsh" || fail "block $* prints something else in zsh"
+  fi
 }
 
 new_project() {  # A git repo with one commit, on branch main.
@@ -380,8 +396,6 @@ new_project() {  # A git repo with one commit, on branch main.
   export GIT_CONFIG_NOSYSTEM=1
   export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@example.com
   export GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@example.com
-  skill_block 1 > "$WORK/$TEST/check.sh"
-  [ -s "$WORK/$TEST/check.sh" ] || fail "no bash block in start-session"
   mkdir -p "$HOME/project/docs"
   cd "$HOME/project"
   git init -q
@@ -402,7 +416,7 @@ write_handoff() {  # write_handoff [status]  Like an agent would, at the current
 
 commit_handoff() { git add -f docs/handoff.md; git commit -qm "save handoff"; }
 
-check() { "$BASH" "$WORK/$TEST/check.sh" > "$WORK/$TEST/out" 2>&1 || fail "check failed: $(cat "$WORK/$TEST/out")"; }
+check() { run_block 1; }
 assert_warns() { assert_has "$WORK/$TEST/out" "WARNING"; assert_has "$WORK/$TEST/out" "$1"; }
 assert_no_warning() { assert_lacks "$WORK/$TEST/out" "WARNING"; }
 
@@ -676,6 +690,386 @@ test_live_status_shows_pr_and_ci() {
   assert_lacks "$WORK/$TEST/out" "skipped"
 }
 
+# --- parallel tasks --------------------------------------------------------
+# The third block of start-session lists the tasks. The first one, the stale check,
+# must pick the task handoff on a task branch.
+
+write_task_handoff() {  # write_task_handoff <status>  For the current branch.
+  mkdir -p docs/handoffs
+  printf -- '---\nupdated: 2026-12-22 10:00\nlast_agent: Codex\nstatus: %s\nbranch: %s\ncommit: %s\nbase: main\n---\n# Handoff\n' \
+    "$1" "$(git branch --show-current)" "$(git rev-parse --short HEAD)" \
+    > "docs/handoffs/$(git branch --show-current | tr / -).md"
+}
+
+new_parallel_project() {  # A project with a handoff on main. Sets TREES.
+  new_project
+  write_handoff
+  commit_handoff
+  TREES="$HOME/project-worktrees"
+}
+
+split_task() {  # split_task <name>  Creates what split-work creates.
+  git worktree add -q -b "task/$1" "$TREES/$1" main
+  (
+    set -e
+    cd "$TREES/$1"
+    write_task_handoff ready
+    git add docs/handoffs
+    git commit -qm "start task $1"
+  )
+}
+
+finish_task() {  # finish_task <name>  Work and a wrap-up, in one commit on the task branch.
+  (
+    set -e
+    cd "$TREES/$1"
+    mkdir -p docs/devlog
+    echo "$1" > "$1.txt"
+    echo "$1" > "docs/devlog/2026-12-22-task-$1.md"
+    write_task_handoff "wrapped up"
+    git add -A
+    git commit -qm "finish task $1"
+  )
+}
+
+merge_task() {  # merge_task <name>  Merge and fold in one commit, like merge-work.
+  git merge -q --no-ff --no-commit "task/$1"
+  echo "- $1" >> CHANGELOG.md
+  write_handoff
+  echo "$1 is merged" >> docs/handoff.md
+  git add CHANGELOG.md docs/handoff.md
+  git rm -qf "docs/handoffs/task-$1.md"
+  git commit -qm "merge task $1"
+}
+
+continue_task() {  # continue_task <name> <status>  Another commit, with an updated handoff.
+  (
+    set -e
+    cd "$TREES/$1"
+    echo "more" >> "$1.txt"
+    write_task_handoff "$2"
+    git add -A
+    git commit -qm "continue task $1"
+  )
+}
+
+tasks() { run_block 3; }
+assert_no_output() { assert_eq "$(cat "$WORK/$TEST/out")" ""; }
+
+test_stale_check_uses_the_task_handoff_only_on_the_task_branch() {
+  new_parallel_project
+  split_task a
+  cd "$TREES/a"
+  write_task_handoff "in progress"
+  check
+  assert_warns "in progress"
+  cd "$HOME/project"
+  check
+  assert_no_output
+  write_handoff "in progress"
+  commit_handoff
+  check
+  assert_warns "in progress"
+  split_task b
+  cd "$TREES/b"
+  check
+  assert_no_output
+}
+
+test_stale_check_is_quiet_for_a_ready_task_and_after_its_wrap_up() {
+  new_parallel_project
+  split_task a
+  cd "$TREES/a"
+  check
+  assert_no_output
+  finish_task a
+  check
+  assert_no_output
+  commit_file later
+  check
+  assert_warns "later"
+}
+
+test_task_list_is_empty_without_tasks() {
+  new_parallel_project
+  git branch feature
+  tasks
+  assert_no_output
+  mkdir docs/handoffs
+  tasks
+  assert_no_output
+}
+
+test_task_list_is_empty_in_a_repo_without_commits() {
+  new_project
+  rm -rf .git
+  git init -q
+  tasks
+  assert_no_output
+}
+
+test_task_list_shows_every_state() {
+  new_parallel_project
+  local t
+  for t in a b c d; do split_task "$t"; done
+  ( cd "$TREES/b" && echo work > work.txt && write_task_handoff "in progress" )
+  finish_task c
+  finish_task d
+  merge_task d
+  tasks
+  cat > "$WORK/$TEST/expected" <<EOF
+TASK task/a: ready, Codex, updated 2026-12-22 10:00, 0 uncommitted, in $TREES/a
+TASK task/b: in progress, Codex, updated 2026-12-22 10:00, 2 uncommitted, in $TREES/b
+TASK task/c: wrapped up, Codex, updated 2026-12-22 10:00, 0 uncommitted, in $TREES/c
+TASK task/d: merged, Codex, updated 2026-12-22 10:00, 0 uncommitted, in $TREES/d
+EOF
+  diff "$WORK/$TEST/expected" "$WORK/$TEST/out" || fail "unexpected task list"
+}
+
+test_task_list_shows_other_tasks_but_not_the_current_one() {
+  new_parallel_project
+  split_task a
+  split_task b
+  cd "$TREES/a"
+  tasks
+  assert_count "$WORK/$TEST/out" "TASK" 1
+  assert_has "$WORK/$TEST/out" "TASK task/b: ready"
+}
+
+test_task_list_shows_a_branch_without_a_worktree() {
+  new_parallel_project
+  split_task a
+  git worktree remove "$TREES/a"
+  tasks
+  assert_eq "$(cat "$WORK/$TEST/out")" "TASK task/a: ready, Codex, updated 2026-12-22 10:00, no worktree"
+}
+
+test_task_with_an_uncommitted_handoff_is_not_shown_as_merged() {
+  new_parallel_project
+  git worktree add -q -b task/a "$TREES/a" main
+  ( cd "$TREES/a" && write_task_handoff ready )
+  tasks
+  assert_has "$WORK/$TEST/out" "TASK task/a: ready"
+}
+
+test_task_list_reports_a_merge_that_was_not_folded() {
+  new_parallel_project
+  split_task a
+  finish_task a
+  git merge -q --no-ff --no-edit task/a
+  tasks
+  assert_has "$WORK/$TEST/out" "TASK task/a: merged"
+  assert_has "$WORK/$TEST/out" "NOTE: docs/handoffs/task-a.md is on this branch"
+}
+
+test_task_list_shows_a_squash_merged_task_as_merged() {
+  new_parallel_project
+  split_task a
+  finish_task a
+  git merge -q --squash task/a
+  git commit -qm "squashed a"
+  tasks
+  assert_has "$WORK/$TEST/out" "TASK task/a: merged"
+  assert_has "$WORK/$TEST/out" "NOTE: docs/handoffs/task-a.md is on this branch"
+  git rm -q docs/handoffs/task-a.md  # the fold: no -f needed, the file is in HEAD
+  write_handoff
+  git add docs/handoff.md
+  git commit -qm "fold a"
+  tasks
+  assert_has "$WORK/$TEST/out" "TASK task/a: merged"
+  assert_lacks "$WORK/$TEST/out" "NOTE"
+  # A new task with the same name is not merged.
+  git worktree remove "$TREES/a"
+  git branch -qD task/a
+  split_task a
+  tasks
+  assert_has "$WORK/$TEST/out" "TASK task/a: ready"
+}
+
+test_task_continued_after_a_merge_and_fold_is_not_shown_as_merged() {
+  new_parallel_project
+  split_task a
+  finish_task a
+  merge_task a
+  commit_file later  # without it, git log leaves out the commit with the fold
+  tasks
+  assert_has "$WORK/$TEST/out" "TASK task/a: merged"
+  local state
+  for state in "in progress" "wrapped up"; do
+    continue_task a "$state"
+    tasks
+    assert_has "$WORK/$TEST/out" "TASK task/a: $state"
+  done
+  # Merging it again conflicts on the handoff only, as merge-work says.
+  assert_fails git merge -q --no-ff --no-commit task/a
+  assert_eq "$(git status --porcelain | grep -v '^[AM]  ')" "DU docs/handoffs/task-a.md"
+  git rm -qf docs/handoffs/task-a.md
+  git commit -qm "merge task a again"
+  assert_has a.txt "more"
+  tasks
+  assert_has "$WORK/$TEST/out" "TASK task/a: merged"
+}
+
+test_task_continued_after_a_pull_request_and_fold_is_not_shown_as_merged() {
+  new_parallel_project
+  local t state
+  for t in squashed merged; do
+    split_task "$t"
+    finish_task "$t"
+  done
+  git merge -q --squash task/squashed
+  git commit -qm "squashed"
+  git merge -q --no-ff --no-edit task/merged
+  git rm -q docs/handoffs/task-squashed.md docs/handoffs/task-merged.md
+  git commit -qm "fold both"  # its own commit, unlike a local merge
+  tasks
+  for t in squashed merged; do assert_has "$WORK/$TEST/out" "TASK task/$t: merged"; done
+  for state in "in progress" "wrapped up"; do
+    for t in squashed merged; do continue_task "$t" "$state"; done
+    tasks
+    for t in squashed merged; do assert_has "$WORK/$TEST/out" "TASK task/$t: $state"; done
+  done
+}
+
+test_two_tasks_wrapped_up_on_the_same_day_merge_without_conflicts() {
+  new_parallel_project
+  echo "# Changelog" > CHANGELOG.md
+  git add CHANGELOG.md
+  git commit -qm changelog
+  split_task a
+  split_task b
+  finish_task a
+  finish_task b
+  local t
+  for t in a b; do
+    merge_task "$t"
+    check
+    assert_no_output
+  done
+  assert_exists docs/devlog/2026-12-22-task-a.md
+  assert_exists docs/devlog/2026-12-22-task-b.md
+  assert_absent docs/handoffs
+  assert_eq "$(tr '\n' ' ' < CHANGELOG.md)" "# Changelog - a - b "
+  assert_eq "$(git status --porcelain)" ""
+  assert_eq "$(git rev-list --count --merges HEAD)" 2  # merge and fold are one commit
+  for t in a b; do
+    git worktree remove "$TREES/$t"
+    git branch -q -d "task/$t"
+  done
+  tasks
+  assert_no_output
+}
+
+test_ds_store_does_not_count_as_an_uncommitted_change() {
+  new_project
+  echo '.DS_Store' > tracked.txt
+  mkdir "my folder"
+  touch .DS_Store "my folder/.DS_Store"
+  git add tracked.txt
+  git commit -qm tracked
+  local s
+  for s in split-work merge-work; do
+    run_block 1 "$s"
+    assert_no_output
+  done
+  touch "my folder/notes.txt" not.DS_Store
+  echo change >> tracked.txt
+  for s in split-work merge-work; do
+    run_block 1 "$s"
+    assert_eq "$(wc -l < "$WORK/$TEST/out" | tr -d ' ')" 3
+    assert_has "$WORK/$TEST/out" "notes.txt"
+    assert_has "$WORK/$TEST/out" "not.DS_Store"
+    assert_has "$WORK/$TEST/out" " M tracked.txt"
+  done
+}
+
+test_ds_store_can_be_excluded_without_changing_the_project() {
+  local s
+  for s in split-work merge-work; do
+    new_parallel_project
+    split_task a
+    touch .DS_Store "$TREES/a/.DS_Store"
+    printf 'mine' > .git/info/exclude  # no trailing newline
+    run_block 2 "$s"
+    assert_eq "$(head -n 1 .git/info/exclude)" "mine"
+    assert_eq "$(git status --porcelain)" ""
+    assert_eq "$(git -C "$TREES/a" status --porcelain)" ""  # worktrees share the file
+    assert_exists .DS_Store
+    git worktree remove "$TREES/a"
+    cd "$WORK"
+    mv "$HOME/project" "$HOME/project-$s"
+  done
+}
+
+test_split_work_says_to_open_one_window_at_a_time() {
+  local f
+  for f in skills/split-work/SKILL.md README.md; do
+    tr -s ' \n' ' ' < "$REPO/$f" > "$WORK/$TEST/text"  # ignore line breaks
+    assert_has "$WORK/$TEST/text" "in its own editor window, one at a time"
+    assert_has "$WORK/$TEST/text" "check the folder name"
+  done
+}
+
+# --- session marker --------------------------------------------------------
+# Block 4 of start-session looks for another agent, block 5 writes the marker, and
+# the block in wrap-up empties it.
+
+look_for_agent() { run_block 4; }
+start_agent() { AGENT="$1" run_block 5; }
+
+test_marker_no_warning_without_a_marker() {
+  new_project
+  look_for_agent
+  assert_no_output
+}
+
+test_marker_warns_about_another_agent_in_the_same_folder() {
+  new_project
+  start_agent Antigravity
+  look_for_agent
+  assert_warns "Antigravity, started 20"
+}
+
+test_marker_no_warning_after_wrap_up() {
+  new_project
+  run_block 1 wrap-up  # no marker yet
+  assert_absent docs/.session
+  start_agent Codex
+  run_block 1 wrap-up
+  assert_exists docs/.session/active
+  look_for_agent
+  assert_no_output
+}
+
+test_marker_older_than_8_hours_is_ignored() {
+  new_project
+  start_agent Codex
+  touch -t 202601010000 docs/.session/active
+  look_for_agent
+  assert_no_output
+}
+
+test_marker_never_shows_up_in_git_status() {
+  new_project
+  start_agent Codex
+  assert_exists docs/.session/active
+  assert_eq "$(git status --porcelain)" ""
+}
+
+test_marker_only_counts_in_its_own_worktree() {
+  new_parallel_project
+  split_task a
+  cd "$TREES/a"
+  start_agent Codex
+  look_for_agent
+  assert_warns "Codex"
+  cd "$HOME/project"
+  look_for_agent
+  assert_no_output
+  git worktree remove "$TREES/a"
+  assert_absent "$TREES/a"
+}
+
 # --- personal rules --------------------------------------------------------
 
 test_personal_rules_are_added_inside_the_block() {
@@ -901,7 +1295,7 @@ test_dry_run_install_on_fresh_home() {
   all_tools
   assert_dry_run_changes_nothing install
   assert_has "$WORK/$TEST/out" ".claude/CLAUDE.md"
-  assert_has "$WORK/$TEST/out" "5 installed"
+  assert_has "$WORK/$TEST/out" "7 installed"
 }
 
 test_dry_run_install_over_existing_files() {
@@ -918,7 +1312,7 @@ test_dry_run_uninstall() {
   printf 'mine\n' > "$HOME/.claude/CLAUDE.md"
   install
   assert_dry_run_changes_nothing uninstall
-  assert_has "$WORK/$TEST/out" "removed 5 from"
+  assert_has "$WORK/$TEST/out" "removed 7 from"
   assert_dry_run_changes_nothing uninstall codex
 }
 
@@ -970,6 +1364,7 @@ done
 
 echo
 echo "$passed passed, $failed failed (bash $BASH_VERSION)"
+command -v zsh > /dev/null || echo "NOTE: zsh is not installed, so the skill blocks only ran in bash"
 if [ "$real_before" != "$(fingerprint_real_home)" ]; then
   echo "ERROR: files in the real HOME changed during the test run"
   exit 1

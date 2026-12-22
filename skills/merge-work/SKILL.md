@@ -1,0 +1,83 @@
+---
+name: merge-work
+description: Merge finished parallel tasks back into their base branch, one at a time and with tests, fold their handoffs into docs/handoff.md, and clean up the worktrees. Run it when the tasks from split-work are wrapped up.
+disable-model-invocation: true
+---
+
+# Merge parallel tasks
+
+1. **Check the folder.** Run this in the checkout that has the base branch: the `base`
+   field in the task handoffs. In a task worktree, name the right folder
+   (`git worktree list` shows it) and stop. If there are uncommitted changes, stop as
+   well. This lists them, without untracked `.DS_Store` files:
+
+```bash
+git status --porcelain -uall | sed '/^?? "\{0,1\}\(.*\/\)\{0,1\}\.DS_Store"\{0,1\}$/d'
+```
+
+   If it prints nothing but `git status --porcelain` does, `.DS_Store` is the only
+   problem. Offer to add it to `.git/info/exclude`, which is not committed. If the user
+   declines, stop. Never delete the file. Only after the user approves, run:
+
+```bash
+printf '\n.DS_Store\n' >> "$(git rev-parse --git-path info/exclude)"
+```
+
+2. **List the tasks** with the bash block in step 6 of `../start-session/SKILL.md`,
+   relative to this skill's folder. Only merge a task that is `wrapped up` and has
+   0 uncommitted files. For the others, say what is missing and leave them. A task
+   that is `merged` only needs step 6, if there is a NOTE for it, and step 7.
+3. **Show what changed,** for each task to merge:
+   - its changed files: `git diff --name-only "<base>...<branch>"`
+   - the files that more than one task changed
+   - the files outside "May edit" in its Task section. Its own handoff and devlog, and
+     new notes in `docs/decisions/`, are fine.
+
+   Propose an order and wait for approval.
+4. **Pull requests.** If this project merges through pull requests, do not merge
+   locally. Give the user the branches to open pull requests for, and stop. After those
+   merges, and after the base branch is updated, continue at step 6 for each
+   file that is left in `docs/handoffs/`.
+5. **Merge one task.** Finish steps 5 and 6 for one task before the next.
+
+```bash
+git merge --no-ff --no-commit "<branch>"
+```
+
+   - Resolve a conflict only if both intentions can be kept, and tell the user how. If
+     not, ask.
+   - If the task was merged before and continued, git reports a modify/delete conflict on
+     its handoff. Read the branch's version (`git show "<branch>:docs/handoffs/<file>"`)
+     for the fold, then remove the file with `git rm -f` as in step 6. After an earlier
+     squash merge there may be more conflicts, so recommend a new task for new work once
+     a task is merged.
+   - Then run the tests from AGENTS.md. If they fail, run `git merge --abort`, name the
+     failing test, and stop. Do not fix the task on the base branch.
+6. **Fold the task in:**
+   - Apply the notes under "For the merge" in its handoff: changelog lines and so on.
+   - Update `docs/handoff.md` for the merged state, with every frontmatter field.
+     `status` is `wrapped up`, because the task was.
+   - Remove the task handoff with `git rm -f "docs/handoffs/<file>"`. It needs `-f` because
+     the merge is not committed yet. The file stays in the history of the task branch.
+     The task's devlog stays where it is.
+   - Commit, so that the merge and the fold are one commit.
+
+   For a pull request that is already merged, the fold is its own commit, on a branch if
+   the base branch is protected. Use `git rm` without `-f` there.
+7. **Clean up.** After all merges, run the tests again. Then offer to remove the
+   worktrees and branches of the merged tasks. For each worktree, first list the ignored
+   files that would be lost, such as `.env`. Leave out `docs/.session/`.
+
+```bash
+git -C "<path>" status --porcelain --ignored
+```
+
+   After the user approves, for each task:
+
+```bash
+git worktree remove "<path>"
+git branch -d "<branch>"
+```
+
+   Never use `--force` or `-D`. If git refuses, tell the user why. After a squash merge,
+   `-d` refuses: say so, and leave the branch to the user.

@@ -5,6 +5,27 @@ This project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-22
+
+### Added
+- Parallel mode: two or three agents can work on one project at the same time, each in
+  its own git worktree, on its own branch, with its own handoff in `docs/handoffs/` and
+  its own devlog.
+- `split-work` proposes independent tasks and creates the worktrees, branches, and
+  handoffs that you approve. It does not launch agents.
+- `merge-work` merges finished tasks one at a time, runs the tests, folds the task
+  handoffs into `docs/handoff.md`, and offers to clean up.
+- `start-session` lists the open tasks and their state from any checkout, and
+  `maintenance` reports leftover handoffs and worktrees.
+- `start-session` warns if another agent may be working in the same folder. It uses a
+  small marker that git ignores, and `wrap-up` empties it. The marker never blocks
+  anything.
+
+### Changed
+- The handoff `status` can also be `ready`: a task that no agent has started.
+- The Session protocol covers parallel tasks and the marker. For existing projects,
+  `maintenance` proposes the new lines, and now also lines that are outdated.
+
 ## [1.2.0] - 2026-12-22
 
 ### Added

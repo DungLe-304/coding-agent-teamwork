@@ -5,14 +5,25 @@ description: End a work session or hand off to another AI agent - update docs/ha
 
 # Wrap up / handoff
 
-Stop all new feature work. Then:
+Stop all new feature work.
+
+If `docs/handoffs/<branch>.md` exists for the current branch, with each `/` in the
+branch name written as `-`, this is a parallel task. In the steps below, then:
+- Overwrite that file instead of `docs/handoff.md`. Keep its `base` field, its Task
+  section, and its "For the merge" section.
+- Write the devlog to `docs/devlog/<YYYY-MM-DD>-<branch>.md`.
+- Do not edit `docs/handoff.md`, `CHANGELOG.md`, or `AGENTS.md`. Put changelog lines and
+  other changes to shared files under "For the merge".
+- The suggested commit stays on the task branch.
+
+Then:
 
 1. Run `git status` and `git diff --stat`. Run the test/build command from
    AGENTS.md if it is quick; record the result.
 2. **Overwrite** `docs/handoff.md` from `docs/_handoff-template.md`:
    - Keep every section, in order. Write "None." if there is nothing to say.
    - Fill in every frontmatter field. `last_agent` is your own name, and
-     `status` is `wrapped up`. Only this skill sets that status.
+     `status` is `wrapped up`. Only this skill and `merge-work` set that status.
    - Describe the repo as it will be after the suggested commit. Under
      Modified / uncommitted files, list only what that commit leaves out, with
      the reason, or write "None." Do not list the commit itself as a next step.
@@ -33,4 +44,10 @@ Stop all new feature work. Then:
 6. Suggest a git commit message (e.g. `wip: <summary> (handoff)`). Do not commit
    unless the user asks. For a release, include these files in the release commit,
    so that tagging and pushing need no further update.
-7. Confirm in 2–3 lines what was saved.
+7. As the last step, empty the session marker. Do not delete it:
+
+```bash
+if [ -f docs/.session/active ]; then : > docs/.session/active; fi
+```
+
+8. Confirm in 2–3 lines what was saved.

@@ -20,10 +20,18 @@ Goals and scope: `docs/project-brief.md`.
 - Amounts are `Decimal`, never `float`.
 
 ## Session protocol
+- Handoff file: if docs/handoffs/<branch>.md exists for the current branch, with
+  each `/` in the branch name written as `-`, this is a parallel task. Use that file
+  wherever this protocol says docs/handoff.md, write the devlog to
+  docs/devlog/YYYY-MM-DD-<branch>.md, and stay within the handoff's Task section.
+  Do not edit docs/handoff.md, CHANGELOG.md, or AGENTS.md: put what they need under
+  "For the merge" in the task handoff.
 - Session start: read docs/handoff.md and run `git status`. Check whether the
   handoff is stale: `status: in progress`, a different branch, or commits made
-  after it (the start-session skill has the commands). Then summarize the
-  current state in 3 bullets before working.
+  after it (the start-session skill has the commands). Also check
+  docs/.session/active for another agent working in this folder, and ask the user
+  before editing anything if there is one. Then summarize the current state in
+  3 bullets before working.
 - Milestones: after each finished step, and before each commit, briefly update
   docs/handoff.md in place. Set `status: in progress`, refresh the other
   frontmatter fields, then Done this session, Modified / uncommitted files (as
@@ -42,5 +50,7 @@ Goals and scope: `docs/project-brief.md`.
   (append a new section if the file exists), and suggest a git commit message.
   For a release, wrap up first and include these files in the release commit.
 - Never put session state in AGENTS.md.
-- Only one agent edits the repo at a time.
+- Only one agent edits a checkout at a time. Agents working in parallel each have
+  their own worktree and branch. Do not switch branches in a task worktree, and do
+  not change another task's worktree unless the user asks.
 - Do not edit docs/personal-notes.md.

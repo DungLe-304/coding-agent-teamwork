@@ -6,7 +6,7 @@ lets Claude Code, OpenAI Codex, and Google Antigravity continue each other's
 work on the same repository.
 
 ## Scope
-- One set of global rules and five skills, installed where each tool reads them
+- One set of global rules and seven skills, installed where each tool reads them
 - Safe install, re-install, and uninstall on macOS and Linux
 - Documentation and an example project
 

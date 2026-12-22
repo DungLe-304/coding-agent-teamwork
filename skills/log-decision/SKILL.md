@@ -13,4 +13,5 @@ description: Record a design or technical decision in docs/decisions/ with alter
    is unclear, ask the user — do not invent it.
 4. If this replaces an older decision, set the old one to
    `status: superseded` and link both ways with `[[wikilinks]]`.
-5. Add a link to today's devlog if it exists.
+5. Add a link to today's devlog if it exists. For a parallel task, that is
+   `docs/devlog/<YYYY-MM-DD>-<branch>.md`.

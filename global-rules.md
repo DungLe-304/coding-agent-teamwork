@@ -22,9 +22,18 @@ also an Obsidian vault (state, history, decisions).
   needs a fix, list the fix as a next step, naming the failing test or file. If a
   next step depends on a push or release, add a check, such as "Release v1.2, unless
   `git tag` already lists it". This also applies to older protocols.
+- Parallel tasks: if `docs/handoffs/<branch>.md` exists for the current branch, with
+  each `/` in the branch name written as `-`, use it instead of `docs/handoff.md`.
+  Write the devlog to `docs/devlog/YYYY-MM-DD-<branch>.md`, and stay within the
+  handoff's Task section. Do not edit `docs/handoff.md`, `CHANGELOG.md`, or
+  `AGENTS.md`: put what they need under "For the merge" in the task handoff. This
+  also applies to older protocols.
 - At session start: read `docs/handoff.md`, run `git status`, and check whether
-  the handoff is stale (the start-session skill has the commands). Then give me
-  a 3-bullet summary of the current state before doing any work.
+  the handoff is stale (the start-session skill has the commands). Also check
+  `docs/.session/active` for another agent working in this folder, and ask me before
+  editing anything if there is one. Then give me a 3-bullet summary of the current
+  state before doing any work. The check for another agent also applies to older
+  protocols.
 - When I say "wrap up" (or invoke the wrap-up skill), follow the session-end steps.
   For a release, wrap up first and include the handoff in the release commit.
 
@@ -39,5 +48,8 @@ also an Obsidian vault (state, history, decisions).
   CLAUDE.md. Session state goes in `docs/handoff.md` and `docs/devlog/`.
 - Never create GEMINI.md. Antigravity reads AGENTS.md, and would load both files.
 - Never edit files I mark as personal (e.g. `docs/personal-notes.md`).
-- Assume only one agent edits a repo at a time; if `docs/handoff.md` says
-  another agent left work uncommitted, tell me before changing those files.
+- Only one agent edits a checkout at a time, also in projects with an older protocol.
+  Agents working in parallel each have their own worktree and branch. Do not switch
+  branches in a task worktree, and do not change another task's worktree unless I ask.
+- If the handoff says another agent left work uncommitted, tell me before changing
+  those files.

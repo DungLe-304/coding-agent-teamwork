@@ -1,0 +1,4 @@
+# Codex only: run this skill when the user asks for it by name.
+# The same setting for Claude Code is disable-model-invocation in SKILL.md.
+policy:
+  allow_implicit_invocation: false

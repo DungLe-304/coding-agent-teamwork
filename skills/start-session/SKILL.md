@@ -6,14 +6,18 @@ description: Start a work session in a multi-agent project - load AGENTS.md rule
 # Start session
 
 1. If the repo has no AGENTS.md, say so and suggest the project-setup skill. Stop.
-2. Read `docs/handoff.md` (and `docs/project-brief.md` if this is your first
-   time in this repo this session).
+2. Read the handoff (and `docs/project-brief.md` if this is your first time in this
+   repo this session). It is `docs/handoffs/<branch>.md`, with each `/` in the branch
+   name written as `-`, if that file exists for the current branch. Then this is a
+   parallel task: work only from its Task section. Otherwise it is `docs/handoff.md`.
+   With `status: ready`, say that the task is new and that no agent has started it.
 3. Run `git status` and `git log --oneline -5`. Compare with the handoff:
    flag any modified files the handoff does not mention.
 4. Check whether the handoff is stale. Run this from the repo root:
 
 ```bash
-f=docs/handoff.md
+f=docs/handoffs/$(git branch --show-current | tr / -).md
+[ -f "$f" ] || f=docs/handoff.md
 saved=$(sed -n 's/^commit: *"\{0,1\}\([0-9a-f]\{7,64\}\).*/\1/p' "$f" | head -n 1)
 branch=$(sed -n 's/^branch: *//p' "$f" | head -n 1)
 now=$(git branch --show-current)
@@ -49,7 +53,7 @@ fi
      anything. Read the listed commits with `git show --stat`, and the
      uncommitted changes with `git diff`. Trust the code over the handoff.
    - If the status is `in progress`, first ask the user whether another agent is
-     still working in this repo. If not, you are taking over an interrupted
+     still working in this folder (once, if step 7 warns as well). If not, you are taking over an interrupted
      session: include its work in your own devlog entry when you wrap up.
 5. Check what the handoff leaves out on purpose. These commands only read:
 
@@ -69,9 +73,78 @@ fi
    If CI failed, find the failing test or file (`gh run view <id> --log-failed`)
    and propose the fix as the next step. Do not edit the handoff only to record
    push, pull request, CI, tag, or release status.
-6. Reply with exactly:
+6. List the other parallel tasks. This only reads:
+
+```bash
+own=docs/handoffs/$(git branch --show-current | tr / -).md
+git for-each-ref --format='%(refname:short)|%(worktreepath)' refs/heads |
+while IFS='|' read -r b dir; do
+  f=docs/handoffs/$(printf '%s' "$b" | tr / -).md
+  if [ "$f" = "$own" ]; then continue; fi
+  if [ -n "$dir" ] && [ -f "$dir/$f" ]; then
+    text=$(cat "$dir/$f")
+    where="$(git -C "$dir" status --porcelain | wc -l | tr -d ' ') uncommitted, in $dir"
+  elif text=$(git show "$b:$f" 2>/dev/null); then
+    where="no worktree"
+  else
+    continue
+  fi
+  field() { printf '%s\n' "$text" | sed -n "s/^$1: *//p" | head -n 1; }
+  base=$(field base)
+  state=$(field status)
+  # Merged: the branch is part of its base, or, after a squash merge, the base once
+  # had the exact version of the handoff that is on the branch now.
+  if git cat-file -e "$b:$f" 2>/dev/null &&
+    { git merge-base --is-ancestor "$b" "${base:-HEAD}" 2>/dev/null ||
+      git log --format= --raw --no-abbrev "$b..${base:-HEAD}" -- "$f" 2>/dev/null |
+        grep -q "$(git rev-parse "$b:$f")"; }; then
+    state=merged
+  fi
+  echo "TASK $b: ${state:-unknown}, $(field last_agent), updated $(field updated), $where"
+done
+# Not a glob: zsh stops with an error if nothing matches.
+find docs/handoffs -name '*.md' 2>/dev/null | while IFS= read -r f; do
+  if [ "$f" != "$own" ]; then echo "NOTE: $f is on this branch: merged, but not folded into docs/handoff.md yet"; fi
+done
+```
+
+   - No output: say nothing about tasks.
+   - TASK: add a short task list to your reply, after the 3 bullets. If a task is
+     `in progress` in another worktree, only report it. Do not ask whether that agent
+     is still working, and do not touch its files.
+   - For a NOTE, or when every task is wrapped up, propose the `merge-work` skill as
+     the next step.
+7. Check whether another agent is working in this folder. This block only reads, so
+   run it together with the checks above:
+
+```bash
+m=docs/.session/active
+if [ -s "$m" ] && [ -n "$(find "$m" -mmin -480)" ]; then
+  echo "WARNING: another agent may be working in this folder: $(cat "$m")"
+fi
+```
+
+   On this warning, ask the user one question before doing anything else: is that
+   agent still working here? Skip the question if this same conversation wrote the
+   marker.
+   - If yes, do not edit anything. Suggest letting the other agent finish or commit,
+     and then the `split-work` skill, so that each agent has its own folder.
+   - If no, continue as usual.
+
+   Once there is no warning, or the user has said that the other agent is done, mark
+   the folder as in use. Replace `<your tool name>` with Claude Code, Codex, or
+   Antigravity. If it fails, for example in a read-only sandbox, mention it in one line
+   and continue:
+
+```bash
+mkdir -p docs/.session && echo '*' > docs/.session/.gitignore &&
+  echo "<your tool name>, started $(date '+%Y-%m-%d %H:%M')" > docs/.session/active
+```
+
+8. Reply with exactly:
    - 3 bullets: where the project stands (with the status from step 5), what the
      last agent did, what is blocked. Include every WARNING.
+   - The task list, if step 6 printed any tasks
    - The next step you propose (from the handoff's Next steps, corrected for
-     what you found in steps 4 and 5)
-7. Wait for the user to confirm before starting work.
+     what you found in steps 4 to 6)
+9. Wait for the user to confirm before starting work.
