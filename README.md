@@ -94,9 +94,12 @@ You need macOS or Linux, and at least one of the three tools, run at least once.
 ```bash
 git clone https://github.com/DungLe-304/multi-agent-setup.git
 cd multi-agent-setup
-./install.sh --dry-run   # optional: see what would change
+./install.sh --dry-run
 ./install.sh
 ```
+
+The `--dry-run` line is optional: it shows what would change, without changing
+anything.
 
 Then start a new session in each tool so it loads the changes.
 
@@ -124,7 +127,12 @@ For rules of your own in every tool, such as "commit messages are always in
 English":
 
 ```bash
-cp personal-rules.example.md personal-rules.md   # then edit it
+cp personal-rules.example.md personal-rules.md
+```
+
+Edit `personal-rules.md`, then install again:
+
+```bash
 ./install.sh
 ```
 
@@ -148,10 +156,10 @@ removed, a copy goes to `~/.multi-agent-setup-backups/<date-time>/`.
 | Skill | What it does | When |
 |---|---|---|
 | `project-setup` | Creates `AGENTS.md`, `CLAUDE.md`, and `docs/`, and recommends installed skills | Once per project |
-| `start-session` | Reads the handoff, checks whether it is stale, proposes the next step | Start of a session |
+| `start-session` | Reads the handoff, checks whether it is stale, checks push, pull request, and CI status, proposes the next step | Start of a session |
 | `wrap-up` | Rewrites the handoff, updates the daily log, suggests a commit | End of a session |
 | `log-decision` | Records a decision with its alternatives and reasons | After an important choice |
-| `maintenance` | Cleans up old notes and outdated rules | Every week or two |
+| `maintenance` | Cleans up old notes and outdated rules, and keeps the recommended skills up to date | Every week or two |
 
 How to run one:
 
@@ -250,9 +258,11 @@ from their READMEs in December 2026.
 ## Development
 
 ```bash
-tests/run.sh   # uses temporary home folders, never your real one
+tests/run.sh
 shellcheck -x install.sh uninstall.sh lib/common.sh tests/run.sh
 ```
+
+The tests use temporary home folders, never your real one.
 
 The project uses its own setup: see [AGENTS.md](AGENTS.md) for the rules and
 [docs/decisions](docs/decisions/) for the reasons behind the design.
