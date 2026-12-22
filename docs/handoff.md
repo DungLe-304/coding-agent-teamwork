@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-22 02:25
+updated: 2026-12-22 02:40
 last_agent: Claude Code
 status: in progress
 branch: test/interrupted-session
-commit: dce4afd
+commit: a55e891
 ---
 
 # Handoff
@@ -27,8 +27,8 @@ Build v1.2, one goal at a time:
   `README.md`, `CHANGELOG.md`, `docs/ideas.md`.
 - `start-session` prints a note instead of a false "history was rewritten" warning
   after a squash merge. The trade-offs are in the same decision note.
-- Goal 3 is prepared: the plan and the pass, partial, and fail criteria are in
-  `docs/devlog/2026-12-22.md`. The test has not been run.
+- Goal 3 is done: the interrupted session test passed. The result, deviations, and
+  limits are in `docs/devlog/2026-12-22.md`. "A real handoff" in `README.md` is updated.
 
 ## Modified / uncommitted files
 None.
@@ -39,12 +39,9 @@ None.
 - ShellCheck is not installed on this Mac, so it was not run locally.
 
 ## Blockers and known issues
-Goal 3 waits for the user, who runs `./install.sh` from this branch and then the test
-in `~/skill-trial`.
+None.
 
 ## Next steps
-1. Get the evidence from the user and judge it with the criteria in
-   `docs/devlog/2026-12-22.md`. Fill in its Result section, even if the test failed.
-2. Change "A real handoff" in `README.md` only if the result changes what it says, and
-   remove the finished idea from `docs/ideas.md`.
-3. Ask before every commit, push, merge, tag, or release.
+1. Prepare v1.2.0: date the changelog entries, wrap up, and include the handoff and
+   devlog in the release commit.
+2. Ask before every merge, tag, or release.
