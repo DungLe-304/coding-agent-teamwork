@@ -72,8 +72,14 @@ One feature of this repo was passed through all three agents:
 
 The GIF at the top shows selected frames, not the full sessions. Antigravity
 calls the Codex session "interrupted", but Codex was not cut off mid-edit: its
-code was complete and all tests passed. A session that stops in the middle of an
-edit has not been tested yet.
+code was complete and all tests passed.
+
+A session that stops partway through a change was tested separately, once, on a small
+Python repo. Claude Code had changed the test and one of two functions, so the program
+crashed. The handoff still said `wrapped up`, because Claude Code had not updated it.
+Antigravity found the unfinished change through git, asked before continuing, and
+finished it without losing work. The stopping point was partly reconstructed: see the
+[test log](docs/devlog/2026-12-22.md).
 
 Chat sync between Claude and Codex was on, so Codex may have had access to synced
 Claude chats as well as the repo. That makes its step weaker evidence for the
@@ -189,9 +195,9 @@ If `~/.codex/AGENTS.override.md` exists, Codex reads it instead of
 
 **What if I run out of usage before I wrap up, or forget to?**
 Agents are told to update the handoff after every finished step, so it should be
-at most one step behind. It is marked `in progress` until you wrap up, so the next
-agent knows the session was cut off. `start-session` also warns about uncommitted
-changes and later commits that the handoff does not cover.
+at most one step behind. It is marked `in progress` from the first update until you
+wrap up. If the agent stops before that, `start-session` still finds uncommitted
+changes through git. It also warns about later commits that the handoff does not cover.
 
 **Do I need another handoff commit after a push or release?**
 No. The handoff leaves out push, pull request, CI, tag, and release status, and

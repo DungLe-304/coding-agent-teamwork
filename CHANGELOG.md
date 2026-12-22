@@ -5,6 +5,8 @@ This project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-22
+
 ### Added
 - `project-setup` proposes installed skills that fit the project. The ones you
   approve go into a "Recommended skills" section in `AGENTS.md`, each with one line
