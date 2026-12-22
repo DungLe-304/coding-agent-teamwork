@@ -742,6 +742,17 @@ merge_task() {  # merge_task <name>  Merge and fold in one commit, like merge-wo
   git commit -qm "merge task $1"
 }
 
+continue_task() {  # continue_task <name> <status>  Another commit, with an updated handoff.
+  (
+    set -e
+    cd "$TREES/$1"
+    echo "more" >> "$1.txt"
+    write_task_handoff "$2"
+    git add -A
+    git commit -qm "continue task $1"
+  )
+}
+
 tasks() { run_block 3; }
 assert_no_output() { assert_eq "$(cat "$WORK/$TEST/out")" ""; }
 
@@ -873,6 +884,51 @@ test_task_list_shows_a_squash_merged_task_as_merged() {
   split_task a
   tasks
   assert_has "$WORK/$TEST/out" "TASK task/a: ready"
+}
+
+test_task_continued_after_a_merge_and_fold_is_not_shown_as_merged() {
+  new_parallel_project
+  split_task a
+  finish_task a
+  merge_task a
+  commit_file later  # without it, git log leaves out the commit with the fold
+  tasks
+  assert_has "$WORK/$TEST/out" "TASK task/a: merged"
+  local state
+  for state in "in progress" "wrapped up"; do
+    continue_task a "$state"
+    tasks
+    assert_has "$WORK/$TEST/out" "TASK task/a: $state"
+  done
+  # Merging it again conflicts on the handoff only, as merge-work says.
+  assert_fails git merge -q --no-ff --no-commit task/a
+  assert_eq "$(git status --porcelain | grep -v '^[AM]  ')" "DU docs/handoffs/task-a.md"
+  git rm -qf docs/handoffs/task-a.md
+  git commit -qm "merge task a again"
+  assert_has a.txt "more"
+  tasks
+  assert_has "$WORK/$TEST/out" "TASK task/a: merged"
+}
+
+test_task_continued_after_a_pull_request_and_fold_is_not_shown_as_merged() {
+  new_parallel_project
+  local t state
+  for t in squashed merged; do
+    split_task "$t"
+    finish_task "$t"
+  done
+  git merge -q --squash task/squashed
+  git commit -qm "squashed"
+  git merge -q --no-ff --no-edit task/merged
+  git rm -q docs/handoffs/task-squashed.md docs/handoffs/task-merged.md
+  git commit -qm "fold both"  # its own commit, unlike a local merge
+  tasks
+  for t in squashed merged; do assert_has "$WORK/$TEST/out" "TASK task/$t: merged"; done
+  for state in "in progress" "wrapped up"; do
+    for t in squashed merged; do continue_task "$t" "$state"; done
+    tasks
+    for t in squashed merged; do assert_has "$WORK/$TEST/out" "TASK task/$t: $state"; done
+  done
 }
 
 test_two_tasks_wrapped_up_on_the_same_day_merge_without_conflicts() {

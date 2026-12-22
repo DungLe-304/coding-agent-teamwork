@@ -92,11 +92,12 @@ while IFS='|' read -r b dir; do
   field() { printf '%s\n' "$text" | sed -n "s/^$1: *//p" | head -n 1; }
   base=$(field base)
   state=$(field status)
-  # Merged: the branch is part of its base, or, after a squash merge, the base has
-  # commits of its own that touch the task's handoff.
+  # Merged: the branch is part of its base, or, after a squash merge, the base once
+  # had the exact version of the handoff that is on the branch now.
   if git cat-file -e "$b:$f" 2>/dev/null &&
     { git merge-base --is-ancestor "$b" "${base:-HEAD}" 2>/dev/null ||
-      [ -n "$(git log -1 --format=%h "$b..${base:-HEAD}" -- "$f" 2>/dev/null)" ]; }; then
+      git log --format= --raw --no-abbrev "$b..${base:-HEAD}" -- "$f" 2>/dev/null |
+        grep -q "$(git rev-parse "$b:$f")"; }; then
     state=merged
   fi
   echo "TASK $b: ${state:-unknown}, $(field last_agent), updated $(field updated), $where"

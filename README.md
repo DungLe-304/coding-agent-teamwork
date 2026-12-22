@@ -204,7 +204,10 @@ Leave the original folder alone until the merge. Also good to know:
 - **Codex may ask for approval** to create a worktree or commit, because its sandbox
   makes git's own files read-only.
 - **After a squash merge,** git does not know that the branch is merged, so you delete
-  the branch yourself. Commits added to it after the merge still show as `merged`.
+  the branch yourself.
+- **Start a new task for new work** once a task is merged. If you do continue on the old
+  branch, update its handoff with the new commits. Otherwise they can still show as
+  `merged`.
 
 ### Two agents in the same folder
 

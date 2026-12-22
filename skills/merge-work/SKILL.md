@@ -33,6 +33,11 @@ git merge --no-ff --no-commit "<branch>"
 
    - Resolve a conflict only if both intentions can be kept, and tell the user how. If
      not, ask.
+   - If the task was merged before and continued, git reports a modify/delete conflict on
+     its handoff. Read the branch's version (`git show "<branch>:docs/handoffs/<file>"`)
+     for the fold, then remove the file with `git rm -f` as in step 6. After an earlier
+     squash merge there may be more conflicts, so recommend a new task for new work once
+     a task is merged.
    - Then run the tests from AGENTS.md. If they fail, run `git merge --abort`, name the
      failing test, and stop. Do not fix the task on the base branch.
 6. **Fold the task in:**

@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-22 03:25
+updated: 2026-12-22 03:35
 last_agent: Claude Code
 status: wrapped up
 branch: feat/parallel-tasks
-commit: db19723
+commit: 60b009c
 ---
 
 # Handoff
@@ -17,11 +17,12 @@ and has not been tried with real agents yet.
 - `skills/split-work/` and `skills/merge-work/`: new, run by name only.
 - `skills/start-session/SKILL.md`: reads the task handoff on a task branch, lists the other
   tasks (block 3), and checks and writes the session marker (blocks 4 and 5).
+  A task that continues after its merge no longer shows as `merged`.
 - `skills/wrap-up/SKILL.md`, `skills/maintenance/SKILL.md`, `skills/log-decision/SKILL.md`,
   `skills/project-setup/SKILL.md`: the matching changes for parallel tasks.
 - Session protocol in its three copies, `global-rules.md`, and the handoff template with
   the new status `ready`.
-- `tests/run.sh`: 18 new tests, with real merges. The skill blocks run in bash and in zsh,
+- `tests/run.sh`: 20 new tests, with real merges. The skill blocks run in bash and in zsh,
   and must print the same.
 - `README.md`, `CHANGELOG.md` (Unreleased), `docs/project-brief.md`, `docs/ideas.md`, and
   four decision notes dated 2026-12-22: `one-handoff-per-task`,
@@ -31,7 +32,7 @@ and has not been tried with real agents yet.
 None.
 
 ## Test/build status
-- `/bin/bash tests/run.sh`: 94 passed, 0 failed (bash 3.2.57, zsh 5.9).
+- `/bin/bash tests/run.sh`: 96 passed, 0 failed (bash 3.2.57, zsh 5.9).
 - The whole flow, from split to cleanup, also ran once in a scratch copy of the demo
   project, with the skill commands typed by a script in zsh. No agent took part.
 - ShellCheck is not installed on this Mac, so it was not run locally.
@@ -39,8 +40,10 @@ None.
 ## Blockers and known issues
 - Not tested: how Codex and Antigravity behave in a worktree, and whether agents follow
   the new skills as written.
-- After a squash merge, commits added to the same task branch still show as `merged`
-  (see the decision note `one-handoff-per-task`).
+- Commits added to a task branch after its merge can still show as `merged`, but only if
+  the handoff was not updated with them (see the decision note `one-handoff-per-task`).
+- New work in the worktree of a merged task shows as `merged` until it is committed, even
+  if its handoff says `in progress`. The list does show the number of uncommitted files.
 
 ## Next steps
 1. After the user's review, merge `feat/parallel-tasks` into `main`, unless

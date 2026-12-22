@@ -33,9 +33,11 @@ replaces `docs/handoff.md`. `merge-work` folds it into `docs/handoff.md` and rem
 - A merge without the fold leaves the task handoff behind. `start-session` prints a note
   about it.
 - After a squash merge, the branch is not part of its base. The task list then looks for
-  commits on the base, made since the task branched off, that touch the task's handoff.
-  Commits added to the branch after the squash merge still show as `merged`.
-  `git branch -d` refuses there, so they are not lost.
+  commits on the base, made since the task branched off, that contain the exact version
+  of the handoff that is on the branch now. Checking only that the base touched the
+  handoff was not enough: work that continued after the fold still showed as `merged`.
+- Commits added after a merge can still show as `merged`, but only if the handoff was not
+  updated with them. `git branch -d` refuses there, so they are not lost.
 - `git rm` refuses to remove a file that a merge has staged but not committed, so the
   fold uses `git rm -f` for the task handoff.
 - Related: [[2026-12-22-worktrees-beside-the-repo]]
