@@ -1,12 +1,14 @@
 ---
 updated: YYYY-MM-DD HH:MM
 last_agent: Claude Code | Codex | Antigravity
-status: in progress | wrapped up
+status: ready | in progress | wrapped up
 branch: output of `git branch --show-current`
 commit: output of `git rev-parse --short HEAD`, before committing this file
 ---
 
 # Handoff
+<!-- Status "ready": a parallel task that no agent has started. Only split-work
+     sets it. -->
 
 ## Current objective
 
