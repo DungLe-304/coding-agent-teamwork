@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-23 15:58
+updated: 2026-12-23 16:03
 last_agent: Claude Code
 status: in progress
 branch: claude/project-thread-dasw7r
-commit: 7ab7ee3
+commit: 0bcdec6
 ---
 
 # Handoff
@@ -13,9 +13,10 @@ Make the cleanup step of `merge-work` keep a task that is not fully in its base 
 
 ## Done this session
 - `skills/merge-work/SKILL.md`, step 7: checks `git merge-base --is-ancestor` before
-  removing anything, and keeps both the worktree and the branch if that does not pass. See
+  removing anything, and that the worktree is still on the task's branch. If either does
+  not pass, it keeps both the worktree and the branch. See
   `docs/decisions/2026-12-23-check-the-base-before-cleanup.md`.
-- `tests/run.sh`: five `test_clean_up_*` tests that run that block.
+- `tests/run.sh`: six `test_clean_up_*` tests that run that block.
 - `README.md`, `CHANGELOG.md`, and `docs/decisions/2026-12-22-one-handoff-per-task.md`
   match the new behavior.
 
@@ -23,7 +24,7 @@ Make the cleanup step of `merge-work` keep a task that is not fully in its base 
 None.
 
 ## Test/build status
-- `tests/run.sh` on Linux (bash 5.2): 107 passed, 0 failed. zsh is not installed there, so
+- `tests/run.sh` on Linux (bash 5.2): 108 passed, 0 failed. zsh is not installed there, so
   the skill blocks ran only in bash.
 - ShellCheck: no findings.
 

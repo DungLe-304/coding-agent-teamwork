@@ -21,10 +21,15 @@ pushed but not in the base. When it did refuse, the worktree was already gone.
 ## Decision
 B.
 
+The worktree must also still be on the task's branch (`git symbolic-ref HEAD`).
+
 ## Reasoning
 - A deletes work that is not in the base, without the user noticing.
 - C can be wrong: commits made after the merge without a handoff update still match.
   That is good enough for a list, but not for deleting.
+- The base check only looks at the branch. In a test, commits made on a detached HEAD in
+  the worktree passed it and were lost with the worktree. The protocol forbids switching
+  branches there, but a check is cheap.
 
 ## Consequences
 - After a squash merge, the worktree is kept too, and the user cleans up both.

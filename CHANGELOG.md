@@ -16,6 +16,8 @@ This project uses [Semantic Versioning](https://semver.org/).
   the worktree and the branch, and keeps both if it cannot confirm that. Before, a branch
   with commits pushed after the merge could be deleted, because `git branch -d` compares
   with the pushed branch. After a squash merge, the worktree is now kept as well.
+- `merge-work` also keeps both if the worktree is no longer on the task's branch, for
+  example with a detached HEAD, because its commits may be in no branch.
 
 ## [1.4.0] - 2026-12-22
 

@@ -1047,6 +1047,17 @@ test_clean_up_keeps_a_squash_merged_task() {
   assert_task_kept a
 }
 
+test_clean_up_keeps_a_task_with_commits_on_a_detached_head() {
+  new_parallel_project
+  split_task a
+  finish_task a
+  merge_task a
+  # The branch is merged, but only the worktree knows about this commit.
+  ( cd "$TREES/a" && git checkout -q --detach && commit_file late )
+  clean_up a
+  assert_task_kept a
+}
+
 test_clean_up_keeps_a_task_if_the_base_is_unknown() {
   new_parallel_project
   split_task a

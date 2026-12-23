@@ -73,19 +73,22 @@ git -C "<path>" status --porcelain --ignored
 ```
 
    After the user approves, run this whole block for each task, with `<base>` from its
-   handoff. Leave out `git worktree remove` only if the task has no worktree. The check
-   comes first because `git branch -d` may compare with the pushed branch instead of the
-   base:
+   handoff. If the task has no worktree, leave out the `symbolic-ref` check and
+   `git worktree remove`. The checks come first because `git branch -d` may compare with
+   the pushed branch instead of the base, and because a worktree that is no longer on its
+   branch can hold commits that are in no branch:
 
 ```bash
-if git merge-base --is-ancestor "refs/heads/<branch>" "refs/heads/<base>"; then
+if git merge-base --is-ancestor "refs/heads/<branch>" "refs/heads/<base>" &&
+  [ "$(git -C "<path>" symbolic-ref -q HEAD)" = "refs/heads/<branch>" ]; then
   git worktree remove "<path>" && git branch -d "<branch>"
 else
-  echo "KEPT <branch>: could not confirm that all its commits are in <base>"
+  echo "KEPT <branch>: could not confirm that all its work is in <base>"
 fi
 ```
 
    Never use `--force` or `-D`. If git refuses, tell the user why. On KEPT, leave both the
    worktree and the branch, and show the commits that are not in the base:
-   `git log --oneline "<base>..<branch>"`. After a squash merge this is expected, because
-   git cannot see that the branch was merged: say so, and leave the cleanup to the user.
+   `git log --oneline "<base>..<branch>"`, and `git -C "<path>" log --oneline "<base>..HEAD"`
+   if the worktree is not on its branch. After a squash merge KEPT is expected, because git
+   cannot see that the branch was merged: say so, and leave the cleanup to the user.
