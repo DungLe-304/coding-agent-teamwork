@@ -1,21 +1,18 @@
 ---
-updated: 2026-12-23 17:45
+updated: 2026-12-23 17:52
 last_agent: Claude Code
 status: wrapped up
 branch: claude/project-thread-fm729a
-commit: fb8f119
+commit: 4ef03b7
 ---
 
 # Handoff
 
 ## Current objective
-Improve a limitation in `README.md`: skills with the same name.
+Release v1.4.3: a user's own skill that has the name of ours is kept.
 
 ## Done this session
-- `install.sh`, `uninstall.sh`, `lib/common.sh`, `lib/skill-descriptions.txt`: a user's own
-  skill with the name of one of ours is kept and named in the output.
-- `tests/run.sh`: seven new tests.
-- `README.md`, `CHANGELOG.md`, `AGENTS.md`, and
+- `CHANGELOG.md`: dated v1.4.3. The fix itself is described in
   `docs/decisions/2026-12-23-keep-same-named-user-skills.md`.
 
 ## Modified / uncommitted files
@@ -35,4 +32,5 @@ None.
   updated. The number of uncommitted files is shown next to it.
 
 ## Next steps
-Nothing is planned. Ask the user what to do next; `docs/ideas.md` has candidates.
+1. Release v1.4.3 from `main`, unless `git tag` already lists it.
+2. Nothing else is planned. Ask the user what to do next; `docs/ideas.md` has candidates.
