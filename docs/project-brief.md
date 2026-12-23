@@ -12,7 +12,8 @@ work on the same repository.
 
 ## Non-goals
 - Windows support in v1.0
-- Background agents, automatic permission bypass, or a daemon
+- Background agents, automatic permission bypass, or a daemon. This setup never starts
+  an agent. It only says how helper agents behave if the user's tool starts them.
 - Syncing anything beyond plain files in git
 
 ## Success criteria

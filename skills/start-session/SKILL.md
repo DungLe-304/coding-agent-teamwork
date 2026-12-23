@@ -5,6 +5,9 @@ description: Start a work session in a multi-agent project - load AGENTS.md rule
 
 # Start session
 
+If you are a helper agent, stop here: do your task, and do not write the session marker.
+The Session protocol in AGENTS.md says who is a helper. If it does not, the global rules do.
+
 1. If the repo has no AGENTS.md, say so and suggest the project-setup skill. Stop.
 2. Read the handoff (and `docs/project-brief.md` if this is your first time in this
    repo this session). It is `docs/handoffs/<branch>.md`, with each `/` in the branch
@@ -133,8 +136,8 @@ fi
 
    Once there is no warning, or the user has said that the other agent is done, mark
    the folder as in use. Replace `<your tool name>` with Claude Code, Codex, or
-   Antigravity. If it fails, for example in a read-only sandbox, mention it in one line
-   and continue:
+   Antigravity. If it fails, for example in a read-only sandbox or planning mode, mention
+   it in one line and continue. Then repeat this step once before your first edit:
 
 ```bash
 mkdir -p docs/.session && echo '*' > docs/.session/.gitignore &&

@@ -5,6 +5,22 @@ This project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-22
+
+### Added
+- Rules for helper agents: a subagent, or one tool called from another, in any direction
+  between the three tools. The main agent of a session keeps the handoff, devlog, and
+  decision notes. A helper does its task and reports back. This setup still never starts
+  an agent.
+
+### Changed
+- `start-session`, `wrap-up`, and `log-decision` say what a helper does instead. Before
+  the handoff is written, `wrap-up` waits for running helpers or stops them.
+- `start-session` tries again before the first edit if it could not write its marker, for
+  example in a read-only planning mode.
+- The Session protocol starts with two new lines about helpers. For existing projects,
+  `maintenance` proposes them.
+
 ## [1.3.0] - 2026-12-22
 
 ### Added

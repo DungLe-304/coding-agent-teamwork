@@ -5,7 +5,12 @@ description: End a work session or hand off to another AI agent - update docs/ha
 
 # Wrap up / handoff
 
-Stop all new feature work.
+If you are a helper agent, do not wrap up: report to the main agent instead. The Session
+protocol in AGENTS.md says who is a helper. If it does not, the global rules do.
+
+Stop all new feature work. Wait for running helpers, or stop the ones you started, so
+that nothing changes after the handoff is written. If you cannot wait for one or stop it,
+name it and its task under "Blockers and known issues" in the handoff.
 
 If `docs/handoffs/<branch>.md` exists for the current branch, with each `/` in the
 branch name written as `-`, this is a parallel task. In the steps below, then:
