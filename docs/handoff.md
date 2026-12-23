@@ -1,21 +1,24 @@
 ---
-updated: 2026-12-22 20:56
+updated: 2026-12-22 20:58
 last_agent: Claude Code
 status: in progress
 branch: claude/project-thread-9lgoz6
-commit: 19d17c8
+commit: 3eacee9
 ---
 
 # Handoff
 
 ## Current objective
 Make the start of the README show all three things the project does now: handoffs, parallel
-work, and helper agents. The user is also considering a new project name.
+work, and helper agents. Rename the project to `coding-agent-teamwork`.
 
 ## Done this session
 - `README.md`: the introduction lists the three features, each with a link to its section,
   and says that the setup never launches an agent. The comparison table's "Main purpose"
   row matches.
+- Renamed the project in `README.md`, `AGENTS.md`, `docs/project-brief.md`, and
+  `CHANGELOG.md`. The marker lines and backup folder keep the old name: see
+  `docs/decisions/2026-12-22-rename-to-coding-agent-teamwork.md`.
 - No rule, skill, script, or test changed.
 
 ## Modified / uncommitted files
@@ -33,8 +36,8 @@ None.
   there for helpers that do not.
 
 ## Next steps
-1. Rename the project if the user picks a new name. Keep the marker lines and
-   `~/.multi-agent-setup-backups/` unchanged, because existing installs use them.
+1. Point local clones at the new address, unless `git remote -v` already shows
+   `coding-agent-teamwork`.
 2. Postponed by the user: try the pull request path of `merge-work` with real agents on a
    small side repo, and check the `.DS_Store` offer and the one-window-at-a-time wording
    in the same run.

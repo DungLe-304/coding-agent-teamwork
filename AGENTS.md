@@ -1,4 +1,4 @@
-# multi-agent-setup
+# coding-agent-teamwork
 
 ## Overview
 A minimal, zero-dependency setup that lets Claude Code, OpenAI Codex, and
@@ -32,6 +32,7 @@ rules and seven skills for each tool. See `docs/project-brief.md`.
 - When renaming a skill, add its old name to `RETIRED_SKILLS` in `lib/common.sh`.
 - The marker lines `<!-- BEGIN multi-agent-setup -->` and
   `<!-- END multi-agent-setup -->` are a stable format. Do not change them.
+  They and `~/.multi-agent-setup-backups/` keep the project's old name on purpose.
 - Never create GEMINI.md. No background agents, no permission bypass.
 - English everywhere in the repo. Conventional commit messages.
 - User-visible changes go in `CHANGELOG.md`.

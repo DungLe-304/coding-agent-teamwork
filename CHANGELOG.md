@@ -5,6 +5,12 @@ This project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- The project is now called `coding-agent-teamwork`. It was `multi-agent-setup`. The
+  marker lines and `~/.multi-agent-setup-backups/` keep the old name, so existing installs
+  update and uninstall as before. GitHub redirects the old address. To update a clone, run
+  `git remote set-url origin https://github.com/DungLe-304/coding-agent-teamwork.git`.
+
 ## [1.4.0] - 2026-12-22
 
 ### Added

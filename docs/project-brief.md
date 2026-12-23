@@ -1,8 +1,8 @@
 # Project brief
 
 ## Goal
-Release v1.0 of multi-agent-setup as open source (MIT): a small setup that
-lets Claude Code, OpenAI Codex, and Google Antigravity continue each other's
+Release v1.0 of coding-agent-teamwork (then called multi-agent-setup) as open source
+(MIT): a small setup that lets Claude Code, OpenAI Codex, and Google Antigravity continue each other's
 work on the same repository.
 
 ## Scope
