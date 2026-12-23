@@ -9,6 +9,9 @@ This project uses [Semantic Versioning](https://semver.org/).
 - `start-session` no longer lists a merged task as `merged` when work on it has continued
   and its handoff has uncommitted changes. It shows the status from that handoff, such as
   `in progress`, so `merge-work` leaves the task alone.
+- `merge-work` now says that approving the cleanup of all tasks does not cover a task that
+  it has to keep, such as one that was squash-merged. In a trial, Claude Code deleted such a
+  branch with `git branch -D` after the user answered "clean up both tasks".
 
 ## [1.4.1] - 2026-12-23
 

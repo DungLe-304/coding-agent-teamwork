@@ -1074,6 +1074,19 @@ test_clean_up_keeps_a_squash_merged_task() {
   assert_task_kept a
 }
 
+test_clean_up_approval_does_not_cover_a_kept_task() {
+  local text
+  text=$(tr -s ' \n' ' ' < "$REPO/skills/merge-work/SKILL.md")
+  case "$text" in
+    *"approval covers only what this block removes."*) ;;
+    *) fail "merge-work does not limit what the approval covers" ;;
+  esac
+  case "$text" in
+    *"Never run "*"git branch -D"*" yourself, even if"*) ;;
+    *) fail "merge-work does not forbid forced deletion" ;;
+  esac
+}
+
 test_clean_up_keeps_a_task_with_commits_on_a_detached_head() {
   new_parallel_project
   split_task a

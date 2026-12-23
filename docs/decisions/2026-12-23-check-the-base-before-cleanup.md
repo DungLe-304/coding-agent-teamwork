@@ -33,5 +33,9 @@ The worktree must also still be on the task's branch (`git symbolic-ref HEAD`).
 
 ## Consequences
 - After a squash merge, the worktree is kept too, and the user cleans up both.
+- The approval to clean up covers only what the block removes. In a trial with a real agent,
+  the skill said never to use `-D`, but not what a general approval means. The agent had just
+  shown the user the `-D` command, the user answered "Approved, clean up both tasks", and the
+  agent ran it. The user now runs such a command themselves.
 - `git branch -d` still runs after the check, so git can refuse as well.
 - Related: [[2026-12-22-one-handoff-per-task]]

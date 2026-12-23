@@ -87,8 +87,14 @@ else
 fi
 ```
 
-   Never use `--force` or `-D`. If git refuses, tell the user why. On KEPT, leave both the
-   worktree and the branch, and show the commits that are not in the base:
+   The user's approval covers only what this block removes. An answer such as "clean up all
+   tasks" is not a reason to delete a KEPT task another way: run the block for it, and
+   report KEPT. Never run `git worktree remove --force` or `git branch -D` yourself, even if
+   you compared the files and they match. If the user wants a KEPT task gone, give them the
+   commands to run, and say that `-D` skips git's check.
+
+   If git refuses, tell the user why. On KEPT, leave both the worktree and the branch, and
+   show the commits that are not in the base:
    `git log --oneline "<base>..<branch>"`, and `git -C "<path>" log --oneline "<base>..HEAD"`
    if the worktree is not on its branch. After a squash merge KEPT is expected, because git
    cannot see that the branch was merged: say so, and leave the cleanup to the user.
