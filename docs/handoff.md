@@ -9,8 +9,7 @@ commit: fb8f119
 # Handoff
 
 ## Current objective
-Improve two of the limitations in `README.md`: skills with the same name, and the cleanup
-rules of `merge-work`.
+Improve a limitation in `README.md`: skills with the same name.
 
 ## Done this session
 - `install.sh`, `uninstall.sh`, `lib/common.sh`, `lib/skill-descriptions.txt`: a user's own
@@ -36,5 +35,4 @@ None.
   updated. The number of uncommitted files is shown next to it.
 
 ## Next steps
-1. Add a guard against `git branch -D` and `git worktree remove --force`, with what each
-   tool offers: a hook in `skills/merge-work/SKILL.md`, Codex rules, Antigravity hooks.
+Nothing is planned. Ask the user what to do next; `docs/ideas.md` has candidates.
