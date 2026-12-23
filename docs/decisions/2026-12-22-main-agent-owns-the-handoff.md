@@ -38,4 +38,6 @@ its task and reports back.
 - The opening text is in `global-rules.md`, the Session protocol, and `README.md`. A test
   checks that it is the same in all three.
 - The setup still starts no agents: [[2026-12-22-do-not-launch-agents]] stays accepted.
-- Based on the tools' documentation, not on a trial with real helpers.
+- Tried with real helpers on 2026-12-22: all nine combinations of main agent and helper
+  passed, in one run each, on one small repo. Orchestrator mode, several helpers at the same
+  time, and helpers in their own worktree were not tried. Details: [[2026-12-22]].

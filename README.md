@@ -231,8 +231,8 @@ says how one behaves if your tool uses it:
 - **Subagents** of any of the three tools are helpers.
 - **One tool called from another** is a helper too, in any direction. Codex called from
   Claude Code is one example.
-- **Antigravity's Orchestrator mode** needs nothing. The planning and executing models are
-  one agent in one conversation.
+- **Antigravity's Orchestrator mode** needs nothing, according to Antigravity's
+  documentation: the planning and executing models are one agent in one conversation.
 
 While a helper may edit your folder, nobody else edits it, not even the main agent.
 Helpers that only read can run at the same time. Helpers that edit at the same time each
@@ -248,9 +248,17 @@ for example, add it yourself:
 /codex:rescue You are a helper agent. Do only this task. Skip the session-start steps, do not edit the handoff, devlog, or decision notes, do not commit, and report what you changed. Task: <your task>
 ```
 
-**Untested:** these rules have not been tried with real helpers yet, neither with subagents
-nor with any combination of the three tools. Whether one tool can call another depends on
-the tools. This setup does not add that.
+Two things to expect:
+
+- The main agent's tool may ask for your permission to start another tool, or to commit.
+- A helper that runs without a chat may be unable to run the tests, because nobody can
+  approve the command. The main agent then runs them.
+
+**What was tried:** each of the three tools as the main agent, with its own subagent and
+with each of the other two tools as its helper. All nine combinations followed the rules,
+in one run each, on one small repo, on a Mac. **Not tried:** Orchestrator mode, several
+helpers at the same time, and helpers in their own worktree. Whether one tool can call
+another depends on the tools. This setup does not add that.
 
 ## FAQ
 

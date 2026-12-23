@@ -5,6 +5,8 @@ This project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-22
+
 ### Added
 - Rules for helper agents: a subagent, or one tool called from another, in any direction
   between the three tools. The main agent of a session keeps the handoff, devlog, and
