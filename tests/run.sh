@@ -940,6 +940,33 @@ test_task_continued_after_a_merge_and_fold_is_not_shown_as_merged() {
   assert_has "$WORK/$TEST/out" "TASK task/a: merged"
 }
 
+test_task_continued_after_a_merge_is_not_shown_as_merged_before_a_commit() {
+  new_parallel_project
+  local t state
+  for t in squashed merged; do
+    split_task "$t"
+    finish_task "$t"
+  done
+  git merge -q --squash task/squashed
+  git commit -qm "squashed"
+  git rm -q docs/handoffs/task-squashed.md
+  git commit -qm "fold squashed"
+  merge_task merged
+  # Without a change to the handoff, only the count shows the new file.
+  for t in squashed merged; do echo "more" > "$TREES/$t/more.txt"; done
+  tasks
+  for t in squashed merged; do
+    assert_has "$WORK/$TEST/out" "TASK task/$t: merged, Codex, updated 2026-12-22 10:00, 1 uncommitted"
+  done
+  for state in "in progress" "wrapped up"; do
+    for t in squashed merged; do ( cd "$TREES/$t" && write_task_handoff "$state" ); done
+    tasks
+    for t in squashed merged; do
+      assert_has "$WORK/$TEST/out" "TASK task/$t: $state, Codex, updated 2026-12-22 10:00, 2 uncommitted"
+    done
+  done
+}
+
 test_task_continued_after_a_pull_request_and_fold_is_not_shown_as_merged() {
   new_parallel_project
   local t state
