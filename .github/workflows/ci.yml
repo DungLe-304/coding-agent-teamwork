@@ -14,7 +14,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: shellcheck --version
-      - run: shellcheck -x install.sh uninstall.sh lib/common.sh tests/run.sh
+      - run: shellcheck -x install.sh uninstall.sh lib/common.sh tests/run.sh skills/merge-work/guard.sh
 
   test:
     strategy:

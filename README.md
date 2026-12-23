@@ -16,7 +16,7 @@ repository:
   another tool, the main agent keeps the notes and the helper only reports back.
 
 You open each session yourself: this setup never launches an agent. It is plain Markdown
-files and two Bash scripts, with no dependencies.
+files and a few small shell scripts, with no dependencies.
 
 <img src="docs/assets/handoff-demo.gif" width="600" alt="Nine captioned screenshots: Codex starts from Claude Code's commit, implements the feature, and stops without wrapping up. Antigravity sees that, asks whether Codex is still working, re-runs the tests, wraps up, and commits.">
 
@@ -160,6 +160,11 @@ The rules go between two marker lines,
 Everything outside them is yours and is kept. Before a file is changed or
 removed, a copy goes to `~/.multi-agent-setup-backups/<date-time>/`.
 
+The installer also adds a [guard](#the-guard-against-forced-deletion), in
+`~/.codex/rules/coding-agent-teamwork.rules` for Codex and `~/.gemini/config/hooks.json` for
+Antigravity. If you already have that `hooks.json`, it is left alone, and the installer tells
+you which entry to copy into it.
+
 The markers and the backup folder keep the project's old name, `multi-agent-setup`, so
 that existing installs can still be updated and removed.
 
@@ -235,6 +240,23 @@ work was lost. The rule was made clearer in v1.4.2, and a repeat of the cleanup 
 branch. **Not tried:** `split-work` and `merge-work` in Codex or Antigravity, three tasks at
 once, and tasks whose changes conflict. Details are in the devlogs of
 [December 22](docs/devlog/2026-12-22.md) and [December 23](docs/devlog/2026-12-23.md).
+
+### The guard against forced deletion
+
+`git branch -D` and `git worktree remove --force` can delete work that is not merged.
+`merge-work` tells the agent never to run them. The guard is a second line of defense:
+
+| Tool | What happens | When |
+|---|---|---|
+| Claude Code | The command is refused, and the agent gives it to you to run | After `merge-work` was started, until the session ends or you run `/clear` |
+| OpenAI Codex | Codex asks you first | Always, in every project |
+| Google Antigravity | Antigravity asks you first | Always, in every project |
+
+It catches mistakes, but it is not a lock. A script can hide the command from it. In Codex,
+so can another way to write it, such as `git -C <path> branch -D` or `--force` after the
+path. **What was tried:** Claude Code refused the command with a simulated model, and Codex's
+own rule checker matched the rules. **Not tried:** Codex and Antigravity asking in a real
+session.
 
 ### Two agents in the same folder
 
@@ -361,8 +383,9 @@ from their READMEs in December 2026.
   Skim the handoff before you switch tools.
 - **The rules for helper agents are instructions, not a lock.** A helper that sees neither
   the rules nor the opening text cannot follow them.
-- **The cleanup rules of `merge-work` are instructions too.** Check what an agent wants to
-  run before you approve a command with `--force` or `-D`.
+- **The cleanup rules of `merge-work` have a guard, but not a lock.** It stops the usual
+  forms of a forced deletion, [not every one](#the-guard-against-forced-deletion). Check what
+  an agent wants to run before you approve a command with `--force` or `-D`.
 - **Only the default config folders are supported.** Custom locations set with
   variables such as `CODEX_HOME` are ignored.
 - **Antigravity also reads `~/.agents/skills/`**, the folder used for Codex. If
@@ -380,7 +403,7 @@ from their READMEs in December 2026.
 
 ```bash
 tests/run.sh
-shellcheck -x install.sh uninstall.sh lib/common.sh tests/run.sh
+shellcheck -x install.sh uninstall.sh lib/common.sh tests/run.sh skills/merge-work/guard.sh
 ```
 
 The tests use temporary home folders, never your real one.

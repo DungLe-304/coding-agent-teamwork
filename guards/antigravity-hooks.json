@@ -1,0 +1,16 @@
+{
+  "coding-agent-teamwork": {
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"$HOME/.gemini/config/skills/merge-work/guard.sh\" antigravity",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -2,6 +2,12 @@
 name: merge-work
 description: Merge finished parallel tasks back into their base branch, one at a time and with tests, fold their handoffs into docs/handoff.md, and clean up the worktrees. Run it when the tasks from split-work are wrapped up.
 disable-model-invocation: true
+hooks:
+  PreToolUse:
+    - matcher: "Bash"
+      hooks:
+        - type: command
+          command: 'sh "$HOME/.claude/skills/merge-work/guard.sh" claude'
 ---
 
 # Merge parallel tasks
@@ -91,7 +97,8 @@ fi
    tasks" is not a reason to delete a KEPT task another way: run the block for it, and
    report KEPT. Never run `git worktree remove --force` or `git branch -D` yourself, even if
    you compared the files and they match. If the user wants a KEPT task gone, give them the
-   commands to run, and say that `-D` skips git's check.
+   commands to run, and say that `-D` skips git's check. If your tool stops such a command
+   or asks about it, that is the guard of this setup: do not look for another way.
 
    If git refuses, tell the user why. On KEPT, leave both the worktree and the branch, and
    show the commits that are not in the base:

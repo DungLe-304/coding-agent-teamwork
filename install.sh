@@ -79,6 +79,38 @@ install_skills() {  # $1 = target skills dir
   remove_retired_skills "$dest"
 }
 
+install_guard() {  # $1 = tool, $2 = skills dir
+  local file source
+  case "$1" in
+    codex) file="$CODEX_RULES" source="$SRC/guards/codex.rules" ;;
+    antigravity) file="$ANTIGRAVITY_HOOKS" source="$SRC/guards/antigravity-hooks.json" ;;
+    *) return 0 ;;
+  esac
+  if cmp -s "$source" "$file"; then
+    report "guard  -> $file (unchanged)"
+    return 0
+  fi
+  if [ "$1" = antigravity ]; then
+    # The hook runs a script of our merge-work skill, so it needs that skill.
+    if [ -e "$2/merge-work" ] && ! is_our_skill "$2/merge-work"; then return 0; fi
+    # Other hooks may be in this file, and JSON cannot be merged safely in Bash.
+    if [ -e "$file" ] || [ -L "$file" ]; then
+      if grep -qF -- "$ANTIGRAVITY_GUARD" "$file" 2>/dev/null; then
+        report "guard  -> $file (already there)"
+      else
+        report "NOTE: $file has other hooks and was not changed."
+        report "      To add the guard, copy the entry from $source into it."
+      fi
+      return 0
+    fi
+  elif [ -e "$file" ]; then
+    backup_copy "$file" || return 1
+  fi
+  change mkdir -p "$(dirname "$file")" || return 1
+  write_file "$file" "$(cat "$source")" || return 1
+  report "guard  -> $file"
+}
+
 parse_args "$@"
 
 if [ -f "$SRC/personal-rules.md" ] && grep -qF -e "$MARK_BEGIN" -e "$MARK_END" "$SRC/personal-rules.md"; then
@@ -100,6 +132,7 @@ for entry in "${TOOLS[@]}"; do
   found=1
   install_rules "$rules" || failed=1
   install_skills "$skills" || failed=1
+  install_guard "$name" "$skills" || failed=1
 done
 
 echo

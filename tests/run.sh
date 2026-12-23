@@ -29,7 +29,7 @@ new_home() {  # new_home <tool-dir>...  Creates an isolated HOME and repo copy.
   [ "$HOME" != "$REAL_HOME" ] || fail "refusing to run against the real HOME"
   mkdir -p "$HOME" "$RUN"
   local item
-  for item in install.sh uninstall.sh lib skills global-rules.md personal-rules.example.md; do
+  for item in install.sh uninstall.sh lib skills guards global-rules.md personal-rules.example.md; do
     if [ -e "$REPO/$item" ]; then cp -R "$REPO/$item" "$RUN/$item"; fi
   done
   for item in "$@"; do mkdir -p "$HOME/$item"; done
@@ -1514,6 +1514,131 @@ test_retired_skills_are_not_current_skills() {
   for s in ${RETIRED_SKILLS[@]+"${RETIRED_SKILLS[@]}"}; do
     assert_absent "$REPO/skills/$s"
   done
+}
+
+# --- guard against forced deletions ----------------------------------------
+
+# guard <claude|antigravity> <command as it is written in JSON>
+guard() {
+  if [ "$1" = claude ]; then
+    printf '{"cwd":"/x","tool_name":"Bash","tool_input":{"command":"%s","description":"d"}}' "$2"
+  else
+    printf '{"toolCall":{"name":"run_command","args":{"CommandLine":"%s","WaitMs":5}},"stepIdx":1}' "$2"
+  fi | sh "$REPO/skills/merge-work/guard.sh" "$1"
+}
+
+test_guard_stops_forced_deletions() {
+  local c
+  while IFS= read -r c; do
+    guard claude "$c" > "$WORK/$TEST/out"
+    grep -q '"permissionDecision":"deny"' "$WORK/$TEST/out" || fail "claude: not stopped: $c"
+    guard antigravity "$c" > "$WORK/$TEST/out"
+    grep -q '"decision":"force_ask"' "$WORK/$TEST/out" || fail "antigravity: not stopped: $c"
+  done <<'COMMANDS'
+git branch -D task/a
+git branch -D \"task/a\"
+git branch '-D' task/a
+git branch -d -f task/a
+git branch -df task/a
+git branch --delete --force task/a
+git branch task/a -D
+git -C \"/a b/repo\" branch -D task/a
+git -c core.pager=cat branch -D task/a
+/usr/bin/git branch -D task/a
+git worktree remove --force ../a
+git worktree remove ../a --force
+git worktree remove -f ../a
+git update-ref -d refs/heads/task/a
+git status && git branch -D task/a
+git status \\u0026\\u0026 git branch -D task/a
+git fetch\\ngit branch -D task/a
+git branch \\\\\\n  -D task/a
+if true; then git branch -D task/a; fi
+(cd x; git branch -D task/a)
+sh -c 'git branch -D task/a'
+git branch --merged | xargs git branch -D
+COMMANDS
+}
+
+test_guard_lets_other_commands_through() {
+  local c
+  while IFS= read -r c; do
+    assert_eq "$(guard claude "$c")" ""
+    assert_eq "$(guard antigravity "$c")" "{}"
+  done <<'COMMANDS'
+git branch -d task/a
+git branch --show-current
+git branch -f task/a main
+git branch -d fix-D
+git worktree remove ../a
+git worktree add --force ../a
+git worktree list; rm -f x
+git push --force origin task/a
+git rm -f docs/handoffs/task-a.md
+git -C \"/a b/repo\" branch -d task/a
+git commit -m \"never run git branch -D\"
+git log -D
+ls -D
+COMMANDS
+}
+
+test_guard_allows_the_cleanup_block_of_merge_work() {
+  local block
+  block="$(skill_block 5 merge-work | awk '{ gsub(/\\/, "\\\\"); gsub(/"/, "\\\""); printf "%s\\n", $0 }')"
+  case "$block" in *"git branch -d"*) ;; *) fail "not the cleanup block: $block" ;; esac
+  assert_eq "$(guard claude "$block")" ""
+}
+
+test_guard_ignores_a_description_that_names_the_command() {
+  assert_eq "$(printf '{"tool_input":{"command":"ls","description":"not git branch -D"}}' |
+    sh "$REPO/skills/merge-work/guard.sh" claude)" ""
+}
+
+test_merge_work_runs_the_installed_guard_in_claude() {
+  new_home .claude
+  install
+  local hook
+  hook="$(sed -n "s/^ *command: '\(.*\)'\$/\1/p" "$HOME/.claude/skills/merge-work/SKILL.md")"
+  [ -n "$hook" ] || fail "no hook in merge-work"
+  printf '{"tool_input":{"command":"git branch -D a"}}' | sh -c "$hook" > "$WORK/$TEST/out"
+  assert_has "$WORK/$TEST/out" "deny"
+}
+
+test_guard_is_installed_and_removed_for_codex_and_antigravity() {
+  all_tools
+  install
+  local rules="$HOME/.codex/rules/coding-agent-teamwork.rules" hooks="$HOME/.gemini/config/hooks.json" hook
+  cmp "$REPO/guards/codex.rules" "$rules" || fail "Codex rules differ"
+  cmp "$REPO/guards/antigravity-hooks.json" "$hooks" || fail "Antigravity hooks differ"
+  hook="$(sed -n 's/^ *"command": "\(.*\)",$/\1/p' "$hooks" | sed 's/\\"/"/g')"
+  printf '{"toolCall":{"args":{"CommandLine":"git branch -D a"}}}' | sh -c "$hook" > "$WORK/$TEST/out"
+  assert_has "$WORK/$TEST/out" "force_ask"
+  uninstall
+  assert_absent "$rules"
+  assert_absent "$hooks"
+}
+
+test_guard_leaves_existing_antigravity_hooks_alone() {
+  new_home .gemini/config
+  local hooks="$HOME/.gemini/config/hooks.json"
+  echo '{"mine": {}}' > "$hooks"
+  install > "$WORK/$TEST/out"
+  assert_has "$WORK/$TEST/out" "has other hooks and was not changed"
+  uninstall
+  assert_eq "$(cat "$hooks")" '{"mine": {}}'
+  printf '{"mine": {}, "coding-agent-teamwork": "merge-work/guard.sh"}\n' > "$hooks"
+  install > "$WORK/$TEST/out"
+  assert_has "$WORK/$TEST/out" "already there"
+  uninstall > "$WORK/$TEST/out"
+  assert_has "$WORK/$TEST/out" "entry yourself"
+  assert_has "$hooks" "mine"
+}
+
+test_guard_is_not_hooked_up_without_our_merge_work() {
+  new_home .gemini
+  own_skill "$HOME/.gemini/config/skills" merge-work
+  install
+  assert_absent "$HOME/.gemini/config/hooks.json"
 }
 
 # --- dry run ---------------------------------------------------------------

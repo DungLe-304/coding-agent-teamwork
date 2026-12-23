@@ -10,6 +10,7 @@ rules and seven skills for each tool. See `docs/project-brief.md`.
 - `global-rules.md` — rules installed for every tool
 - `personal-rules.example.md` — template for the gitignored `personal-rules.md`
 - `skills/<name>/SKILL.md` — the seven skills
+- `guards/` — Codex rules and Antigravity hook that ask before forced Git deletions
 - `install.sh`, `uninstall.sh` — entry points
 - `lib/common.sh` — shared by the scripts: tool paths, markers, backups
 - `tests/run.sh` — test suite
@@ -20,7 +21,7 @@ rules and seven skills for each tool. See `docs/project-brief.md`.
 ## Commands
 - Test: `tests/run.sh` (on macOS use `/bin/bash tests/run.sh` to get bash 3.2)
 - Test one group: `tests/run.sh <name-filter>`
-- Lint: `shellcheck -x install.sh uninstall.sh lib/common.sh tests/run.sh`
+- Lint: `shellcheck -x install.sh uninstall.sh lib/common.sh tests/run.sh skills/merge-work/guard.sh`
 
 ## Conventions & hard constraints
 - Bash only. Must run on macOS bash 3.2 and on Linux. No dependencies:

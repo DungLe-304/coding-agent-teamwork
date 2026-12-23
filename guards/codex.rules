@@ -1,0 +1,36 @@
+# Installed by coding-agent-teamwork as ~/.codex/rules/coding-agent-teamwork.rules.
+# Codex asks before it forces the removal of a Git branch or worktree. Rules match the
+# start of a command, so other spellings, such as `git -C <path> branch -D`, get past them.
+prefix_rule(
+    pattern = ["git", "branch", ["-D", "-Df", "-fD", "-df", "-fd"]],
+    decision = "prompt",
+    justification = "This forces the removal of a branch and can delete unmerged work.",
+    match = ["git branch -D task/a"],
+    not_match = ["git branch -d task/a", "git branch task/a"],
+)
+prefix_rule(
+    pattern = ["git", "branch", ["-d", "--delete"], ["-f", "--force"]],
+    decision = "prompt",
+    justification = "This forces the removal of a branch and can delete unmerged work.",
+    match = ["git branch --delete --force task/a"],
+)
+prefix_rule(
+    pattern = ["git", "branch", ["-f", "--force"], ["-d", "-D", "--delete"]],
+    decision = "prompt",
+    justification = "This forces the removal of a branch and can delete unmerged work.",
+    match = ["git branch -f -d task/a"],
+    not_match = ["git branch -f task/a main"],
+)
+prefix_rule(
+    pattern = ["git", "worktree", "remove", ["-f", "-ff", "--force"]],
+    decision = "prompt",
+    justification = "This forces the removal of a worktree and can delete uncommitted work.",
+    match = ["git worktree remove --force ../a"],
+    not_match = ["git worktree remove ../a"],
+)
+prefix_rule(
+    pattern = ["git", "update-ref", "-d"],
+    decision = "prompt",
+    justification = "This deletes a branch without checking that it is merged.",
+    match = ["git update-ref -d refs/heads/task/a"],
+)

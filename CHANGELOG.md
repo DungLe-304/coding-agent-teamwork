@@ -5,6 +5,13 @@ This project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- A guard against `git branch -D`, `git worktree remove --force`, and `git update-ref -d`.
+  Claude Code refuses them once `merge-work` was started. Codex and Antigravity ask you
+  first, in every project. `install.sh` adds a rules file for Codex and a `hooks.json` for
+  Antigravity, unless you already have one, and `uninstall.sh` removes them. It catches the
+  usual forms of these commands, not every one.
+
 ### Fixed
 - `install.sh` no longer replaces a skill of your own that has the name of one of ours, such
   as `maintenance`, and `uninstall.sh` no longer removes it. Both name the skill they kept.

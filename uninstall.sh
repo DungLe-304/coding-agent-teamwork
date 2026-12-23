@@ -57,6 +57,26 @@ uninstall_skills() {  # $1 = skills dir
   remove_retired_skills "$dest"
 }
 
+uninstall_guard() {  # $1 = tool
+  local file
+  case "$1" in
+    codex) file="$CODEX_RULES" ;;
+    antigravity) file="$ANTIGRAVITY_HOOKS" ;;
+    *) return 0 ;;
+  esac
+  if [ ! -e "$file" ]; then return 0; fi
+  if [ "$1" = antigravity ] && ! cmp -s "$SRC/guards/antigravity-hooks.json" "$file"; then
+    if grep -qF -- "$ANTIGRAVITY_GUARD" "$file"; then
+      report "NOTE: $file has other content and was not changed."
+      report "      Remove its \"coding-agent-teamwork\" entry yourself."
+    fi
+    return 0
+  fi
+  backup_move "$file" || return 1
+  report "guard  -> removed $file"
+  changed=1
+}
+
 parse_args "$@"
 changed=0
 failed=0
@@ -66,6 +86,7 @@ for entry in "${TOOLS[@]}"; do
   echo "[$name]"
   uninstall_rules "$rules" || failed=1
   uninstall_skills "$skills" || failed=1
+  uninstall_guard "$name" || failed=1
 done
 
 echo

@@ -15,6 +15,14 @@ TOOLS=(
 # Old names of renamed skills.
 RETIRED_SKILLS=()
 
+# Guards against forced Git deletions. Claude Code has its own in the merge-work skill.
+# shellcheck disable=SC2034  # used by the scripts that source this file
+CODEX_RULES="$HOME/.codex/rules/coding-agent-teamwork.rules"
+# shellcheck disable=SC2034  # used by the scripts that source this file
+ANTIGRAVITY_HOOKS="$HOME/.gemini/config/hooks.json"
+# shellcheck disable=SC2034  # used by the scripts that source this file
+ANTIGRAVITY_GUARD='merge-work/guard.sh'  # In every hooks.json that has our entry.
+
 # How a skill of ours is told apart from a user's skill with the same name.
 SKILL_DESCRIPTIONS="$SRC/lib/skill-descriptions.txt"
 if [ ! -r "$SKILL_DESCRIPTIONS" ]; then
