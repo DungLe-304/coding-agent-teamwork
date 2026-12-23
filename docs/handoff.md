@@ -1,33 +1,32 @@
 ---
-updated: 2026-12-22 20:58
+updated: 2026-12-23 16:03
 last_agent: Claude Code
 status: in progress
-branch: claude/project-thread-9lgoz6
-commit: 3eacee9
+branch: claude/project-thread-dasw7r
+commit: 0bcdec6
 ---
 
 # Handoff
 
 ## Current objective
-Make the start of the README show all three things the project does now: handoffs, parallel
-work, and helper agents. Rename the project to `coding-agent-teamwork`.
+Make the cleanup step of `merge-work` keep a task that is not fully in its base branch.
 
 ## Done this session
-- `README.md`: the introduction lists the three features, each with a link to its section,
-  and says that the setup never launches an agent. The comparison table's "Main purpose"
-  row matches.
-- Renamed the project in `README.md`, `AGENTS.md`, `docs/project-brief.md`, and
-  `CHANGELOG.md`. The marker lines and backup folder keep the old name: see
-  `docs/decisions/2026-12-22-rename-to-coding-agent-teamwork.md`.
-- No rule, skill, script, or test changed.
+- `skills/merge-work/SKILL.md`, step 7: checks `git merge-base --is-ancestor` before
+  removing anything, and that the worktree is still on the task's branch. If either does
+  not pass, it keeps both the worktree and the branch. See
+  `docs/decisions/2026-12-23-check-the-base-before-cleanup.md`.
+- `tests/run.sh`: six `test_clean_up_*` tests that run that block.
+- `README.md`, `CHANGELOG.md`, and `docs/decisions/2026-12-22-one-handoff-per-task.md`
+  match the new behavior.
 
 ## Modified / uncommitted files
 None.
 
 ## Test/build status
-- `tests/run.sh` on Linux (bash 5.2): 102 passed, 0 failed. zsh is not installed there, so
+- `tests/run.sh` on Linux (bash 5.2): 108 passed, 0 failed. zsh is not installed there, so
   the skill blocks ran only in bash.
-- ShellCheck was not run locally: no script changed, and CI runs it.
+- ShellCheck: no findings.
 
 ## Blockers and known issues
 - Not tried: Antigravity's Orchestrator mode, several helpers at the same time, and helpers

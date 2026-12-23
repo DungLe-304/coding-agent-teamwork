@@ -990,6 +990,83 @@ test_two_tasks_wrapped_up_on_the_same_day_merge_without_conflicts() {
   assert_no_output
 }
 
+clean_up() {  # clean_up <name> [base]  Runs the cleanup block of merge-work for one task.
+  skill_block 5 merge-work | sed -e "s|<path>|$TREES/$1|g" -e "s|<branch>|task/$1|g" \
+    -e "s|<base>|${2:-main}|g" > "$WORK/$TEST/block.sh"
+  assert_has "$WORK/$TEST/block.sh" "git branch -d"
+  "$BASH" "$WORK/$TEST/block.sh" > "$WORK/$TEST/out" 2>&1 || true  # git may refuse
+}
+
+assert_task_kept() {  # assert_task_kept <name>  Both the worktree and the branch.
+  assert_exists "$TREES/$1/$1.txt"
+  git show-ref --verify --quiet "refs/heads/task/$1" || fail "branch task/$1 is gone"
+  assert_has "$WORK/$TEST/out" "KEPT task/$1"
+}
+
+test_clean_up_removes_a_merged_task() {
+  new_parallel_project
+  split_task a
+  finish_task a
+  merge_task a
+  clean_up a
+  assert_absent "$TREES/a"
+  assert_eq "$(git branch --list 'task/*')" ""
+  assert_lacks "$WORK/$TEST/out" "KEPT"
+}
+
+test_clean_up_keeps_a_task_with_commits_pushed_after_the_merge() {
+  new_parallel_project
+  git init -q --bare "$HOME/remote.git"
+  git remote add origin "$HOME/remote.git"
+  split_task a
+  finish_task a
+  merge_task a
+  ( cd "$TREES/a" && commit_file late && git push -q -u origin task/a )
+  # git branch -d compares with the upstream, so on its own it would delete the branch.
+  clean_up a
+  assert_task_kept a
+}
+
+test_clean_up_keeps_a_task_that_is_only_in_another_branch() {
+  new_parallel_project
+  split_task a
+  finish_task a
+  git checkout -q -b other
+  merge_task a
+  clean_up a main
+  assert_task_kept a
+}
+
+test_clean_up_keeps_a_squash_merged_task() {
+  new_parallel_project
+  split_task a
+  finish_task a
+  git merge -q --squash task/a
+  git commit -qm "squashed a"
+  clean_up a
+  assert_task_kept a
+}
+
+test_clean_up_keeps_a_task_with_commits_on_a_detached_head() {
+  new_parallel_project
+  split_task a
+  finish_task a
+  merge_task a
+  # The branch is merged, but only the worktree knows about this commit.
+  ( cd "$TREES/a" && git checkout -q --detach && commit_file late )
+  clean_up a
+  assert_task_kept a
+}
+
+test_clean_up_keeps_a_task_if_the_base_is_unknown() {
+  new_parallel_project
+  split_task a
+  finish_task a
+  merge_task a
+  clean_up a no-such-branch
+  assert_task_kept a
+}
+
 test_ds_store_does_not_count_as_an_uncommitted_change() {
   new_project
   echo '.DS_Store' > tracked.txt
