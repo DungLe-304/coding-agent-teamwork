@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-23 17:52
+updated: 2026-12-23 17:54
 last_agent: Claude Code
 status: wrapped up
 branch: claude/project-thread-fm729a
@@ -12,6 +12,8 @@ commit: 4ef03b7
 Release v1.4.3: a user's own skill that has the name of ours is kept.
 
 ## Done this session
+- `README.md`: what happens to a user's own skill, in "Where files are installed", the FAQ,
+  and "Limitations".
 - `CHANGELOG.md`: dated v1.4.3. The fix itself is described in
   `docs/decisions/2026-12-23-keep-same-named-user-skills.md`.
 
