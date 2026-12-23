@@ -5,6 +5,8 @@ This project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-12-23
+
 ### Changed
 - The project is now called `coding-agent-teamwork`. It was `multi-agent-setup`. The
   marker lines and `~/.multi-agent-setup-backups/` keep the old name, so existing installs
