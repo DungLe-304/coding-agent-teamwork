@@ -216,12 +216,25 @@ Leave the original folder alone until the merge. Also good to know:
   dependencies. `split-work` lists what may be missing, and copies nothing without asking.
 - **Codex may ask for approval** to create a worktree or commit, because its sandbox
   makes git's own files read-only.
+- **Cleanup only removes what is safely merged.** `merge-work` first checks that every
+  commit of a task is in the base branch. If it cannot confirm that, for example because
+  you pushed more commits after the merge, it keeps the worktree and the branch and tells
+  you.
 - **After a squash merge,** git does not know that the branch is merged, so `merge-work`
   keeps the worktree and the branch, and you delete them yourself. It does not delete them
   even if you approve the cleanup of all tasks.
 - **Start a new task for new work** once a task is merged. If you do continue on the old
-  branch, update its handoff with the new commits. Otherwise they can still show as
-  `merged`.
+  branch, update its handoff as well: `start-session` then shows the status from that
+  handoff. Otherwise the task can still show as `merged`.
+
+**What was tried:** two trials with two tasks each, on small repos, on a Mac. One merged
+locally, the other through pull requests, with one merge commit and one squash merge. In
+both, Claude Code split and merged the work, and Codex and Antigravity did one task each.
+The first cleanup after the squash merge deleted a branch that it should have kept, and no
+work was lost. The rule was made clearer in v1.4.2, and a repeat of the cleanup kept the
+branch. **Not tried:** `split-work` and `merge-work` in Codex or Antigravity, three tasks at
+once, and tasks whose changes conflict. Details are in the devlogs of
+[December 22](docs/devlog/2026-12-22.md) and [December 23](docs/devlog/2026-12-23.md).
 
 ### Two agents in the same folder
 
@@ -348,6 +361,8 @@ from their READMEs in December 2026.
   Skim the handoff before you switch tools.
 - **The rules for helper agents are instructions, not a lock.** A helper that sees neither
   the rules nor the opening text cannot follow them.
+- **The cleanup rules of `merge-work` are instructions too.** Check what an agent wants to
+  run before you approve a command with `--force` or `-D`.
 - **Only the default config folders are supported.** Custom locations set with
   variables such as `CODEX_HOME` are ignored.
 - **Antigravity also reads `~/.agents/skills/`**, the folder used for Codex. If

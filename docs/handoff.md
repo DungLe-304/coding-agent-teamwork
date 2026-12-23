@@ -1,20 +1,20 @@
 ---
-updated: 2026-12-23 17:12
+updated: 2026-12-23 17:22
 last_agent: Claude Code
 status: wrapped up
-branch: claude/project-thread-tz9kfo
-commit: 67f4f62
+branch: claude/project-thread-ttyk1i
+commit: ba4d39f
 ---
 
 # Handoff
 
 ## Current objective
-Release v1.4.2: two fixes for parallel tasks, in `start-session` and `merge-work`.
+Bring `README.md` up to date with v1.4.1 and v1.4.2.
 
 ## Done this session
-- Finished the trial of the pull request path of `merge-work` with real agents. It passed
-  after the fix in step 7 of `skills/merge-work/SKILL.md`. Results: `docs/devlog/2026-12-23.md`.
-- `CHANGELOG.md`: dated v1.4.2.
+- `README.md`, "Working in parallel": what the cleanup of `merge-work` checks, how a
+  continued task is shown, and what the two trials did and did not cover.
+- `README.md`, "Limitations": the cleanup rules are instructions, not a lock.
 
 ## Modified / uncommitted files
 None.
@@ -33,6 +33,4 @@ None.
   updated. The number of uncommitted files is shown next to it.
 
 ## Next steps
-1. Release v1.4.2 from `main`, unless `git tag` already lists it: annotated tag, then a
-   GitHub release with the 1.4.2 section of `CHANGELOG.md` as its notes.
-2. Nothing else is planned. Ask the user what to do next; `docs/ideas.md` has candidates.
+Nothing is planned. Ask the user what to do next; `docs/ideas.md` has candidates.
