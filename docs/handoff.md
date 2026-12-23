@@ -1,27 +1,29 @@
 ---
-updated: 2026-12-23 17:22
+updated: 2026-12-23 17:45
 last_agent: Claude Code
 status: wrapped up
-branch: claude/project-thread-ttyk1i
-commit: ba4d39f
+branch: claude/project-thread-fm729a
+commit: fb8f119
 ---
 
 # Handoff
 
 ## Current objective
-Bring `README.md` up to date with v1.4.1 and v1.4.2.
+Improve a limitation in `README.md`: skills with the same name.
 
 ## Done this session
-- `README.md`, "Working in parallel": what the cleanup of `merge-work` checks, how a
-  continued task is shown, and what the two trials did and did not cover.
-- `README.md`, "Limitations": the cleanup rules are instructions, not a lock.
+- `install.sh`, `uninstall.sh`, `lib/common.sh`, `lib/skill-descriptions.txt`: a user's own
+  skill with the name of one of ours is kept and named in the output.
+- `tests/run.sh`: seven new tests.
+- `README.md`, `CHANGELOG.md`, `AGENTS.md`, and
+  `docs/decisions/2026-12-23-keep-same-named-user-skills.md`.
 
 ## Modified / uncommitted files
 None.
 
 ## Test/build status
-- `tests/run.sh` on Linux (bash 5.2, no zsh): 110 passed, 0 failed.
-- ShellCheck: no findings. No script has changed since.
+- `tests/run.sh` on Linux (bash 5.2, with zsh): 117 passed, 0 failed.
+- ShellCheck: only an info note (SC2015) on an older line of `tests/run.sh`.
 
 ## Blockers and known issues
 - Only Claude Code has run `merge-work` in a trial, not Codex or Antigravity.

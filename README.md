@@ -371,9 +371,10 @@ from their READMEs in December 2026.
 - **Skill recommendations come from one tool.** The agent only sees the skills of
   the tool it runs in. In Claude Code and Codex, it also cannot see skills that
   only run when you call them by name.
-- **Skills are matched by name.** If you already have a skill called, for
-  example, `maintenance`, the installer replaces it and puts yours in the backup
-  folder.
+- **Two skills cannot share a name.** If you already have a skill called, for example,
+  `maintenance`, the installer keeps yours, says so, and does not install ours. Rename
+  yours and run it again to get both. Edits you make to our skills are still replaced by
+  an update, with a copy in the backup folder.
 
 ## Development
 

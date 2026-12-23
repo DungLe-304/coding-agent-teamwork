@@ -30,6 +30,8 @@ rules and seven skills for each tool. See `docs/project-brief.md`.
 - `install.sh` must stay re-runnable, keep users' existing rules, and back up
   replaced files outside the skills directories.
 - When renaming a skill, add its old name to `RETIRED_SKILLS` in `lib/common.sh`.
+- When changing a skill's description, add the new one to `lib/skill-descriptions.txt` and
+  keep the old one. The scripts use the list to tell our skills from a user's.
 - The marker lines `<!-- BEGIN multi-agent-setup -->` and
   `<!-- END multi-agent-setup -->` are a stable format. Do not change them.
   They and `~/.multi-agent-setup-backups/` keep the project's old name on purpose.

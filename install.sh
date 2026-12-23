@@ -49,7 +49,7 @@ install_rules() {  # $1 = target rules file
 }
 
 install_skills() {  # $1 = target skills dir
-  local dest="$1" dir name target updated=0 unchanged=0
+  local dest="$1" dir name target updated=0 unchanged=0 kept=0
   change mkdir -p "$dest" || return 1
   for dir in "$SRC"/skills/*/; do
     dir="${dir%/}"
@@ -60,12 +60,22 @@ install_skills() {  # $1 = target skills dir
         unchanged=$((unchanged + 1))
         continue
       fi
+      if ! is_our_skill "$target"; then
+        kept=$((kept + 1))
+        report "NOTE: kept your own skill $target"
+        report "      Ours with that name was not installed. To get it, rename yours and run this again."
+        continue
+      fi
       backup_move "$target" || return 1
     fi
     change cp -R "$dir" "$target" || return 1
     updated=$((updated + 1))
   done
-  report "skills -> $dest ($updated installed, $unchanged unchanged)"
+  if [ "$kept" = 0 ]; then
+    report "skills -> $dest ($updated installed, $unchanged unchanged)"
+  else
+    report "skills -> $dest ($updated installed, $unchanged unchanged, $kept not installed)"
+  fi
   remove_retired_skills "$dest"
 }
 

@@ -15,6 +15,13 @@ TOOLS=(
 # Old names of renamed skills.
 RETIRED_SKILLS=()
 
+# How a skill of ours is told apart from a user's skill with the same name.
+SKILL_DESCRIPTIONS="$SRC/lib/skill-descriptions.txt"
+if [ ! -r "$SKILL_DESCRIPTIONS" ]; then
+  echo "error: $SKILL_DESCRIPTIONS is missing. Run this script from a complete copy of the repo." >&2
+  exit 1
+fi
+
 # One backup dir per run, even when two runs start in the same second.
 BACKUP_BASE="$HOME/.multi-agent-setup-backups/$(date +%Y%m%d-%H%M%S)"
 BACKUP_DIR="$BACKUP_BASE"
@@ -82,12 +89,19 @@ backup_move() {  # Move a skill out of the skills dir, so no tool loads duplicat
   change mkdir -p "$(dirname "$dest")" && change mv "$1" "$dest"
 }
 
+is_our_skill() {  # $1 = skill folder. True if its description is one of ours.
+  # SKILL_DESCRIPTIONS also has the old ones, so copies from earlier versions count.
+  local description
+  description="$(sed -n 's/^description: *//p' "$1/SKILL.md" 2>/dev/null | head -n 1 | tr -d '\r')"
+  [ -n "$description" ] && grep -qxF -- "$description" "$SKILL_DESCRIPTIONS"
+}
+
 remove_retired_skills() {  # $1 = target skills dir. Sets changed for uninstall.
   local name target
   # Bash 3.2 treats an empty array as unset under set -u.
   for name in ${RETIRED_SKILLS[@]+"${RETIRED_SKILLS[@]}"}; do
     target="$1/$name"
-    if [ -d "$target" ] || [ -L "$target" ]; then
+    if is_our_skill "$target"; then
       backup_move "$target" || return 1
       report "skills -> retired $target"
       # shellcheck disable=SC2034  # read by uninstall.sh
