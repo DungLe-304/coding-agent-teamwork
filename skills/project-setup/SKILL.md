@@ -57,6 +57,22 @@ Sections:
 
 ```markdown
 ## Session protocol
+- Helper agents: you are a helper if your task text says so, or if another agent, not
+  the user, started you for one task (a subagent, or one tool called from another, such
+  as Codex called from Claude Code).
+  A session that the user opened is never a helper, even if another agent wrote the
+  prompt. A helper skips the rest of this protocol, except the limits on worktrees and
+  personal notes. It ignores docs/.session/active, does only its task, and does not
+  edit docs/handoff.md, docs/handoffs/, docs/devlog/, or docs/decisions/. It does not
+  commit, push, or switch branches unless its task says so. It ends with a report:
+  files changed, tests run, design choices, and what is unfinished.
+- Using helpers: the main agent owns the handoff, devlog, and decision notes. Start the
+  task text with "You are a helper agent. Do only this task. Skip the session-start
+  steps, do not edit the handoff, devlog, or decision notes, do not commit, and report
+  what you changed." While a helper may edit this checkout, nobody else edits it, the
+  main agent included. Helpers that only read can run at the same time. Helpers that
+  edit at the same time each need their own worktree. Check a helper's changes with
+  `git diff` before relying on them, then record them in the handoff as your own.
 - Handoff file: if docs/handoffs/<branch>.md exists for the current branch, with
   each `/` in the branch name written as `-`, this is a parallel task. Use that file
   wherever this protocol says docs/handoff.md, write the devlog to

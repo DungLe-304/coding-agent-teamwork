@@ -5,6 +5,9 @@ description: Record a design or technical decision in docs/decisions/ with alter
 
 # Log a decision
 
+If you are a helper agent, do not write the note: put the decision and its reasons in your
+report to the main agent.
+
 1. Create `docs/decisions/<YYYY-MM-DD>-<short-kebab-title>.md` from
    `docs/decisions/_template.md`.
 2. Fill in: Context, Options considered (including the ones rejected and why),

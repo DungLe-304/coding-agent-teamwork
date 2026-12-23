@@ -307,6 +307,36 @@ test_global_rules_include_the_parallel_rules() {
   assert_has "$REPO/global-rules.md" "docs/.session/active"
 }
 
+# one_line <file> <out>  Ignores line breaks and backticks.
+one_line() { tr -d '`' < "$1" | tr -s ' \n' ' ' > "$2"; }
+
+test_helper_rules_are_in_the_global_rules_and_the_protocol() {
+  local f
+  for f in global-rules.md skills/project-setup/SKILL.md; do
+    one_line "$REPO/$f" "$WORK/$TEST/text"
+    assert_has "$WORK/$TEST/text" "you are a helper if your task text says so"
+    assert_has "$WORK/$TEST/text" "A session that the user opened is never a helper"
+    assert_has "$WORK/$TEST/text" "does not edit docs/handoff.md, docs/handoffs/, docs/devlog/, or docs/decisions/"
+  done
+}
+
+test_helper_opening_text_is_the_same_everywhere() {
+  local f
+  for f in global-rules.md skills/project-setup/SKILL.md README.md; do
+    one_line "$REPO/$f" "$WORK/$TEST/text"
+    assert_has "$WORK/$TEST/text" "You are a helper agent. Do only this task. Skip the session-start steps, do not edit the handoff, devlog, or decision notes, do not commit, and report what you changed."
+  done
+}
+
+test_session_skills_mention_the_helper_case_before_the_first_step() {
+  local skill
+  for skill in start-session wrap-up log-decision; do
+    sed '/^1\. /,$d' "$REPO/skills/$skill/SKILL.md" > "$WORK/$TEST/before-step-1"
+    one_line "$WORK/$TEST/before-step-1" "$WORK/$TEST/text"
+    assert_has "$WORK/$TEST/text" "helper agent"
+  done
+}
+
 test_wrap_up_describes_the_state_after_the_commit() {
   local f
   for f in skills/wrap-up/SKILL.md skills/project-setup/SKILL.md; do

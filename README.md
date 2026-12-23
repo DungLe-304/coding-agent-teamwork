@@ -221,6 +221,37 @@ the session-start check. A marker older than 8 hours is ignored, even if that se
 still open. If a session was cut off more recently, you get one question at the next
 start.
 
+## Helper agents
+
+Parallel mode is for separate sessions that you open yourself. A helper belongs to one
+session: its main agent hands it one task and gets a report back. The main agent keeps the
+handoff, the daily log, and the decision notes. This setup never starts a helper. It only
+says how one behaves if your tool uses it:
+
+- **Subagents** of any of the three tools are helpers.
+- **One tool called from another** is a helper too, in any direction. Codex called from
+  Claude Code is one example.
+- **Antigravity's Orchestrator mode** needs nothing. The planning and executing models are
+  one agent in one conversation.
+
+While a helper may edit your folder, nobody else edits it, not even the main agent.
+Helpers that only read can run at the same time. Helpers that edit at the same time each
+need their own worktree. Such a copy may start from the default branch, not from your
+current one, so the main agent must check that it contains the current work.
+
+The main agent starts each task with a fixed opening text, because a helper may not see
+the rules. If you start the helper yourself, the main agent may not get to add it. With
+`/codex:rescue` from the [Codex plugin for Claude Code](https://github.com/openai/codex-plugin-cc),
+for example, add it yourself:
+
+```text
+/codex:rescue You are a helper agent. Do only this task. Skip the session-start steps, do not edit the handoff, devlog, or decision notes, do not commit, and report what you changed. Task: <your task>
+```
+
+**Untested:** these rules have not been tried with real helpers yet, neither with subagents
+nor with any combination of the three tools. Whether one tool can call another depends on
+the tools. This setup does not add that.
+
 ## FAQ
 
 **Will this overwrite my own CLAUDE.md or AGENTS.md?**
@@ -239,8 +270,10 @@ In a public repo, remember that everyone can read it. Only
 check that it is not committed.
 
 **Can two agents work at the same time?**
-Yes, if each has its own folder: see [Working in parallel](#working-in-parallel). Not in
-the same folder. `start-session` warns you if another agent may be working there.
+Yes, if each has its own folder: see [Working in parallel](#working-in-parallel). In the
+same folder, only one agent may edit at a time. That includes the helpers of a session: see
+[Helper agents](#helper-agents). `start-session` warns you if another session may be
+working there.
 
 **Why is there no GEMINI.md?**
 Antigravity reads `AGENTS.md`. It would load a `GEMINI.md` as well, so you would
@@ -292,6 +325,8 @@ from their READMEs in December 2026.
 - **No Windows support yet.** WSL should behave like Linux, but it is untested.
 - **Agents follow the rules because they are told to.** Nothing enforces them.
   Skim the handoff before you switch tools.
+- **The rules for helper agents are instructions, not a lock.** A helper that sees neither
+  the rules nor the opening text cannot follow them.
 - **Only the default config folders are supported.** Custom locations set with
   variables such as `CODEX_HOME` are ignored.
 - **Antigravity also reads `~/.agents/skills/`**, the folder used for Codex. If

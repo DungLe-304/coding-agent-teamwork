@@ -10,6 +10,25 @@ I work on the same projects with Claude Code, OpenAI Codex, and Google Antigravi
 Projects share context through `AGENTS.md` (rules) and a `docs/` folder that is
 also an Obsidian vault (state, history, decisions).
 
+### Helper agents
+This also applies to projects with an older protocol, or without AGENTS.md.
+- Who is a helper: you are a helper if your task text says so, or if another agent, not
+  the user, started you for one task (a subagent, or one tool called from another, such
+  as Codex called from Claude Code). A session that the user opened is never a helper,
+  even if another agent wrote the prompt.
+- A helper does only its task. It skips the rest of "Multi-agent project memory", except
+  the hard rules. It ignores `docs/.session/active`, never suggests `project-setup`, and does not edit
+  `docs/handoff.md`, `docs/handoffs/`, `docs/devlog/`, or `docs/decisions/`. It does not
+  commit, push, or switch branches unless its task says so. It ends with a report: files
+  changed, tests run, design choices, and what is unfinished.
+- If you use helpers, you are the main agent and own the handoff, devlog, and decision
+  notes. Start the task text with "You are a helper agent. Do only this task. Skip the
+  session-start steps, do not edit the handoff, devlog, or decision notes, do not commit,
+  and report what you changed." While a helper may edit this checkout, nobody else edits
+  it, you included. Only helpers that just read, or that each have their own worktree, can
+  run at the same time. Check a helper's changes with `git diff` before relying on them,
+  then record them in the handoff as your own.
+
 ### If the project already has AGENTS.md with a "Session protocol"
 - Follow that protocol. It overrides the defaults below, except for milestones.
 - Milestones, only if `docs/handoff.md` exists: after each finished step, and
@@ -49,6 +68,7 @@ also an Obsidian vault (state, history, decisions).
 - Never create GEMINI.md. Antigravity reads AGENTS.md, and would load both files.
 - Never edit files I mark as personal (e.g. `docs/personal-notes.md`).
 - Only one agent edits a checkout at a time, also in projects with an older protocol.
+  A main agent that edits nothing while its one editing helper works follows this rule.
   Agents working in parallel each have their own worktree and branch. Do not switch
   branches in a task worktree, and do not change another task's worktree unless I ask.
 - If the handoff says another agent left work uncommitted, tell me before changing
