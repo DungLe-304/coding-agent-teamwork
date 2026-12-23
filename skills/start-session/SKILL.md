@@ -96,8 +96,9 @@ while IFS='|' read -r b dir; do
   base=$(field base)
   state=$(field status)
   # Merged: the branch is part of its base, or, after a squash merge, the base once
-  # had the exact version of the handoff that is on the branch now.
-  if git cat-file -e "$b:$f" 2>/dev/null &&
+  # had the exact version of the handoff that is on the branch now. Not if the handoff
+  # in the worktree has uncommitted changes: then work on the task has continued.
+  if [ "$text" = "$(git show "$b:$f" 2>/dev/null)" ] &&
     { git merge-base --is-ancestor "$b" "${base:-HEAD}" 2>/dev/null ||
       git log --format= --raw --no-abbrev "$b..${base:-HEAD}" -- "$f" 2>/dev/null |
         grep -q "$(git rev-parse "$b:$f")"; }; then

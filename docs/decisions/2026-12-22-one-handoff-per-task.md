@@ -39,6 +39,9 @@ replaces `docs/handoff.md`. `merge-work` folds it into `docs/handoff.md` and rem
 - Commits added after a merge can still show as `merged`, but only if the handoff was not
   updated with them. `merge-work` checks the commits before it cleans up, so they are not
   lost: see [[2026-12-23-check-the-base-before-cleanup]].
+- A task whose handoff has uncommitted changes in its worktree is not `merged` either. The
+  list then shows the status from that handoff. Other uncommitted files do not change the
+  label, only the count: a stray `.DS_Store` would otherwise bring a merged task back.
 - `git rm` refuses to remove a file that a merge has staged but not committed, so the
   fold uses `git rm -f` for the task handoff.
 - Related: [[2026-12-22-worktrees-beside-the-repo]]
