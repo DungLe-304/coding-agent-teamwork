@@ -5,6 +5,12 @@ This project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- `install.sh` no longer replaces a skill of your own that has the name of one of ours, such
+  as `maintenance`, and `uninstall.sh` no longer removes it. Both name the skill they kept.
+  Skills installed by an earlier version are still recognized and updated. If an earlier
+  version replaced a skill of yours, it is in `~/.multi-agent-setup-backups/`.
+
 ## [1.4.2] - 2026-12-23
 
 ### Fixed

@@ -43,9 +43,11 @@ uninstall_skills() {  # $1 = skills dir
   local dest="$1" dir target count=0
   for dir in "$SRC"/skills/*/; do
     target="$dest/$(basename "$dir")"
-    if [ -e "$target" ] || [ -L "$target" ]; then
+    if is_our_skill "$target"; then
       backup_move "$target" || return 1
       count=$((count + 1))
+    elif [ -e "$target" ] || [ -L "$target" ]; then
+      report "NOTE: kept your own skill $target"
     fi
   done
   if [ "$count" != 0 ]; then

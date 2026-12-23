@@ -199,14 +199,81 @@ test_install_runs_in_same_second_keep_separate_backups() {
 
 test_install_backs_up_changed_skill_outside_skills_dir() {
   new_home .claude
-  mkdir -p "$HOME/.claude/skills/wrap-up" "$HOME/.claude/skills/other"
-  echo "user version" > "$HOME/.claude/skills/wrap-up/SKILL.md"
+  mkdir -p "$HOME/.claude/skills/other"
+  cp -R "$RUN/skills/wrap-up" "$HOME/.claude/skills/wrap-up"
+  echo "my edit" >> "$HOME/.claude/skills/wrap-up/SKILL.md"
   echo "unrelated" > "$HOME/.claude/skills/other/SKILL.md"
   install
   cmp "$HOME/.claude/skills/wrap-up/SKILL.md" "$RUN/skills/wrap-up/SKILL.md" || fail "not updated"
   assert_eq "$(cat "$HOME/.claude/skills/other/SKILL.md")" "unrelated"
-  assert_eq "$(cat "$(backups)")" "user version"
+  assert_eq "$(tail -n 1 "$(backups)")" "my edit"
   assert_eq "$(find "$HOME/.claude/skills" -mindepth 1 -maxdepth 1 | wc -l | tr -d ' ')" 8
+}
+
+own_skill() {  # own_skill <skills-dir> <name>  A user's skill that has the name of ours.
+  mkdir -p "$1/$2"
+  printf -- '---\nname: %s\ndescription: My own skill.\n---\nmine\n' "$2" > "$1/$2/SKILL.md"
+}
+
+test_install_keeps_a_users_skill_with_the_same_name() {
+  all_tools
+  own_skill "$HOME/.claude/skills" maintenance
+  snapshot "$HOME/.claude/skills/maintenance" > "$WORK/$TEST/before"
+  install > "$WORK/$TEST/out"
+  snapshot "$HOME/.claude/skills/maintenance" > "$WORK/$TEST/after"
+  cmp "$WORK/$TEST/before" "$WORK/$TEST/after" || fail "the user's skill was changed"
+  assert_has "$WORK/$TEST/out" "kept your own skill $HOME/.claude/skills/maintenance"
+  assert_has "$WORK/$TEST/out" "6 installed, 0 unchanged, 1 not installed"
+  assert_eq "$(backups)" ""
+  assert_skills "$HOME/.agents/skills"  # the other tools still get all of them
+}
+
+test_install_keeps_a_same_named_folder_or_link_it_cannot_identify() {
+  new_home .claude
+  mkdir -p "$HOME/.claude/skills/maintenance"
+  ln -s "$HOME/nowhere" "$HOME/.claude/skills/wrap-up"
+  install > "$WORK/$TEST/out"
+  assert_has "$WORK/$TEST/out" "2 not installed"
+  assert_eq "$(ls "$HOME/.claude/skills/maintenance")" ""
+  [ -L "$HOME/.claude/skills/wrap-up" ] || fail "the link was replaced"
+}
+
+test_install_adds_our_skill_after_the_user_renamed_theirs() {
+  new_home .claude
+  own_skill "$HOME/.claude/skills" maintenance
+  install
+  mv "$HOME/.claude/skills/maintenance" "$HOME/.claude/skills/my-maintenance"
+  install
+  assert_skills "$HOME/.claude/skills"
+  assert_has "$HOME/.claude/skills/my-maintenance/SKILL.md" "My own skill."
+}
+
+test_install_updates_unmarked_skills_from_earlier_versions() {
+  # Earlier versions left nothing but the skill itself, here with an older text.
+  new_home .claude
+  local s
+  for s in $SKILLS; do
+    mkdir -p "$HOME/.claude/skills/$s"
+    sed '/^description:/q' "$RUN/skills/$s/SKILL.md" > "$HOME/.claude/skills/$s/SKILL.md"
+    printf -- '---\nold text\n' >> "$HOME/.claude/skills/$s/SKILL.md"
+  done
+  install > "$WORK/$TEST/out"
+  assert_has "$WORK/$TEST/out" "7 installed, 0 unchanged"
+  assert_lacks "$WORK/$TEST/out" "NOTE"
+  for s in $SKILLS; do
+    cmp "$HOME/.claude/skills/$s/SKILL.md" "$RUN/skills/$s/SKILL.md" || fail "$s was not updated"
+  done
+}
+
+test_every_skill_description_is_listed() {
+  # Without this, a changed description would make the next update skip our own skill.
+  local s
+  for s in $SKILLS; do
+    sed -n 's/^description: *//p' "$REPO/skills/$s/SKILL.md" | head -n 1 > "$WORK/$TEST/description"
+    [ -s "$WORK/$TEST/description" ] || fail "$s has no description"
+    grep -qxF -f "$WORK/$TEST/description" "$REPO/lib/skill-descriptions.txt" \
+      || fail "add the description of $s to lib/skill-descriptions.txt, and keep the old line"
+  done
 }
 
 test_install_rejects_unknown_argument() {
@@ -1312,6 +1379,25 @@ test_uninstall_moves_skills_to_backup() {
   assert_has "$(grep wrap-up "$WORK/$TEST/list")" "my edit"
 }
 
+test_uninstall_keeps_a_users_skill_with_the_same_name() {
+  all_tools
+  own_skill "$HOME/.claude/skills" maintenance
+  install
+  uninstall > "$WORK/$TEST/out"
+  assert_eq "$(ls "$HOME/.claude/skills")" "maintenance"
+  assert_has "$HOME/.claude/skills/maintenance/SKILL.md" "My own skill."
+  assert_has "$WORK/$TEST/out" "kept your own skill $HOME/.claude/skills/maintenance"
+}
+
+test_a_users_skill_with_a_retired_name_is_kept() {
+  new_home .claude
+  own_skill "$HOME/.claude/skills" wrap-up
+  rename_wrap_up
+  install
+  uninstall
+  assert_has "$HOME/.claude/skills/wrap-up/SKILL.md" "My own skill."
+}
+
 test_uninstall_single_tool() {
   all_tools
   install
@@ -1419,6 +1505,8 @@ test_scripts_work_without_retired_skills() {
 
 test_retired_skills_are_not_current_skills() {
   new_home
+  # shellcheck disable=SC2034  # used by lib/common.sh
+  SRC="$REPO"
   # shellcheck source=lib/common.sh
   . "$REPO/lib/common.sh"
   declare -p RETIRED_SKILLS > /dev/null 2>&1 || fail "lib/common.sh does not define RETIRED_SKILLS"

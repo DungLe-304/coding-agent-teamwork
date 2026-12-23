@@ -1,0 +1,10 @@
+# Every description that a skill of this setup has ever had, one per line.
+# install.sh and uninstall.sh only replace or remove a skill whose description is
+# listed here. If you change a description, add the new line and keep the old one.
+Record a design or technical decision in docs/decisions/ with alternatives and reasoning. Use when the user says "log this decision" or a significant choice was just made.
+Periodic cleanup of a multi-agent project's memory - sync AGENTS.md with the codebase, roll up old devlogs, mark superseded decisions. Run every 1-2 weeks.
+Merge finished parallel tasks back into their base branch, one at a time and with tests, fold their handoffs into docs/handoff.md, and clean up the worktrees. Run it when the tasks from split-work are wrapped up.
+Set up a repository for multi-agent collaboration (Claude Code, Codex, Antigravity) with AGENTS.md, CLAUDE.md, and a docs/ Obsidian vault for handoff, devlog, and decisions. Run once at the start of a project.
+Split work into 2 or 3 independent tasks for agents that work at the same time - one git worktree, branch, and handoff per task. Run it when you want to work in parallel.
+Start a work session in a multi-agent project - load AGENTS.md rules and docs/handoff.md, check git status, and summarize the current state. Use when the user says "start session", "where were we", or "continue".
+End a work session or hand off to another AI agent - update docs/handoff.md and today's devlog, then suggest a commit. Use when the user says "wrap up", "hand off", "switching to Codex/Antigravity", or is about to run out of usage.
