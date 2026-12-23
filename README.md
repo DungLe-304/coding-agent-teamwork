@@ -1,13 +1,22 @@
-# multi-agent-setup
+# coding-agent-teamwork
 
-[![CI](https://github.com/DungLe-304/multi-agent-setup/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/DungLe-304/multi-agent-setup/actions/workflows/ci.yml)
-[![Latest release](https://img.shields.io/github/v/release/DungLe-304/multi-agent-setup)](https://github.com/DungLe-304/multi-agent-setup/releases/latest)
+[![CI](https://github.com/DungLe-304/coding-agent-teamwork/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/DungLe-304/coding-agent-teamwork/actions/workflows/ci.yml)
+[![Latest release](https://img.shields.io/github/v/release/DungLe-304/coding-agent-teamwork)](https://github.com/DungLe-304/coding-agent-teamwork/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-Let Claude Code, OpenAI Codex, and Google Antigravity continue each other's
-work on the same repository.
+Let Claude Code, OpenAI Codex, and Google Antigravity work together on the same
+repository:
 
-Plain Markdown files, two Bash scripts, no dependencies.
+- **[Hand off](#a-real-handoff):** stop in one tool and continue in another. The next
+  agent reads what was done, what was decided, and what comes next.
+- **[Work in parallel](#working-in-parallel):** split work into independent tasks, one
+  agent on each, every task in its own git worktree and branch. Then merge them one at a
+  time.
+- **[Use helper agents](#helper-agents):** when an agent gives a task to a subagent or to
+  another tool, the main agent keeps the notes and the helper only reports back.
+
+You open each session yourself: this setup never launches an agent. It is plain Markdown
+files and two Bash scripts, with no dependencies.
 
 <img src="docs/assets/handoff-demo.gif" width="600" alt="Nine captioned screenshots: Codex starts from Claude Code's commit, implements the feature, and stops without wrapping up. Antigravity sees that, asks whether Codex is still working, re-runs the tests, wraps up, and commits.">
 
@@ -63,12 +72,12 @@ after three sessions with three different agents. Its
 One feature of this repo was passed through all three agents:
 
 1. **Claude Code** wrote failing tests and committed them with a handoff
-   ([72f1a34](https://github.com/DungLe-304/multi-agent-setup/commit/72f1a34)).
+   ([72f1a34](https://github.com/DungLe-304/coding-agent-teamwork/commit/72f1a34)).
 2. **Codex** implemented the feature and updated the handoff. It finished its
    turn, but did not wrap up or commit.
 3. **Antigravity** saw that the handoff was still `in progress`, asked whether
    Codex was still working, re-ran the tests, wrapped up, and committed
-   ([8ebe281](https://github.com/DungLe-304/multi-agent-setup/commit/8ebe281)).
+   ([8ebe281](https://github.com/DungLe-304/coding-agent-teamwork/commit/8ebe281)).
 
 The GIF at the top shows selected frames, not the full sessions. Antigravity
 calls the Codex session "interrupted", but Codex was not cut off mid-edit: its
@@ -92,8 +101,8 @@ You need macOS or Linux, and at least one of the three tools, run at least once.
 **1. Install for every tool found on your machine**
 
 ```bash
-git clone https://github.com/DungLe-304/multi-agent-setup.git
-cd multi-agent-setup
+git clone https://github.com/DungLe-304/coding-agent-teamwork.git
+cd coding-agent-teamwork
 ./install.sh --dry-run
 ./install.sh
 ```
@@ -150,6 +159,9 @@ The rules go between two marker lines,
 `<!-- BEGIN multi-agent-setup -->` and `<!-- END multi-agent-setup -->`.
 Everything outside them is yours and is kept. Before a file is changed or
 removed, a copy goes to `~/.multi-agent-setup-backups/<date-time>/`.
+
+The markers and the backup folder keep the project's old name, `multi-agent-setup`, so
+that existing installs can still be updated and removed.
 
 ## Skills
 
@@ -314,9 +326,9 @@ to add a list of recommended skills if there is none.
 These solve related problems, and you may want one of them instead. Details are
 from their READMEs in December 2026.
 
-| | multi-agent-setup | [obsidian-second-brain](https://github.com/eugeniughelbur/obsidian-second-brain) | [Ruler](https://github.com/intellectronica/ruler) |
+| | coding-agent-teamwork | [obsidian-second-brain](https://github.com/eugeniughelbur/obsidian-second-brain) | [Ruler](https://github.com/intellectronica/ruler) |
 |---|---|---|---|
-| Main purpose | Hand off work on one repo between agents | Long-term memory in a personal Obsidian vault | Keep one set of rules in sync across many agents |
+| Main purpose | Let agents share one repo: hand off, work in parallel, use helpers | Long-term memory in a personal Obsidian vault | Keep one set of rules in sync across many agents |
 | Where context lives | In the project repo, next to the code | In your vault; its Crew feature keeps a shared log in any folder | In `.ruler/`, copied to each agent's own files |
 | Tracks progress and decisions | Yes | Yes, plus research, web and PDF import, and search | No, rules and configuration only |
 | Supported agents | 3 | 8 | 30 or so |
