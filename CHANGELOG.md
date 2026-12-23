@@ -5,6 +5,8 @@ This project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.4.2] - 2026-12-23
+
 ### Fixed
 - `start-session` no longer lists a merged task as `merged` when work on it has continued
   and its handoff has uncommitted changes. It shows the status from that handoff, such as
