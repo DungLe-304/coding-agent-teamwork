@@ -1,34 +1,30 @@
 ---
-updated: 2026-12-22 20:36
+updated: 2026-12-22 20:56
 last_agent: Claude Code
-status: wrapped up
-branch: feat/helper-agents
-commit: 096319f
+status: in progress
+branch: claude/project-thread-9lgoz6
+commit: 19d17c8
 ---
 
 # Handoff
 
 ## Current objective
-v1.4.0, helper agents: the main agent of a session keeps the handoff, and a helper (a
-subagent, or another tool it calls) does one task and reports back. It is reviewed, tried
-with real helpers, and prepared for release on `feat/helper-agents`.
+Make the start of the README show all three things the project does now: handoffs, parallel
+work, and helper agents. The user is also considering a new project name.
 
 ## Done this session
-- Recorded the trial with real helpers: all nine combinations of main agent and helper
-  passed, in one run each. The details are in `docs/devlog/2026-12-22.md`, section 20:36.
-- `README.md`, "Helper agents": what was tried, what was not, and two practical notes.
-- `docs/decisions/2026-12-22-main-agent-owns-the-handoff.md`: the last consequence now
-  describes the trial.
-- `docs/ideas.md`: the untested cases.
-- `CHANGELOG.md`: dated v1.4.0.
+- `README.md`: the introduction lists the three features, each with a link to its section,
+  and says that the setup never launches an agent. The comparison table's "Main purpose"
+  row matches.
 - No rule, skill, script, or test changed.
 
 ## Modified / uncommitted files
 None.
 
 ## Test/build status
-- `tests/run.sh` with `/bin/bash`: 102 passed, 0 failed (bash 3.2.57).
-- ShellCheck is not installed on this Mac, so it was not run locally.
+- `tests/run.sh` on Linux (bash 5.2): 102 passed, 0 failed. zsh is not installed there, so
+  the skill blocks ran only in bash.
+- ShellCheck was not run locally: no script changed, and CI runs it.
 
 ## Blockers and known issues
 - Not tried: Antigravity's Orchestrator mode, several helpers at the same time, and helpers
@@ -37,14 +33,10 @@ None.
   there for helpers that do not.
 
 ## Next steps
-The user gives a separate prompt for steps 1 and 2.
-
-1. Merge `feat/helper-agents` into `main`, unless `CHANGELOG.md` on `main` already has
-   a 1.4.0 section.
-2. Release v1.4.0 from `main`, unless `git tag` already lists it. If the date has changed,
-   update it in `CHANGELOG.md` first.
-3. Postponed by the user: try the pull request path of `merge-work` with real agents on a
+1. Rename the project if the user picks a new name. Keep the marker lines and
+   `~/.multi-agent-setup-backups/` unchanged, because existing installs use them.
+2. Postponed by the user: try the pull request path of `merge-work` with real agents on a
    small side repo, and check the `.DS_Store` offer and the one-window-at-a-time wording
    in the same run.
-4. Postponed by the user: in block 3 of `skills/start-session/SKILL.md`, stop showing new
+3. Postponed by the user: in block 3 of `skills/start-session/SKILL.md`, stop showing new
    uncommitted work in the worktree of a merged task as `merged` (see `docs/ideas.md`).
