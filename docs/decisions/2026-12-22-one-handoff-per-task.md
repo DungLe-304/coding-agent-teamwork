@@ -37,7 +37,8 @@ replaces `docs/handoff.md`. `merge-work` folds it into `docs/handoff.md` and rem
   of the handoff that is on the branch now. Checking only that the base touched the
   handoff was not enough: work that continued after the fold still showed as `merged`.
 - Commits added after a merge can still show as `merged`, but only if the handoff was not
-  updated with them. `git branch -d` refuses there, so they are not lost.
+  updated with them. `merge-work` checks the commits before it cleans up, so they are not
+  lost: see [[2026-12-23-check-the-base-before-cleanup]].
 - `git rm` refuses to remove a file that a merge has staged but not committed, so the
   fold uses `git rm -f` for the task handoff.
 - Related: [[2026-12-22-worktrees-beside-the-repo]]

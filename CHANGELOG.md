@@ -11,6 +11,12 @@ This project uses [Semantic Versioning](https://semver.org/).
   update and uninstall as before. GitHub redirects the old address. To update a clone, run
   `git remote set-url origin https://github.com/DungLe-304/coding-agent-teamwork.git`.
 
+### Fixed
+- `merge-work` checks that all commits of a task are in its base branch before it removes
+  the worktree and the branch, and keeps both if it cannot confirm that. Before, a branch
+  with commits pushed after the merge could be deleted, because `git branch -d` compares
+  with the pushed branch. After a squash merge, the worktree is now kept as well.
+
 ## [1.4.0] - 2026-12-22
 
 ### Added
