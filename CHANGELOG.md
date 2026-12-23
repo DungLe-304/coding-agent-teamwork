@@ -5,6 +5,8 @@ This project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.4.3] - 2026-12-23
+
 ### Fixed
 - `install.sh` no longer replaces a skill of your own that has the name of one of ours, such
   as `maintenance`, and `uninstall.sh` no longer removes it. Both name the skill they kept.

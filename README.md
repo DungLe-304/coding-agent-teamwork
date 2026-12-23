@@ -128,7 +128,7 @@ say "start session".
 | `./install.sh` | Install for every tool found. Run it again after `git pull` to update. |
 | `./install.sh codex` | Only one tool: `claude`, `codex`, or `antigravity` |
 | `./install.sh --dry-run` | Show what would change, without changing anything |
-| `./uninstall.sh` | Remove the rules and the skills. Also takes a tool name and `--dry-run`. |
+| `./uninstall.sh` | Remove our rules and skills, and keep your own. Also takes a tool name and `--dry-run`. |
 
 ### Personal rules
 
@@ -157,8 +157,9 @@ Edit `personal-rules.md`, then install again:
 
 The rules go between two marker lines,
 `<!-- BEGIN multi-agent-setup -->` and `<!-- END multi-agent-setup -->`.
-Everything outside them is yours and is kept. Before a file is changed or
-removed, a copy goes to `~/.multi-agent-setup-backups/<date-time>/`.
+Everything outside them is yours and is kept. So are your own skills, even one that has the
+name of ours. Before a file is changed or removed, a copy goes to
+`~/.multi-agent-setup-backups/<date-time>/`.
 
 The markers and the backup folder keep the project's old name, `multi-agent-setup`, so
 that existing installs can still be updated and removed.
@@ -292,6 +293,12 @@ another depends on the tools. This setup does not add that.
 No. The installer only manages the part between its markers. If a marker is
 missing, it leaves the file alone and tells you how to fix it.
 
+**What if I already have a skill with the same name, such as `maintenance`?**
+Yours is kept, by the installer and by `uninstall.sh`, and the output names it. Ours is not
+installed for that tool until you rename yours and run `./install.sh` again. Versions before
+v1.4.3 replaced such a skill: if that happened to you, yours is in
+`~/.multi-agent-setup-backups/`.
+
 **Do I need Obsidian?**
 No. The notes are ordinary Markdown. Obsidian only adds clickable links between
 notes and a graph view.
@@ -372,9 +379,10 @@ from their READMEs in December 2026.
   the tool it runs in. In Claude Code and Codex, it also cannot see skills that
   only run when you call them by name.
 - **Two skills cannot share a name.** If you already have a skill called, for example,
-  `maintenance`, the installer keeps yours, says so, and does not install ours. Rename
-  yours and run it again to get both. Edits you make to our skills are still replaced by
-  an update, with a copy in the backup folder.
+  `maintenance`, the installer keeps yours and does not install ours, until you rename
+  yours.
+- **An update replaces edits to our skills.** A copy of your version goes to the backup
+  folder.
 
 ## Development
 
