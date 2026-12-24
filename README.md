@@ -363,7 +363,9 @@ from their READMEs in December 2026.
 
 ## Limitations
 
-- **No Windows support yet.** WSL should behave like Linux, but it is untested.
+- **On Windows, it needs WSL.** Clone the repo and run the scripts inside WSL, not in
+  PowerShell or Git Bash. The test suite for the scripts and skill commands passes in
+  WSL 2 with Ubuntu. The three tools themselves have not been tried there with this setup.
 - **Agents follow the rules because they are told to.** Nothing enforces them.
   Skim the handoff before you switch tools.
 - **The rules for helper agents are instructions, not a lock.** A helper that sees neither

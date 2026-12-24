@@ -26,3 +26,44 @@ jobs:
       - uses: actions/checkout@v7
       # /bin/bash is 3.2 on macOS, the oldest version this project supports.
       - run: /bin/bash tests/run.sh
+
+  # The same tests inside WSL 2, in the distribution that a plain `wsl --install` sets up.
+  # The repo is cloned inside WSL, as the README says: a checkout made by Git for Windows
+  # would get CRLF line endings.
+  test-wsl:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    env:
+      REF: ${{ github.ref }}
+    steps:
+      # The install usually takes under a minute, but it can hang, so try it up to 3 times.
+      - name: Install Ubuntu in WSL 2
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $false
+          foreach ($seconds in 240, 240, 240) {
+            $install = Start-Process wsl -PassThru -NoNewWindow -ArgumentList `
+              '--install --distribution Ubuntu --version 2 --no-launch'
+            $null = $install.Handle  # Without this, ExitCode can be empty.
+            if ($install.WaitForExit($seconds * 1000)) {
+              if ($install.ExitCode -eq 0) { exit 0 }
+              Write-Host "The install failed with exit code $($install.ExitCode)."
+            } else {
+              Write-Host "The install did not finish in $seconds seconds."
+              $install.Kill($true)
+            }
+            Restart-Service WSLService -Force
+            wsl --unregister Ubuntu  # Fails if nothing was registered yet, which is fine.
+          }
+          exit 1
+      # Tests run as a normal user, because root ignores file permissions.
+      - run: wsl -d Ubuntu -u root -- useradd --create-home --shell /bin/bash tester
+      - name: Check that this is WSL 2
+        run: |
+          wsl --list --verbose
+          wsl -d Ubuntu -u tester -- cat /etc/os-release
+          wsl -d Ubuntu -u tester -- bash --version
+          wsl -d Ubuntu -u tester -- grep WSL2 /proc/sys/kernel/osrelease
+      - run: wsl -d Ubuntu -u tester --cd /home/tester -- git clone "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY" repo
+      - run: wsl -d Ubuntu -u tester --cd /home/tester/repo -- git fetch origin "$env:REF"
+      - run: wsl -d Ubuntu -u tester --cd /home/tester/repo -- git checkout --detach FETCH_HEAD
+      - run: wsl -d Ubuntu -u tester --cd /home/tester/repo -- /bin/bash tests/run.sh
