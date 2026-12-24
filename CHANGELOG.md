@@ -8,9 +8,9 @@ This project uses [Semantic Versioning](https://semver.org/).
 ## [1.10.1] - 2026-12-24
 
 ### Fixed
-- `start-session` in Claude Code no longer lists parallel tasks as `unknown` when you type two or
-  more words after its name, such as `/start-session fix the login bug`. Claude Code replaced a part
-  of a command in the skill with one of those words.
+- `start-session` in Claude Code could list parallel tasks as `unknown` when you typed two or more
+  words after its name, such as `/start-session fix the login bug`. Claude Code replaced a part of a
+  command in the skill with one of those words.
 
 ### Changed
 - The README says that `project-setup` and `maintenance` were tried with the Code Review Rules, and

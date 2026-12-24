@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-24 22:40
+updated: 2026-12-24 22:53
 last_agent: Claude Code
 status: wrapped up
 branch: claude/project-thread-cdshr6
@@ -28,7 +28,11 @@ None.
   line that this session did not change. CI may use another version.
 - Verified: the task list block from an installed skill, with `$0` to `$3` replaced by words as Claude
   Code does, printed the real state of a task, in Bash and in zsh. With the old `$1` it printed `unknown`.
-- Not verified: the same in a real Claude Code session, started with several words after the name.
+- Tried by the user, who reported the result, in Claude Code on a Mac: after `/start-session fix the login
+  bug`, the skill text of v1.10.0 had "the" in place of `$1`. With this branch it kept `$*`, and the
+  block, run as written in zsh, printed the real state of a task.
+- Not verified: that block in a real session with a merged task, or a worktree that is missing or
+  cannot be read. Only tests cover these.
 - Verified: `install.sh claude` in a temporary HOME printed "7 installed", with the new text in the
   three changed skills. `uninstall.sh claude` ran through.
 - Verified: the status block of `start-session` on this branch, without a pull request, printed no
@@ -71,8 +75,9 @@ None.
 
 ## Next steps
 1. Release v1.10.1 from `main`, unless `git ls-remote --tags` already lists it.
-2. In Claude Code, in a project with a parallel task, type `/start-session fix the login bug`, and
-   check that the task list shows the real state.
+2. `skills/start-session/SKILL.md`: in both sessions of the trial, Claude Code shortened or replaced
+   Bash blocks without saying so, and left out the check for review comments. Find out why (a plugin
+   of the user may play a part, which is not settled), and make the skill ask for the blocks as written.
 3. `skills/project-setup/SKILL.md`, "The Code Review Rules section": ask for the whole text in the
    preview. In both trials, the agent described the two standard points instead of showing them. The
    files were right, so this can wait for the next version. `maintenance` points to the same section.
