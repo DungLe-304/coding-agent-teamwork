@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-24 23:32
+updated: 2026-12-24 23:52
 last_agent: Claude Code
 status: wrapped up
 branch: claude/project-thread-lne987
-commit: 9ec44da
+commit: 4f89654
 ---
 
 # Handoff
@@ -29,12 +29,12 @@ None.
   passed with zsh installed.
 - Verified: the merge block from an installed skill, in Bash and in zsh. With a new file it printed STOPPED
   and the file, and merged nothing. In a clean checkout it merged and waited for the commit.
-- Tried by the user, who reported the result, in Claude Code on a Mac: `merge-work` stopped on a file that
+- Tried by the user, who reported the result, in the three tools on a Mac: `merge-work` stopped on a file that
   appeared after its first check, and merged and cleaned up once the file was gone. The git state on the
-  Mac confirms both. It ran each block on its own, by its own account. One run.
-- Tried by the user, who reported the result, in Claude Code on a Mac: `maintenance` showed the whole text of
-  the Code Review Rules before approval. One run.
-- Not verified: the full preview in `project-setup`, and all of this in Codex and Antigravity.
+  Mac confirms both. Each ran the blocks on their own, by its own account. One run per tool.
+- Tried by the user, who reported the result, on a Mac: `maintenance` in the three tools, and
+  `project-setup` in Claude Code, showed the whole text of the Code Review Rules before approval. One run each.
+- Not verified: the full preview of `project-setup` in Codex and Antigravity.
 - Not verified: that `start-session` writes the marker in a call of its own.
 - ShellCheck reports nothing.
 - Tried by the user, who reported the result, in Claude Code on a Mac: after `/start-session fix the login
@@ -42,7 +42,8 @@ None.
 - Tried by the user, who reported the result, in Claude Code on a Mac: `merge-work` with extra words after
   its name merged and removed the finished task, and left the unfinished one with its uncommitted
   file. It shortened no block, by its own account. The user's git output confirms the end state. One run.
-- Not verified: the same rule in Codex and Antigravity, and `merge-work` with a task that it must keep.
+- Not verified: `start-session` with this rule in Codex and Antigravity, and `merge-work` with a task that
+  it must keep.
 - Verified: the task list block from an installed skill, with `$0` to `$3` replaced by words as Claude
   Code does, printed the real state of a task, in Bash and in zsh. With the old `$1` it printed `unknown`.
 - Tried by the user, who reported the result, in Claude Code on a Mac: after `/start-session fix the login
@@ -65,14 +66,15 @@ None.
   Review Rules before the Session protocol, with the two standard points word for word, and only
   after approval.
 - Not verified: the WSL retry after a failed service restart. It needs a download error on the runner.
-- Not verified: that step in Codex and Antigravity. Nobody has run it there.
+- Not verified: that Codex and Antigravity write the approved Code Review Rules correctly. The trial
+  stopped at the preview.
 - Not verified: the shorter rules on Windows. The trial did not cover them.
 - Not verified: the last wording of the global rule about forks in Claude Code and Antigravity. They passed with
   the wording before it, and only Codex was tried again.
 - Not verified: a real pull request on GitHub, and `gh pr checkout`. The trial used a local remote.
 - Not verified: the new `docs/SECURITY.md` line in `project-setup`. Nobody has run it since.
-- Not verified: the `cannot read` line of the task list in a real sandbox. Only a test
-  covers it, with a folder that was moved away.
+- Tried by the user, who reported the result, in Antigravity on a Mac: in its sandbox, the task list said
+  `cannot read`, and it ran the block again outside the sandbox. By its own account, one run.
 
 ## Blockers and known issues
 - Not tried in a cloud session: `log-decision`, `project-setup`, `split-work`, `merge-work`,
@@ -92,6 +94,5 @@ None.
 
 ## Next steps
 1. Release v1.10.2 from `main`, unless `git ls-remote --tags` already lists it.
-2. Try the Code Review Rules step of `maintenance` in Codex and Antigravity.
-3. `skills/merge-work/SKILL.md`, step 7: in the trial, Claude Code asked for the approval of the cleanup
+2. `skills/merge-work/SKILL.md`, step 7: in the trial, Claude Code asked for the approval of the cleanup
    together with the merge. Decide whether the skill should allow that or forbid it.
