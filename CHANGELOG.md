@@ -5,6 +5,11 @@ This project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- Claude Code's cloud sessions are no longer marked as experimental in the README, after a full
+  handoff between two of them. The README says what is still not tried there.
+- The list at the top of the README names verified work.
+
 ## [1.7.0] - 2026-12-24
 
 ### Added

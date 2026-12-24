@@ -14,6 +14,8 @@ repository:
   time.
 - **[Use helper agents](#helper-agents):** when an agent gives a task to a subagent or to
   another tool, the main agent keeps the notes and the helper only reports back.
+- **[Verified work](#seeing-a-change-work):** the handoff says what an agent ran and saw
+  work, and what nobody has checked yet.
 
 You open each session yourself: this setup never launches an agent. It is plain Markdown
 files and two Bash scripts, with no dependencies.
@@ -149,7 +151,7 @@ merges there.
 WSL also works: clone the repo and run `./install.sh` inside it, as on Linux. An install in
 WSL and one in Windows do not see each other.
 
-### Claude Code in the cloud (experimental)
+### Claude Code in the cloud
 
 Cloud sessions, including the threads of a Claude Code project, do not read the rules and
 skills in `~/.claude/` on your computer. To install them there, add this
@@ -171,13 +173,17 @@ the clone may have been refused: add this repository to the session and try agai
 - `personal-rules.md` is not included, because it is only on your computer.
 - Commit and push the handoff before you leave a cloud session. Work that is not pushed is
   lost with the machine, and the next tool cannot see it.
+- A new cloud session starts on the default branch. If the handoff is on another branch, name
+  that branch when you start: "check out `<branch>`, then start session".
 - Use `split-work` and `merge-work` on your computer. A cloud session has its own clone, so
   it does not see the worktrees of the other tasks.
 
-**What was tried:** the script in one cloud environment, with this repo. A new thread of a
-Claude Code project then ran `start-session` from `~/.claude/skills`, and showed the tag and
-CI status. **Not tried:** `wrap-up` and the other skills in a cloud session, and a repo other
-than this one.
+**What was tried:** the script in one cloud environment, with this repo, and then one full
+handoff between two threads of a Claude Code project. The first ran `start-session`, made a
+small change, ran `wrap-up`, and pushed its branch. The second was told only the name of the
+branch. It ran `start-session`, and named the change, what was not verified, and the right next
+step. **Not tried:** the other skills in a cloud session, a handoff from there to Codex or
+Antigravity, and a repo other than this one.
 
 ### Personal rules
 
