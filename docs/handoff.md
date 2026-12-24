@@ -24,7 +24,7 @@ Let Windows users install from PowerShell or CMD, through Git Bash.
 None.
 
 ## Test/build status
-- `tests/run.sh` on Linux (bash 5.2, without zsh): 128 passed, 0 failed. The six
+- `tests/run.sh` on Linux (bash 5.2, without zsh): 127 passed, 0 failed. The six
   `test_windows_` tests do nothing there.
 - ShellCheck: no findings in this change.
 
