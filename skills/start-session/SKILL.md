@@ -151,7 +151,8 @@ while IFS='|' read -r b dir; do
     continue
   fi
   text=$(printf '%s\n' "$text" | tr -d '\r')  # CRLF, as Git for Windows writes it
-  field() { printf '%s\n' "$text" | sed -n "s/^$1: *//p" | head -n 1; }
+  # Not the usual dollar sign and digit: Claude Code replaces those with the user's words.
+  field() { printf '%s\n' "$text" | sed -n "s/^$*: *//p" | head -n 1; }
   base=$(field base)
   state=$(field status)
   # Merged: the branch is part of its base, or, after a squash merge, the base once
