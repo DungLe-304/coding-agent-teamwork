@@ -16,6 +16,8 @@ Fix a command in `start-session` that Claude Code changes, and prepare v1.10.1.
   the second word typed after the skill's name.
 - `tests/run.sh`: a new test finds text that Claude Code would replace, in every skill.
 - `CHANGELOG.md`: dated v1.10.1.
+- `.github/workflows/ci.yml`: a failed restart of the WSL service no longer stops the retries of the
+  WSL install.
 
 ## Modified / uncommitted files
 None.
@@ -41,6 +43,7 @@ None.
 - Tried by the user, who reported the result, in Claude Code: `maintenance` and `project-setup` each added the Code
   Review Rules before the Session protocol, with the two standard points word for word, and only
   after approval.
+- Not verified: the WSL retry after a failed service restart. It needs a download error on the runner.
 - Not verified: that step in Codex and Antigravity. Nobody has run it there.
 - Not verified: the shorter rules on Windows. The trial did not cover them.
 - Not verified: the last wording of the global rule about forks in Claude Code and Antigravity. They passed with
