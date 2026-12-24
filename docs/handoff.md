@@ -1,23 +1,20 @@
 ---
-updated: 2026-12-24 00:53
+updated: 2026-12-24 01:13
 last_agent: Claude Code
 status: wrapped up
 branch: claude/project-thread-l9niyr
-commit: 2517a56
+commit: 8da76d9
 ---
 
 # Handoff
 
 ## Current objective
-Make the setup work in Claude Code's cloud sessions.
+Release v1.6.0: experimental support for Claude Code's cloud sessions.
 
 ## Done this session
-- `skills/start-session/SKILL.md`: step 5 finds tags on the remote, and works where `gh pr`
-  is refused.
-- `skills/wrap-up/SKILL.md`: warns about work that is not pushed in a cloud session.
-- `README.md`: "Claude Code in the cloud", and an FAQ entry about approval in auto mode.
-- `tests/run.sh`: three new tests.
-- `docs/ideas.md`: more ideas, such as one Verify step for all three tools.
+- `CHANGELOG.md`: dated v1.6.0. The work itself is described in
+  `docs/decisions/2026-12-24-cloud-through-a-setup-script.md` and `docs/devlog/2026-12-24.md`.
+- `README.md`: the result of the trial in a real cloud environment.
 
 ## Modified / uncommitted files
 None.
@@ -26,8 +23,7 @@ None.
 - `tests/run.sh` on Linux (bash 5.2, with zsh): 131 passed, 0 failed. ShellCheck: no findings.
 
 ## Blockers and known issues
-- The setup script in the README has not been tried in a real cloud environment, so it is not
-  known whether Claude Code loads the skills it installs.
+- Not tried: `wrap-up` and the other skills in a cloud session.
 - Not tried: Claude Code on Windows, any of the three tools in WSL, and `merge-work` in
   Antigravity.
 - The text in `docs/assets/overview.svg` is drawn as outlines, so it cannot be edited as text.
@@ -40,8 +36,5 @@ None.
   updated. The number of uncommitted files is shown next to it.
 
 ## Next steps
-1. Try the setup script from the README in a real cloud environment: add it, start a new
-   session on this repo, and run `/start-session`. Update "What was tried" in `README.md`.
-2. Then release v1.6.0 from `main`, unless `git ls-remote --tags` already lists it. Date the
-   Unreleased section of `CHANGELOG.md` first.
-3. Ask the user about the Verify step in `docs/ideas.md`.
+1. Release v1.6.0 from `main`, unless `git ls-remote --tags` already lists it.
+2. Ask the user about the Verify step in `docs/ideas.md`.

@@ -173,9 +173,10 @@ the clone may have been refused: add this repository to the session and try agai
 - Use `split-work` and `merge-work` on your computer. A cloud session has its own clone, so
   it does not see the worktrees of the other tasks.
 
-**What was tried:** the checks of `start-session` in a cloud session, and the commands of the
-setup script with a temporary home folder. **Not tried:** the script in a real cloud
-environment.
+**What was tried:** the script in one cloud environment, with this repo. A new thread of a
+Claude Code project then ran `start-session` from `~/.claude/skills`, and showed the tag and
+CI status. **Not tried:** `wrap-up` and the other skills in a cloud session, and a repo other
+than this one.
 
 ### Personal rules
 

@@ -5,23 +5,25 @@ This project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-24
+
 ### Added
 - The README explains how to install the rules and skills in Claude Code's cloud sessions,
   with a setup script. This is experimental.
 - `wrap-up` warns in a cloud session that work is lost if it is not pushed, and asks whether
   to commit and push.
 
-### Fixed
-- `start-session` shows the latest tag when the clone has none, as in Claude Code's cloud
-  sessions, by asking the remote. Before, it said `none`, even if there was a release.
-- `start-session` shows the pull request and CI status in Claude Code's cloud sessions, which
-  refuse `gh pr`. Before, it skipped both.
-
 ### Changed
 - The README says that an agent may not ask before it deletes something in Claude Code's auto
   mode, and how to change that.
 - The README explains handoffs, parallel work, and helper agents in one overview image,
   which replaces the diagram under "How it works".
+
+### Fixed
+- `start-session` shows the latest tag when the clone has none, as in Claude Code's cloud
+  sessions, by asking the remote. Before, it said `none`, even if there was a release.
+- `start-session` shows the pull request and CI status in Claude Code's cloud sessions, which
+  refuse `gh pr`. Before, it skipped both.
 
 ## [1.5.0] - 2026-12-23
 
