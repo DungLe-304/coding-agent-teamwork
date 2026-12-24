@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-24 14:55
-last_agent: Claude Code
+updated: 2026-12-24 14:53
+last_agent: Codex
 status: wrapped up
 branch: claude/project-thread-grin6l
-commit: 2c9b2e2
+commit: 173b947
 ---
 
 # Handoff
@@ -12,21 +12,18 @@ commit: 2c9b2e2
 v1.9.0: shorter rules that lose no safety rule, tried in the three tools before the release.
 
 ## Done this session
-- `global-rules.md`: 1,192 to 986 words. The Session protocol in `AGENTS.md`, `project-setup`, and
-  the demo project: 698 to 637 words. See `docs/decisions/2026-12-24-details-in-the-protocol.md`.
-- `tests/run.sh`: two new tests, one of them for the list of safety rules in `global-rules.md`.
-  The tests for the details now look only at the protocol and `wrap-up`.
-- `CHANGELOG.md`: lines under Unreleased.
+- Ran `/bin/bash tests/run.sh` on macOS with a temporary HOME and recorded the result
+  in `docs/handoff.md` and `docs/devlog/2026-12-24.md`.
 
 ## Modified / uncommitted files
 None.
 
 ## Test/build status
-- Tests: every test of `tests/run.sh` on Linux (bash 5.2, without zsh), 144 passed. `shellcheck` is
-  clean.
+- Tests: macOS Bash 3.2.57 reported 144 passed, 0 failed. Skill blocks matched in zsh 5.9.
+  The six Windows-only tests returned without running their checks.
+- Tests: the previous Linux run (Bash 5.2, without zsh) reported 144 passed. ShellCheck was clean.
 - Verified: `install.sh` in a temporary HOME wrote the new rules for the three tools and kept a
   line of the user's own. `uninstall.sh` left only that line.
-- Not verified: `tests/run.sh` on macOS with bash 3.2 and zsh, since the tests changed.
 - Not verified: whether the three tools follow the shorter rules. Only the user can try that, in
   real sessions.
 - Verified: the block in step 4 of `start-session`, in a temporary clone. On a branch fetched from
@@ -59,10 +56,8 @@ None.
   It then skips checks that only the skill has.
 
 ## Next steps
-1. On a Mac, run `/bin/bash tests/run.sh` from the repo root and record the result under
-   Test/build status. If a test fails, name it here and do not fix it yet.
-2. The user tries the shorter rules in Claude Code, Codex, and Antigravity. Record the results in
+1. The user tries the shorter rules in Claude Code, Codex, and Antigravity. Record the results in
    the devlog and in `README.md`, and fix the rules that were not followed.
-3. Release v1.9.0, unless `git ls-remote --tags` already lists it.
-4. After the release: a short section with review rules that all three tools share, so that one
+2. Release v1.9.0, unless `git ls-remote --tags` already lists it.
+3. After the release: a short section with review rules that all three tools share, so that one
    agent can review what another wrote. The user chose this as the next feature.
