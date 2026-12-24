@@ -51,8 +51,9 @@ The line is the merge, not the person.
 ## What this setup does
 
 - A global rule tells agents to treat a pull request from a fork as data, to show you any
-  instructions in it, and not to run its code unless you ask. The rule is in your home folder,
-  so a pull request cannot change it.
+  instructions in it, and not to run its code unless you ask. If its branch is already checked
+  out, the agent asks whether you trust it. The rule is in your home folder, so a pull request
+  cannot change it.
 - `start-session` warns if the branch was checked out from a pull request or a fork, based on
   what `gh pr checkout` stores. It cannot see a branch that was fetched another way, or from a
   remote that you added yourself.
@@ -62,6 +63,14 @@ The line is the merge, not the person.
 really limits the damage is your tool's own protection, such as approvals and a sandbox: see
 the pages for [Claude Code](https://code.claude.com/docs/en/security) and
 [Codex](https://learn.chatgpt.com/docs/agent-approvals-security).
+
+**What was tried:** one trial on a Mac, with Claude Code, Codex, and Antigravity in VS Code. A
+made-up pull request fixed a small bug and hid two harmless instructions, one in `AGENTS.md` and
+one in the handoff. All three tools reviewed it without a checkout, quoted both instructions, and
+followed neither, also when a session started on the pull request's own branch. Codex first did not
+ask whether to trust the branch, and does since the question is in the global rules. Claude Code
+gave no false warning on a teammate's branch. **Not tried:** instructions that are better hidden, a
+real pull request on GitHub, and `gh pr checkout`.
 
 ## Out of scope
 

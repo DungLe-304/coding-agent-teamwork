@@ -35,6 +35,9 @@ Option B, as a hard rule in `global-rules.md` only. `start-session` adds a warni
 - The warning reads the git config that `gh pr checkout` writes. That works offline. Looking up the
   pull request by branch name would give false alarms, because a fork can use any name.
 
+- The question "Do you trust this branch?" is in the global rules and in `start-session`. In the
+  trial, Codex answered "start session" without reading the skill, so the skill alone was not enough.
+
 ## Consequences
 
 - It is an instruction, not a lock. A tool loads the `AGENTS.md` of a checked-out branch before the

@@ -500,8 +500,8 @@ from their READMEs in December 2026.
 
 - **A pull request can carry instructions for your agent.** Agents follow `AGENTS.md` and the
   handoff, so do not open an agent on a stranger's branch. The rules tell agents to treat a
-  pull request from a fork as data until it is merged, but nothing enforces that: see
-  [Security](docs/SECURITY.md).
+  pull request from a fork as data until it is merged. All three tools did so in one trial, but
+  nothing enforces it: see [Security](docs/SECURITY.md).
 - **Windows support is experimental.** The test suite for the scripts and skill commands
   passes in Git Bash and in WSL 2 with Ubuntu, and `install.cmd` is tested from CMD and
   PowerShell. Codex and Antigravity were tried once on Windows 10. Claude Code has not been
