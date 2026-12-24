@@ -315,7 +315,13 @@ before it changes anything.
 - `project-setup` proposes the section for a new project, and `maintenance` for one that you
   already have. Neither adds it without your approval.
 
-**Not tried yet:** the section in real sessions of the three tools.
+**What was tried:** once, on a Mac, on a copy of the demo project. A change passed all tests but
+sent amounts through `float` and dropped bad rows without a message. Claude Code, Codex, and
+Antigravity each found both problems, with file and line, and edited nothing. Codex then answered a
+review with one real and one wrong finding: it fixed the first, rejected the second with the
+reason, and wrote what stayed open into the handoff. The list of comments was tried on a real pull
+request. **Not tried:** Windows, `project-setup` and `maintenance` with this section, and the same
+review without the section, so the trial does not show how much the section adds.
 
 ## Working in parallel
 

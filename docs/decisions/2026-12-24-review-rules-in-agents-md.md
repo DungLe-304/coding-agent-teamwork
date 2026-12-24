@@ -42,4 +42,4 @@ one with the mistakes that would hurt most in this project.
 - `start-session` lists unresolved review comments through GitHub's GraphQL API, because the REST
   API does not say which are resolved. Claude Code's cloud sessions refuse GraphQL, so there it
   only says that it could not check.
-- These are instructions, not a lock. They need a trial in real sessions.
+- These are instructions, not a lock. All three tools followed them in one trial.
