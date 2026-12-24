@@ -1,31 +1,38 @@
 ---
-updated: 2026-12-24 14:53
-last_agent: Codex
+updated: 2026-12-24 15:08
+last_agent: Claude Code
 status: wrapped up
 branch: claude/project-thread-grin6l
-commit: 173b947
+commit: 3c761ee
 ---
 
 # Handoff
 
 ## Current objective
-v1.9.0: shorter rules that lose no safety rule, tried in the three tools before the release.
+Release v1.9.0: shorter rules that lose no safety rule.
 
 ## Done this session
-- Ran `/bin/bash tests/run.sh` on macOS with a temporary HOME and recorded the result
-  in `docs/handoff.md` and `docs/devlog/2026-12-24.md`.
+- The user tried the shorter rules in the three tools. The results are in
+  `docs/devlog/2026-12-24.md`.
+- `skills/wrap-up/SKILL.md`: the devlog includes an earlier session that was not wrapped up, with
+  a test in `tests/run.sh`.
+- `CHANGELOG.md`: dated v1.9.0. `README.md` and `docs/ideas.md`: the handoff from the cloud to Codex.
 
 ## Modified / uncommitted files
 None.
 
 ## Test/build status
-- Tests: macOS Bash 3.2.57 reported 144 passed, 0 failed. Skill blocks matched in zsh 5.9.
+- Tests: every test of `tests/run.sh` on Linux (Bash 5.2, without zsh), 145 passed. ShellCheck is
+  clean.
+- Tests before the change to `wrap-up`: macOS Bash 3.2.57 reported 144 passed, 0 failed. Skill blocks matched in zsh 5.9.
   The six Windows-only tests returned without running their checks.
-- Tests: the previous Linux run (Bash 5.2, without zsh) reported 144 passed. ShellCheck was clean.
 - Verified: `install.sh` in a temporary HOME wrote the new rules for the three tools and kept a
   line of the user's own. `uninstall.sh` left only that line.
-- Not verified: whether the three tools follow the shorter rules. Only the user can try that, in
-  real sessions.
+- Verified by the user's trial: the three tools followed the shorter rules for helpers, milestones,
+  Verify, the session marker, and the session end, in one run each.
+- Not verified: the shorter rules for parallel tasks and Windows, and in a project with an older
+  protocol. The trial did not cover them.
+- Not verified: the new line in `wrap-up`. Only a real session shows whether an agent follows it.
 - Verified: the block in step 4 of `start-session`, in a temporary clone. On a branch fetched from
   `refs/pull/12/head`, with the git config that `gh pr checkout` writes, it printed the new
   warning. On `main` it printed nothing. The command for invisible characters in
@@ -41,7 +48,7 @@ None.
 
 ## Blockers and known issues
 - Not tried in a cloud session: `log-decision`, `project-setup`, `split-work`, `merge-work`,
-  `maintenance`, a handoff to Codex or Antigravity, and a repo other than this one.
+  `maintenance`, a handoff to Antigravity, and a repo other than this one.
 - Not tried with the Verify rules: Windows, pull requests, a merged result that does not work,
   and a program that is not a command-line tool.
 - Not tried: Claude Code on Windows, and any of the three tools in WSL.
@@ -52,12 +59,10 @@ None.
   there for helpers that do not.
 - New work in the worktree of a merged task still shows as `merged` until its handoff is
   updated. The number of uncommitted files is shown next to it.
-- Codex may answer "start session" from the global rules and `AGENTS.md`, without reading the skill.
-  It then skips checks that only the skill has.
+- Codex may answer "start session" from the global rules and `AGENTS.md`, without reading the skill,
+  as in the trial of v1.8.0. In the trial of v1.9.0 it named the skill once.
 
 ## Next steps
-1. The user tries the shorter rules in Claude Code, Codex, and Antigravity. Record the results in
-   the devlog and in `README.md`, and fix the rules that were not followed.
-2. Release v1.9.0, unless `git ls-remote --tags` already lists it.
-3. After the release: a short section with review rules that all three tools share, so that one
-   agent can review what another wrote. The user chose this as the next feature.
+1. Release v1.9.0 from `main`, unless `git ls-remote --tags` already lists it.
+2. A short section with review rules that all three tools share, so that one agent can review what
+   another wrote. The user chose this as the next feature.

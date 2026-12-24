@@ -1,6 +1,6 @@
 # Ideas
 
-- Try a handoff from a cloud session to Codex or Antigravity, and the setup script with another
+- Try a handoff from a cloud session to Antigravity, and the setup script with another
   repo
 - A script that runs real agents to test a changed skill. Each tool asks for permissions in
   its own way when nobody is there to answer, and each run uses up usage.

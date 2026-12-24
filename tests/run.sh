@@ -510,6 +510,11 @@ test_wrap_up_describes_the_state_after_the_commit() {
   done
 }
 
+test_wrap_up_records_an_interrupted_session() {
+  one_line "$REPO/skills/wrap-up/SKILL.md" "$WORK/$TEST/text"
+  assert_has "$WORK/$TEST/text" "If the session before yours was not wrapped up, include what it did, and name its agent"
+}
+
 test_handoff_leaves_out_what_git_and_github_know() {
   local f
   for f in global-rules.md skills/project-setup/SKILL.md skills/wrap-up/SKILL.md; do

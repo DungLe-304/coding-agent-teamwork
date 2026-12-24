@@ -182,8 +182,9 @@ the clone may have been refused: add this repository to the session and try agai
 handoff between two threads of a Claude Code project. The first ran `start-session`, made a
 small change, ran `wrap-up`, and pushed its branch. The second was told only the name of the
 branch. It ran `start-session`, and named the change, what was not verified, and the right next
-step. **Not tried:** the other skills in a cloud session, a handoff from there to Codex or
-Antigravity, and a repo other than this one.
+step. In another trial, Codex on a Mac took over a branch from a cloud session, ran the check
+that the handoff asked for, and handed it back. **Not tried:** the other skills in a cloud
+session, a handoff from there to Antigravity, and a repo other than this one.
 
 ### Personal rules
 

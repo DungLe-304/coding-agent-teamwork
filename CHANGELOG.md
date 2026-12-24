@@ -5,12 +5,19 @@ This project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.9.0] - 2026-12-24
+
 ### Changed
 - The global rules are 17% shorter, and the Session protocol 9%. Rules that both repeated in
   full now have their details in the protocol, and only the core in the global rules. Run
   `maintenance` in older projects to get the shorter protocol.
 - Two rules are now hard rules, so they also hold for helper agents: never use production data to
   check a change, and call something "Verified" only if you saw it work yourself.
+- The README says that a handoff from a cloud session to Codex was tried.
+
+### Fixed
+- `wrap-up` also records the work of a session before it that was not wrapped up. In a trial, the
+  devlog did not say which agent had done that work.
 
 ## [1.8.0] - 2026-12-24
 
