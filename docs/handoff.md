@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-24 23:52
+updated: 2026-12-24 23:58
 last_agent: Claude Code
 status: wrapped up
 branch: claude/project-thread-lne987
-commit: 4f89654
+commit: 8a89e55
 ---
 
 # Handoff
@@ -32,9 +32,8 @@ None.
 - Tried by the user, who reported the result, in the three tools on a Mac: `merge-work` stopped on a file that
   appeared after its first check, and merged and cleaned up once the file was gone. The git state on the
   Mac confirms both. Each ran the blocks on their own, by its own account. One run per tool.
-- Tried by the user, who reported the result, on a Mac: `maintenance` in the three tools, and
-  `project-setup` in Claude Code, showed the whole text of the Code Review Rules before approval. One run each.
-- Not verified: the full preview of `project-setup` in Codex and Antigravity.
+- Tried by the user, who reported the result, on a Mac: `maintenance` and `project-setup` showed the
+  whole text of the Code Review Rules before approval, in each of the three tools. One run each.
 - Not verified: that `start-session` writes the marker in a call of its own.
 - ShellCheck reports nothing.
 - Tried by the user, who reported the result, in Claude Code on a Mac: after `/start-session fix the login
