@@ -39,4 +39,4 @@ so the same fallbacks work in any other place with these limits. `wrap-up` check
 
 - Each user sets up their own environment once.
 - Parallel mode stays local: a cloud session does not see the worktrees of other tasks.
-- The setup script has not been tried in a real cloud environment yet.
+- The setup script worked in one real cloud environment on 2026-12-24.

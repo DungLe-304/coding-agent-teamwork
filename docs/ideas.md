@@ -1,6 +1,6 @@
 # Ideas
 
-- Try the setup script from the README in a real cloud environment
+- Try `wrap-up` in a cloud session, and a handoff from there to Codex or Antigravity
 - One "Verify" step for all three tools: how to see a change work from start to finish, in
   `AGENTS.md`, and what was and was not verified, in the handoff
 - A threat model in `docs/SECURITY.md`. Agents follow `AGENTS.md` and the handoff, so a pull
