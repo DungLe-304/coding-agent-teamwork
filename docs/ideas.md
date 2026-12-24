@@ -1,6 +1,6 @@
 # Ideas
 
-- Windows support (PowerShell or Git Bash)
+- Try all skills on Windows with each tool, `split-work` and `merge-work` above all
 - Try a handoff between the three tools in WSL. CI only runs the test suite there.
 - Respect `CODEX_HOME` and similar variables
 - Try the "Choose recommended skills" step of `project-setup` on a repo with a more

@@ -11,6 +11,7 @@ rules and seven skills for each tool. See `docs/project-brief.md`.
 - `personal-rules.example.md` — template for the gitignored `personal-rules.md`
 - `skills/<name>/SKILL.md` — the seven skills
 - `install.sh`, `uninstall.sh` — entry points
+- `install.cmd`, `uninstall.cmd` — start them from PowerShell or CMD, through `lib/git-bash.cmd`
 - `lib/common.sh` — shared by the scripts: tool paths, markers, backups
 - `tests/run.sh` — test suite
 - `examples/demo-project/` — sample content. Its `AGENTS.md` and `docs/` describe
@@ -23,7 +24,8 @@ rules and seven skills for each tool. See `docs/project-brief.md`.
 - Lint: `shellcheck -x install.sh uninstall.sh lib/common.sh tests/run.sh`
 
 ## Conventions & hard constraints
-- Bash only. Must run on macOS bash 3.2 and on Linux. No dependencies:
+- Bash only, except the `.cmd` files, which only find and start Git Bash. Must run on macOS
+  bash 3.2, on Linux, and in Git Bash. No dependencies:
   no associative arrays, `mapfile`, `${var,,}`, or GNU-only flags.
 - Never run the scripts against the real HOME during development. Always set
   `HOME` to a temporary directory.

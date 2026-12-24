@@ -803,6 +803,7 @@ new_parallel_project() {  # A project with a handoff on main. Sets TREES.
   write_handoff
   commit_handoff
   TREES="$HOME/project-worktrees"
+  if on_windows; then TREES="$(cygpath -m "$TREES")"; fi  # C:/..., as git prints it
 }
 
 split_task() {  # split_task <name>  Creates what split-work creates.
@@ -1690,7 +1691,8 @@ test_stale_check_is_quiet_with_crlf_files() {
   write_handoff
   commit_handoff
   crlf_checkout
-  grep -q $'\r' docs/handoff.md || fail "the handoff has no CRLF"
+  # Not grep, which ignores a CR in Git Bash.
+  [ "$(tr -dc '\r' < docs/handoff.md | wc -c)" -gt 0 ] || fail "the handoff has no CRLF"
   check
   assert_no_output
 }

@@ -96,7 +96,8 @@ handoff files than Antigravity's.
 
 ## Quick start
 
-You need macOS or Linux, and at least one of the three tools, run at least once.
+You need macOS or Linux, and at least one of the three tools, run at least once. On Windows,
+see [Windows](#windows-experimental).
 
 **1. Install for every tool found on your machine**
 
@@ -129,6 +130,29 @@ say "start session".
 | `./install.sh codex` | Only one tool: `claude`, `codex`, or `antigravity` |
 | `./install.sh --dry-run` | Show what would change, without changing anything |
 | `./uninstall.sh` | Remove our rules and skills, and keep your own. Also takes a tool name and `--dry-run`. |
+
+### Windows (experimental)
+
+Install [Git for Windows](https://git-scm.com/download/win), which includes Git Bash. Then
+in PowerShell or CMD:
+
+```powershell
+git clone https://github.com/DungLe-304/coding-agent-teamwork.git
+cd coding-agent-teamwork
+.\install.cmd --dry-run
+.\install.cmd
+```
+
+`install.cmd` and `uninstall.cmd` find Git Bash and run the same scripts, with the same
+options. The files go to the same places, with your user folder (`%USERPROFILE%`) as `~`.
+
+The skills contain Bash commands, but Codex and Antigravity run commands in PowerShell on
+Windows. So the global rules tell the agent to run those commands in Git Bash. **The test
+suite passes on Windows, but no agent has tried the skills there yet.** Read each command
+before you approve it, above all in `merge-work`, which removes branches and folders.
+
+WSL also works: clone the repo and run `./install.sh` inside it, as on Linux. An install in
+WSL and one in Windows do not see each other.
 
 ### Personal rules
 
@@ -354,7 +378,7 @@ from their READMEs in December 2026.
 | Tracks progress and decisions | Yes | Yes, plus research, web and PDF import, and search | No, rules and configuration only |
 | Supported agents | 3 | 8 | 30 or so |
 | Background agents | None | Optional scheduled agents | None |
-| Needs | Bash | Python for many features | Node.js |
+| Needs | Bash (on Windows: Git Bash) | Python for many features | Node.js |
 
 - Choose **obsidian-second-brain** if you want a knowledge base that covers your
   whole life or job, not one repository.
@@ -363,9 +387,10 @@ from their READMEs in December 2026.
 
 ## Limitations
 
-- **On Windows, it needs WSL.** Clone the repo and run the scripts inside WSL, not in
-  PowerShell or Git Bash. The test suite for the scripts and skill commands passes in
-  WSL 2 with Ubuntu. The three tools themselves have not been tried there with this setup.
+- **Windows support is experimental.** The test suite for the scripts and skill commands
+  passes in Git Bash and in WSL 2 with Ubuntu, and `install.cmd` is tested from CMD and
+  PowerShell. The three tools themselves have not been tried on Windows or in WSL with this
+  setup.
 - **Agents follow the rules because they are told to.** Nothing enforces them.
   Skim the handoff before you switch tools.
 - **The rules for helper agents are instructions, not a lock.** A helper that sees neither

@@ -5,6 +5,18 @@ This project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- Experimental Windows support: `install.cmd` and `uninstall.cmd` run the scripts from
+  PowerShell or CMD. They need Git for Windows. The global rules tell agents to run the
+  commands of the skills in Git Bash. The test suite runs on Windows on every pull request,
+  but no agent has tried the skills there yet.
+
+### Fixed
+- `start-session` reads handoffs with CRLF line endings, which Git for Windows writes by
+  default. Before, it reported a wrong branch, and did not show a squash-merged task as
+  `merged`.
+- The scripts keep LF line endings in a checkout made by Git for Windows.
+
 ### Changed
 - The test suite now also runs in WSL 2 with Ubuntu on every pull request, and the README
   says what that covers. Using the three tools in WSL is still untested.

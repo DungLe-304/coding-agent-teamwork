@@ -1,30 +1,36 @@
 ---
-updated: 2026-12-23 18:11
+updated: 2026-12-23 18:45
 last_agent: Claude Code
 status: wrapped up
-branch: claude/project-thread-fjerh3
-commit: 021f85d
+branch: claude/project-thread-2cu0j8
+commit: 16c94e6
 ---
 
 # Handoff
 
 ## Current objective
-Test the setup in WSL, and say in the README what that covers.
+Let Windows users install from PowerShell or CMD, through Git Bash.
 
 ## Done this session
-- `.github/workflows/ci.yml`: the job `test-wsl` runs `tests/run.sh` in WSL 2 with Ubuntu.
-  See `docs/decisions/2026-12-23-run-the-tests-in-wsl.md`.
-- `README.md`, `CHANGELOG.md`, `docs/ideas.md`: updated to match.
+- `install.cmd`, `uninstall.cmd`, `lib/git-bash.cmd`: find Git Bash and run the scripts.
+  See `docs/decisions/2026-12-23-windows-through-git-bash.md`.
+- `.gitattributes`: LF for everything except the `.cmd` files.
+- `global-rules.md`: how an agent runs the skill commands on Windows.
+- `skills/start-session/SKILL.md`: handoffs with CRLF are read correctly.
+- `tests/run.sh`, `.github/workflows/ci.yml`: Windows tests and the job `test-windows`.
+- `README.md`, `CHANGELOG.md`, `AGENTS.md`, `docs/ideas.md`: updated to match.
 
 ## Modified / uncommitted files
 None.
 
 ## Test/build status
-- `tests/run.sh` in WSL 2 (Ubuntu 26.04, bash 5.3, without zsh): 117 passed, 0 failed.
-- ShellCheck: only an info note (SC2015) on an older line of `tests/run.sh`.
+- `tests/run.sh` on Linux (bash 5.2, without zsh): 128 passed, 0 failed. The six
+  `test_windows_` tests do nothing there.
+- ShellCheck: no findings in this change.
 
 ## Blockers and known issues
-- The three tools have not been tried in WSL.
+- No agent has tried the skills on Windows yet, in Git Bash or in WSL.
+- An agent's sandbox on Windows may block Git Bash. This is untested.
 - Only Claude Code has run `merge-work` in a trial, not Codex or Antigravity.
 - Not tried: Antigravity's Orchestrator mode, several helpers at the same time, and helpers
   in their own worktree.
@@ -34,4 +40,5 @@ None.
   updated. The number of uncommitted files is shown next to it.
 
 ## Next steps
-1. Nothing else is planned. Ask the user what to do next; `docs/ideas.md` has candidates.
+1. Try the skills on a Windows computer with Codex and Antigravity, on a sample repo, before
+   this is merged. Fix what fails, then update "Windows" and "Limitations" in `README.md`.
