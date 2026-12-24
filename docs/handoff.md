@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-24 23:24
+updated: 2026-12-24 23:32
 last_agent: Claude Code
 status: wrapped up
 branch: claude/project-thread-lne987
-commit: 20b7d28
+commit: 9ec44da
 ---
 
 # Handoff
@@ -29,8 +29,13 @@ None.
   passed with zsh installed.
 - Verified: the merge block from an installed skill, in Bash and in zsh. With a new file it printed STOPPED
   and the file, and merged nothing. In a clean checkout it merged and waited for the commit.
-- Not verified: whether an agent runs each block on its own, and shows the whole text of the Code Review
-  Rules. Only a real session shows that.
+- Tried by the user, who reported the result, in Claude Code on a Mac: `merge-work` stopped on a file that
+  appeared after its first check, and merged and cleaned up once the file was gone. The git state on the
+  Mac confirms both. It ran each block on its own, by its own account. One run.
+- Tried by the user, who reported the result, in Claude Code on a Mac: `maintenance` showed the whole text of
+  the Code Review Rules before approval. One run.
+- Not verified: the full preview in `project-setup`, and all of this in Codex and Antigravity.
+- Not verified: that `start-session` writes the marker in a call of its own.
 - ShellCheck reports nothing.
 - Tried by the user, who reported the result, in Claude Code on a Mac: after `/start-session fix the login
   bug`, it ran all five blocks as written, by its own account. One run.
@@ -86,7 +91,7 @@ None.
   as in the trial of v1.8.0. For "wrap up", the global rules now tell it to read the skill.
 
 ## Next steps
-1. Try `merge-work` in Claude Code with a file that appears after its first check, and `maintenance` in a
-   project without Code Review Rules. Record the result here and in the devlog.
-2. Release v1.10.2 from `main`, unless `git ls-remote --tags` already lists it.
-3. Try the Code Review Rules step of `maintenance` in Codex and Antigravity.
+1. Release v1.10.2 from `main`, unless `git ls-remote --tags` already lists it.
+2. Try the Code Review Rules step of `maintenance` in Codex and Antigravity.
+3. `skills/merge-work/SKILL.md`, step 7: in the trial, Claude Code asked for the approval of the cleanup
+   together with the merge. Decide whether the skill should allow that or forbid it.
