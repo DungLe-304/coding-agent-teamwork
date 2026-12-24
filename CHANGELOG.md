@@ -5,6 +5,10 @@ This project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- The test suite now also runs in WSL 2 with Ubuntu on every pull request, and the README
+  says what that covers. Using the three tools in WSL is still untested.
+
 ## [1.4.3] - 2026-12-23
 
 ### Fixed
