@@ -18,6 +18,7 @@ Release v1.9.0: shorter rules that lose no safety rule.
   a test in `tests/run.sh`.
 - `global-rules.md` and the Session protocol: what "wrap up" must leave behind, after a trial in a
   project from v1.0.1 failed there.
+- `.github/workflows/ci.yml`: the WSL install waits between its tries.
 - `CHANGELOG.md`: dated v1.9.0. `README.md` and `docs/ideas.md`: the handoff from the cloud to Codex.
 
 ## Modified / uncommitted files

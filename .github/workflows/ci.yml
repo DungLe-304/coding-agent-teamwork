@@ -52,6 +52,7 @@ jobs:
             }
             Restart-Service WSLService -Force
             wsl --unregister Ubuntu  # Fails if nothing was registered yet, which is fine.
+            Start-Sleep -Seconds 45  # The download server may be unavailable for a moment.
           }
           exit 1
       # Tests run as a normal user, because root ignores file permissions.
