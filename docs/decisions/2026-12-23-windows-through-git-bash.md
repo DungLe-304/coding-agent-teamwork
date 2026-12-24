@@ -29,5 +29,6 @@ Git Bash.
 - `.gitattributes` fixes the line endings, because Git for Windows checks files out with CRLF
   by default. In users' projects the handoffs can still have CRLF, so the skill commands
   remove it.
-- The rule for the skill commands is an instruction that an agent can ignore. The README
-  calls Windows support experimental until the skills have been tried there.
+- The rule for the skill commands is an instruction that an agent can ignore. In the first
+  trial Antigravity followed it, and Codex used PowerShell for `split-work`, with the right
+  result. The README still calls Windows support experimental.

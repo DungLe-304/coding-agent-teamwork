@@ -9,7 +9,7 @@ This project uses [Semantic Versioning](https://semver.org/).
 - Experimental Windows support: `install.cmd` and `uninstall.cmd` run the scripts from
   PowerShell or CMD. They need Git for Windows. The global rules tell agents to run the
   commands of the skills in Git Bash. The test suite runs on Windows on every pull request,
-  but no agent has tried the skills there yet.
+  and Codex and Antigravity were tried once on Windows 10. Claude Code was not.
 
 ### Fixed
 - `start-session` reads handoffs with CRLF line endings, which Git for Windows writes by

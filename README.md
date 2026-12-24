@@ -147,9 +147,16 @@ cd coding-agent-teamwork
 options. The files go to the same places, with your user folder (`%USERPROFILE%`) as `~`.
 
 The skills contain Bash commands, but Codex and Antigravity run commands in PowerShell on
-Windows. So the global rules tell the agent to run those commands in Git Bash. **The test
-suite passes on Windows, but no agent has tried the skills there yet.** Read each command
-before you approve it, above all in `merge-work`, which removes branches and folders.
+Windows. So the global rules tell the agent to run those commands in Git Bash. Read each
+command before you approve it, above all in `merge-work`, which removes branches and folders.
+
+**What was tried:** the test suite passes on Windows, and there was one trial with the Codex
+and Antigravity apps, on a small repo on Windows 10. Codex set up the project, split the work,
+and merged it. Antigravity took over from Codex, and each of them did one task. The cleanup
+removed the merged task and kept the one with a later commit. Antigravity ran the commands of
+`start-session` in Git Bash. For `split-work`, Codex used PowerShell and first needed
+permission to write to git's own files. **Not tried:** Claude Code on Windows, pull requests,
+and squash merges there.
 
 WSL also works: clone the repo and run `./install.sh` inside it, as on Linux. An install in
 WSL and one in Windows do not see each other.
@@ -257,8 +264,9 @@ locally, the other through pull requests, with one merge commit and one squash m
 both, Claude Code split and merged the work, and Codex and Antigravity did one task each.
 The first cleanup after the squash merge deleted a branch that it should have kept, and no
 work was lost. The rule was made clearer in v1.4.2, and a repeat of the cleanup kept the
-branch. **Not tried:** `split-work` and `merge-work` in Codex or Antigravity, three tasks at
-once, and tasks whose changes conflict. Details are in the devlogs of
+branch. In a third trial, [on Windows](#windows-experimental), Codex split and merged the
+work. **Not tried:** `split-work` and `merge-work` in Antigravity, three tasks at once, and
+tasks whose changes conflict. Details are in the devlogs of
 [December 22](docs/devlog/2026-12-22.md) and [December 23](docs/devlog/2026-12-23.md).
 
 ### Two agents in the same folder
@@ -389,8 +397,8 @@ from their READMEs in December 2026.
 
 - **Windows support is experimental.** The test suite for the scripts and skill commands
   passes in Git Bash and in WSL 2 with Ubuntu, and `install.cmd` is tested from CMD and
-  PowerShell. The three tools themselves have not been tried on Windows or in WSL with this
-  setup.
+  PowerShell. Codex and Antigravity were tried once on Windows 10. Claude Code has not been
+  tried on Windows, and none of the three tools in WSL.
 - **Agents follow the rules because they are told to.** Nothing enforces them.
   Skim the handoff before you switch tools.
 - **The rules for helper agents are instructions, not a lock.** A helper that sees neither

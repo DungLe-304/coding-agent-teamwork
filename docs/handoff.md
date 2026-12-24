@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-23 18:45
+updated: 2026-12-23 19:55
 last_agent: Claude Code
 status: wrapped up
 branch: claude/project-thread-2cu0j8
-commit: 7cebff7
+commit: 7376903
 ---
 
 # Handoff
@@ -19,6 +19,7 @@ Let Windows users install from PowerShell or CMD, through Git Bash.
 - `skills/start-session/SKILL.md`: handoffs with CRLF are read correctly.
 - `tests/run.sh`, `.github/workflows/ci.yml`: Windows tests and the job `test-windows`.
 - `README.md`, `CHANGELOG.md`, `AGENTS.md`, `docs/ideas.md`: updated to match.
+- Trial on Windows 10 with Codex and Antigravity: passed. See `docs/devlog/2026-12-23.md`.
 
 ## Modified / uncommitted files
 None.
@@ -29,9 +30,10 @@ None.
 - ShellCheck: no findings in this change.
 
 ## Blockers and known issues
-- No agent has tried the skills on Windows yet, in Git Bash or in WSL.
-- An agent's sandbox on Windows may block Git Bash. This is untested.
-- Only Claude Code has run `merge-work` in a trial, not Codex or Antigravity.
+- Not tried: Claude Code on Windows, any of the three tools in WSL, and `merge-work` in
+  Antigravity.
+- It is not known whether Codex ran the cleanup block of `merge-work` in Git Bash on Windows.
+  The result was right.
 - Not tried: Antigravity's Orchestrator mode, several helpers at the same time, and helpers
   in their own worktree.
 - It is not known whether Antigravity's subagents load `AGENTS.md`. The opening text is
@@ -40,5 +42,5 @@ None.
   updated. The number of uncommitted files is shown next to it.
 
 ## Next steps
-1. Try the skills on a Windows computer with Codex and Antigravity, on a sample repo, before
-   this is merged. Fix what fails, then update "Windows" and "Limitations" in `README.md`.
+1. Release this as a new minor version (`feat`), unless `git tag` already lists one after
+   v1.4.3: date "Unreleased" in `CHANGELOG.md`.
