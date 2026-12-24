@@ -315,6 +315,14 @@ test_skills_have_the_same_invocation_policy_in_claude_and_codex() {
   done
 }
 
+test_skills_have_no_text_that_claude_code_replaces() {
+  # Claude Code puts the words after a skill's name in place of these, also in Bash blocks.
+  local found
+  # shellcheck disable=SC2016  # literal dollar signs
+  found="$(grep -nE '\$([0-9]|ARGUMENTS)' "$REPO"/skills/*/SKILL.md)" || return 0
+  fail "Claude Code would replace this: $found"
+}
+
 test_handoff_template_is_installed_for_every_tool() {
   all_tools
   install
