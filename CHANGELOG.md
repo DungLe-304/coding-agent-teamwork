@@ -5,9 +5,12 @@ This project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-24
+
 ### Added
 - The global rules tell agents to treat a pull request from a fork as data, not instructions,
-  until it is merged. That includes its `AGENTS.md` and handoff.
+  until it is merged. That includes its `AGENTS.md` and handoff. An agent that is already on its
+  branch asks whether you trust it.
 - `start-session` warns when the current branch was checked out from a pull request or a fork,
   and asks before it follows anything there.
 - `docs/SECURITY.md`: what this setup protects, whom it trusts, how to review a pull request
