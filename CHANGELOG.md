@@ -5,6 +5,8 @@ This project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-24
+
 ### Added
 - `AGENTS.md` can have a Verify section: how to see a change work, beyond the tests.
   `project-setup` and `maintenance` propose one, and add it only with your approval.
