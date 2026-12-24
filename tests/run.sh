@@ -1069,6 +1069,16 @@ test_task_list_does_not_guess_about_a_worktree_that_git_cannot_read() {
   assert_has "$WORK/$TEST/out" "TASK task/a: ready, Codex, updated 2026-12-22 10:00, unknown uncommitted, in"
 }
 
+test_task_list_never_takes_a_hidden_worktree_for_none() {
+  new_parallel_project
+  split_task a
+  # Like a sandbox that does not let the agent read the folder. chmod would not stop root.
+  mv "$TREES/a" "$TREES/hidden"
+  tasks
+  assert_has "$WORK/$TEST/out" "TASK task/a: ready, Codex, updated 2026-12-22 10:00, unknown uncommitted, cannot read"
+  assert_lacks "$WORK/$TEST/out" "no worktree"
+}
+
 test_task_with_an_uncommitted_handoff_is_not_shown_as_merged() {
   new_parallel_project
   git worktree add -q -b task/a "$TREES/a" main

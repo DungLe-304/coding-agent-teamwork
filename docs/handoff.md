@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-24 01:45
+updated: 2026-12-24 02:18
 last_agent: Claude Code
-status: wrapped up
+status: in progress
 branch: claude/project-thread-l9niyr
-commit: b506c8e
+commit: 7140ab7
 ---
 
 # Handoff
@@ -20,14 +20,16 @@ the handoff says what was and was not verified.
 - `global-rules.md`, and the skills `wrap-up`, `start-session`, `split-work`, `merge-work`, and
   `maintenance`: use the section and the lines.
 - `README.md`, "Seeing a change work": the result of a trial with the three tools.
-- Verify sections for this repo and the demo project, six tests in `tests/run.sh`, `README.md`,
+- `skills/start-session/SKILL.md`, step 6: a task whose worktree is hidden by a sandbox is
+  `unknown uncommitted`, not `no worktree`. Found when Antigravity ran `merge-work`.
+- Verify sections for this repo and the demo project, seven tests in `tests/run.sh`, `README.md`,
   `CHANGELOG.md`, and [[2026-12-24-verify-section-in-agents-md]].
 
 ## Modified / uncommitted files
 None.
 
 ## Test/build status
-- Tests: `tests/run.sh` on Linux (bash 5.2, with zsh), 137 passed. ShellCheck: no findings.
+- Tests: `tests/run.sh` on Linux (bash 5.2, with zsh), 138 passed. ShellCheck: no findings.
 - Verified: `install.sh claude` with a temporary HOME installed the seven skills and the new
   rules, and `uninstall.sh claude` removed them.
   In a trial by the user, Claude Code, Codex, and Antigravity followed the rule in
@@ -50,6 +52,7 @@ None.
   updated. The number of uncommitted files is shown next to it.
 
 ## Next steps
-1. Prepare v1.7.0 in `CHANGELOG.md`, and release it from `main`, unless
+1. Put the result of the second trial (`project-setup`, `maintenance`, `split-work`,
+   `merge-work`, and a helper) into the README section "Seeing a change work" and the devlog.
+2. Prepare v1.7.0 in `CHANGELOG.md`, and release it from `main`, unless
    `git ls-remote --tags` already lists it.
-2. Run `maintenance` in an older project, and check the Verify section that it proposes.

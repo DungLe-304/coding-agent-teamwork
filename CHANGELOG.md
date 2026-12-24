@@ -18,6 +18,11 @@ This project uses [Semantic Versioning](https://semver.org/).
 ### Changed
 - Milestones also refresh the test status in the handoff.
 
+### Fixed
+- `start-session` and `merge-work` no longer show `no worktree` for a task whose folder the
+  agent's sandbox hides. They show `unknown uncommitted`, so that the task is not merged
+  before someone has checked its folder.
+
 ## [1.6.0] - 2026-12-24
 
 ### Added

@@ -113,6 +113,8 @@ while IFS='|' read -r b dir; do
     where="$n uncommitted, in $dir"
   elif text=$(git show "$b:$f" 2>/dev/null); then
     where="no worktree"
+    # Deleted, or hidden by a sandbox. Never take a hidden worktree for none.
+    if [ -n "$dir" ]; then where="unknown uncommitted, cannot read $dir"; fi
   else
     continue
   fi
@@ -144,6 +146,9 @@ done
    - `unknown uncommitted`: git could not read that worktree. With "dubious ownership", your
      sandbox runs as another user, as Codex does on Windows. Ask to run the block again
      outside the sandbox. Never change `safe.directory` in the git config.
+     With "cannot read", your sandbox may hide the folder, as Antigravity's does on macOS:
+     ask to run the block again outside the sandbox as well. If it still says so, the folder
+     was deleted: tell the user.
    - For a NOTE, or when every task is wrapped up, propose the `merge-work` skill as
      the next step.
 7. Check whether another agent is working in this folder. This block only reads, so
