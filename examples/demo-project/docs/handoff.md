@@ -20,7 +20,10 @@ Add `--json` output so the totals can be used by other scripts.
 None. Everything is committed.
 
 ## Test/build status
-`python3 -m unittest`: 3 tests pass.
+- Tests: `python3 -m unittest`, 3 passed.
+- Verified: `python3 report.py sample.csv` prints food 44.45, rent 650.00, and
+  transport 2.75.
+- Not verified: `--month` on the command line. Only `load_rows()` is tested.
 
 ## Blockers and known issues
 - A row with an empty `amount` stops the program with a traceback. Not decided

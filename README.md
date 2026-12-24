@@ -102,8 +102,9 @@ Then start a new session in each tool so it loads the changes.
 **2. Set up a project.** Open your repo in Claude Code or Antigravity and type
 `/project-setup`, or in Codex `$project-setup`. The agent looks at the repo,
 asks about anything it cannot work out, and creates `AGENTS.md`, `CLAUDE.md`,
-and `docs/`. It also proposes a few of your installed skills that fit the project,
-and lists the ones you approve in `AGENTS.md`. It never installs any.
+and `docs/`. It also proposes how agents can [see a change work](#seeing-a-change-work),
+and a few of your installed skills that fit the project. It lists what you approve in
+`AGENTS.md`. It never installs a skill.
 
 **3. Work, then hand off.** Say "wrap up" before you stop. In the next tool,
 say "start session".
@@ -217,12 +218,12 @@ that existing installs can still be updated and removed.
 | Skill | What it does | When |
 |---|---|---|
 | `project-setup` | Creates `AGENTS.md`, `CLAUDE.md`, and `docs/`, and recommends installed skills | Once per project |
-| `start-session` | Reads the handoff, checks whether it is stale, checks push, pull request, and CI status, lists parallel tasks, warns if another agent may be working in the folder, proposes the next step | Start of a session |
-| `wrap-up` | Rewrites the handoff, updates the daily log, suggests a commit | End of a session |
+| `start-session` | Reads the handoff, checks whether it is stale, checks push, pull request, and CI status, names what is not verified yet, lists parallel tasks, warns if another agent may be working in the folder, proposes the next step | Start of a session |
+| `wrap-up` | Checks that recent changes work, rewrites the handoff, updates the daily log, suggests a commit | End of a session |
 | `log-decision` | Records a decision with its alternatives and reasons | After an important choice |
 | `split-work` | Splits work into 2 or 3 independent tasks, each with its own worktree, branch, and handoff | To work in parallel |
-| `merge-work` | Merges finished tasks one at a time, with tests, and cleans up their worktrees | When the tasks are wrapped up |
-| `maintenance` | Cleans up old notes and outdated rules, and keeps the recommended skills up to date | Every week or two |
+| `merge-work` | Merges finished tasks one at a time, with tests, checks the merged result, and cleans up their worktrees | When the tasks are wrapped up |
+| `maintenance` | Cleans up old notes and outdated rules, and keeps the Verify section and the recommended skills up to date | Every week or two |
 
 How to run one:
 
@@ -237,6 +238,59 @@ In Claude Code and Codex, `project-setup`, `split-work`, `merge-work`, and
 so it may start them on its own. `project-setup` and `maintenance` ask before they
 overwrite anything, and `split-work` and `merge-work` before they create, merge, or
 remove anything.
+
+## Seeing a change work
+
+Tests can pass while the program does not work. So `AGENTS.md` can have a short Verify
+section, which tells every agent how to see a change work the way a user would. This is the
+one in the [demo project](examples/demo-project/AGENTS.md):
+
+```markdown
+## Verify
+How to see a change work, beyond the tests. Never use production or real user data.
+- Report: `python3 report.py sample.csv` prints one line per category, sorted by name, with
+  two decimals. Rent is 650.00.
+- Month filter: the same command with `--month 2026-11` prints only food, 12.40.
+- Needs the user: none
+```
+
+The handoff then says what was seen, and what was not:
+
+```markdown
+## Test/build status
+- Tests: `python3 -m unittest`, 3 passed.
+- Verified: `python3 report.py sample.csv` prints food 44.45, rent 650.00, and
+  transport 2.75.
+- Not verified: `--month` on the command line. Only `load_rows()` is tested.
+```
+
+- **"Verified" means that the agent ran it and saw it work** after the last change. A test
+  or a helper's report is not enough.
+- **"Not verified" stays in the handoff** until someone has checked it. `start-session` names
+  it and proposes to check it first.
+- **It never blocks you.** You can always wrap up, and a project without a Verify section
+  works as before.
+- `project-setup` proposes the section for a new project, and `maintenance` for one that you
+  already have. Neither adds it without your approval.
+
+**What was tried:** all of it once, on a Mac, on three small copies of the demo project.
+
+- **A handoff through all three tools,** with a bug that the tests did not catch: `--month` did
+  nothing. Claude Code named it as not verified, was told to leave it, and kept it on the list.
+  Codex checked it first, and fixed the bug. The bug was easy to find, because Claude Code had
+  already seen the cause in the code and wrote it in the handoff.
+- **`project-setup`** in Codex, in a project whose README described the output wrongly. The
+  section named what the program really prints. A script that posts to a chat channel was not
+  run, and went under "Needs the user".
+- **`maintenance`** in Claude Code, in a project from v1.6.0. It proposed the section, the rule,
+  and the new handoff lines, and waited for approval.
+- **`split-work` and `merge-work`** in Antigravity, with Claude Code and Codex on the two tasks.
+  Claude Code used a subagent, and ran the checks again itself. Antigravity ran every check on
+  the merged result before it offered the cleanup.
+
+The "Verified" lines named what was run and what it showed. The same commands, run again on
+code rebuilt from the diffs, gave the same output. **Not tried:** Windows, pull requests, a
+merged result that does not work, and a program that is not a command-line tool.
 
 ## Working in parallel
 
@@ -256,8 +310,9 @@ branch. One agent at a time still works as before, and needs none of this.
 4. **Say "wrap up"** when a task is done, and commit it on its branch.
 5. **Merge.** In the original folder, run `merge-work`. It merges one task at a time,
    runs the tests, and moves what matters from the task's handoff into
-   `docs/handoff.md`. Then it offers to remove the worktrees. If your project uses pull
-   requests, it tells you which ones to open, and you run it again after they are merged.
+   `docs/handoff.md`. At the end it checks that the merged result works. Then it offers
+   to remove the worktrees. If your project uses pull requests, it tells you which ones
+   to open, and you run it again after they are merged.
 
 Leave the original folder alone until the merge. Also good to know:
 
@@ -282,9 +337,10 @@ both, Claude Code split and merged the work, and Codex and Antigravity did one t
 The first cleanup after the squash merge deleted a branch that it should have kept, and no
 work was lost. The rule was made clearer in v1.4.2, and a repeat of the cleanup kept the
 branch. In a third trial, [on Windows](#windows-experimental), Codex split and merged the
-work. **Not tried:** `split-work` and `merge-work` in Antigravity, three tasks at once, and
-tasks whose changes conflict. Details are in the devlogs of
-[December 22](docs/devlog/2026-12-22.md) and [December 23](docs/devlog/2026-12-23.md).
+work. In a fourth, on a Mac, Antigravity did. **Not tried:** three tasks at once, and tasks
+whose changes conflict. Details are in the devlogs of
+[December 22](docs/devlog/2026-12-22.md), [December 23](docs/devlog/2026-12-23.md), and
+[December 24](docs/devlog/2026-12-24.md).
 
 ### Two agents in the same folder
 
@@ -407,7 +463,7 @@ commit.
 **How do I update a project I set up with an older version?**
 Run `git pull` and `./install.sh` in this repo, then the `maintenance` skill in
 your project. It proposes the new lines for the project's `AGENTS.md`, and offers
-to add a list of recommended skills if there is none.
+to add a Verify section and a list of recommended skills if there is none.
 
 ## Compared with similar projects
 

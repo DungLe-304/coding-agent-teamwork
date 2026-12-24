@@ -23,6 +23,15 @@ rules and seven skills for each tool. See `docs/project-brief.md`.
 - Test one group: `tests/run.sh <name-filter>`
 - Lint: `shellcheck -x install.sh uninstall.sh lib/common.sh tests/run.sh`
 
+## Verify
+How to see a change work, beyond the tests. Never use your real HOME.
+- Scripts: `h=$(mktemp -d); mkdir "$h/.claude"; HOME=$h ./install.sh claude` prints
+  "7 installed". Then look at the files in `$h/.claude/`, and run `HOME=$h ./uninstall.sh claude`,
+  which prints "removed 7".
+- Bash blocks in a skill: run the block in a temporary git repo.
+- Needs the user: whether an agent follows a changed rule or skill. Only a real session in
+  each tool shows that.
+
 ## Conventions & hard constraints
 - Bash only, except the `.cmd` files, which only find and start Git Bash. Must run on macOS
   bash 3.2, on Linux, and in Git Bash. No dependencies:
@@ -50,7 +59,7 @@ rules and seven skills for each tool. See `docs/project-brief.md`.
   personal notes. It ignores docs/.session/active, does only its task, and does not
   edit docs/handoff.md, docs/handoffs/, docs/devlog/, or docs/decisions/. It does not
   commit, push, or switch branches unless its task says so. It ends with a report:
-  files changed, tests run, design choices, and what is unfinished.
+  files changed, tests run, what it saw work, design choices, and what is unfinished.
 - Using helpers: the main agent owns the handoff, devlog, and decision notes. Start the
   task text with "You are a helper agent. Do only this task. Skip the session-start
   steps, do not edit the handoff, devlog, or decision notes, do not commit, and report
@@ -73,8 +82,16 @@ rules and seven skills for each tool. See `docs/project-brief.md`.
 - Milestones: after each finished step, and before each commit, briefly update
   docs/handoff.md in place. Set `status: in progress`, refresh the other
   frontmatter fields, then Done this session, Modified / uncommitted files (as
-  they will be after the commit), and Next steps. No devlog entry yet.
+  they will be after the commit), Test/build status, and Next steps. No devlog
+  entry yet.
   Pushing, merging, tagging, and releasing are not milestones.
+- Verify, if this file has a Verify section: before you call a change in behavior done,
+  see it work, as that section says. Never use production or real user data for that.
+  In the handoff, under Test/build status, "Verified" is only for what you ran and saw
+  work yourself, after its last change, with what you saw. A test or a helper's report
+  is not enough. List every other changed behavior under "Not verified", with the
+  reason, and keep earlier entries there until someone has verified them. This never
+  blocks a handoff.
 - Never write push, pull request, CI, tag, or release status into
   docs/handoff.md: git and GitHub already have it, and the start-session skill
   checks it. If a failure needs a fix, list the fix under Next steps, naming the

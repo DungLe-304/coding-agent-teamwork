@@ -113,6 +113,8 @@ while IFS='|' read -r b dir; do
     where="$n uncommitted, in $dir"
   elif text=$(git show "$b:$f" 2>/dev/null); then
     where="no worktree"
+    # Deleted, or hidden by a sandbox. Never take a hidden worktree for none.
+    if [ -n "$dir" ]; then where="unknown uncommitted, cannot read $dir"; fi
   else
     continue
   fi
@@ -144,6 +146,9 @@ done
    - `unknown uncommitted`: git could not read that worktree. With "dubious ownership", your
      sandbox runs as another user, as Codex does on Windows. Ask to run the block again
      outside the sandbox. Never change `safe.directory` in the git config.
+     With "cannot read", your sandbox may hide the folder, as Antigravity's does on macOS:
+     ask to run the block again outside the sandbox as well. If it still says so, the folder
+     was deleted: tell the user.
    - For a NOTE, or when every task is wrapped up, propose the `merge-work` skill as
      the next step.
 7. Check whether another agent is working in this folder. This block only reads, so
@@ -176,7 +181,12 @@ mkdir -p docs/.session && echo '*' > docs/.session/.gitignore &&
 8. Reply with exactly:
    - 3 bullets: where the project stands (with the status from step 5), what the
      last agent did, what is blocked. Include every WARNING.
+   - "Not verified:" and what the handoff lists there, if anything. After a WARNING in
+     step 4, add the behavior changed by the later commits or uncommitted changes, even if
+     the handoff calls it verified.
    - The task list, if step 6 printed any tasks
    - The next step you propose (from the handoff's Next steps, corrected for
-     what you found in steps 4 to 6)
+     what you found in steps 4 to 6). If something is not verified, propose to check
+     that first, as the Verify section of AGENTS.md says. If only the user can check it,
+     say what they need to do.
 9. Wait for the user to confirm before starting work.

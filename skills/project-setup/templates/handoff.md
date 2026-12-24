@@ -18,7 +18,13 @@ commit: output of `git rev-parse --short HEAD`, before committing this file
 ## Modified / uncommitted files
 
 ## Test/build status
-<!-- Local results only, no push, pull request, CI, tag, or release status. -->
+<!-- Local results only, no push, pull request, CI, tag, or release status.
+     Verified: only what you ran and saw work yourself, after its last change, with what
+     you saw. Not verified: every other changed behavior, with the reason, and earlier
+     entries that nobody has verified yet. Write "None." if there is nothing. -->
+- Tests:
+- Verified:
+- Not verified:
 
 ## Blockers and known issues
 

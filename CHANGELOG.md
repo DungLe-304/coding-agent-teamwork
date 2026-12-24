@@ -5,6 +5,24 @@ This project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- `AGENTS.md` can have a Verify section: how to see a change work, beyond the tests.
+  `project-setup` and `maintenance` propose one, and add it only with your approval.
+- The handoff lists tests, what was verified, and what was not. "Verified" is only for what
+  an agent ran and saw work itself.
+- `start-session` names what is not verified and proposes to check it first. `wrap-up` checks
+  the changes of the session if that is quick and safe, and `merge-work` checks the merged
+  result.
+- `maintenance` compares the project's handoff template with the current one.
+
+### Changed
+- Milestones also refresh the test status in the handoff.
+
+### Fixed
+- `start-session` and `merge-work` no longer show `no worktree` for a task whose folder the
+  agent's sandbox hides. They show `unknown uncommitted`, so that the task is not merged
+  before someone has checked its folder.
+
 ## [1.6.0] - 2026-12-24
 
 ### Added
