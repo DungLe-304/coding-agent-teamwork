@@ -48,8 +48,11 @@ milestones and the hard rules. These rules also hold if it is older and lacks th
   uncommitted, the test status, and the next steps. I may run out of usage at any moment,
   so do not wait for "wrap up".
 - Never write push, pull request, CI, tag, or release status into the handoff. Pushing,
-  merging, tagging, and releasing are not milestones. For a release, wrap up first and
-  include the handoff in the release commit.
+  merging, tagging, and releasing are not milestones.
+- Session end, when I say "wrap up": read the wrap-up skill and follow it. The handoff then
+  says `status: wrapped up`. If the session before yours was not wrapped up, say in the
+  devlog what it did, and name its agent. For a release, wrap up first and include the
+  handoff in the release commit.
 - Parallel tasks: if `docs/handoffs/<branch>.md` exists for the current branch, with each
   `/` in the branch name written as `-`, it replaces `docs/handoff.md`. Stay within its Task
   section. Do not edit `docs/handoff.md`, `CHANGELOG.md`, or `AGENTS.md`: put what they need

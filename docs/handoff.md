@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-24 15:08
+updated: 2026-12-24 15:20
 last_agent: Claude Code
-status: wrapped up
+status: in progress
 branch: claude/project-thread-grin6l
-commit: 3c761ee
+commit: 308cc41
 ---
 
 # Handoff
@@ -16,6 +16,8 @@ Release v1.9.0: shorter rules that lose no safety rule.
   `docs/devlog/2026-12-24.md`.
 - `skills/wrap-up/SKILL.md`: the devlog includes an earlier session that was not wrapped up, with
   a test in `tests/run.sh`.
+- `global-rules.md` and the Session protocol: what "wrap up" must leave behind, after a trial in a
+  project from v1.0.1 failed there.
 - `CHANGELOG.md`: dated v1.9.0. `README.md` and `docs/ideas.md`: the handoff from the cloud to Codex.
 
 ## Modified / uncommitted files
@@ -30,9 +32,11 @@ None.
   line of the user's own. `uninstall.sh` left only that line.
 - Verified by the user's trial: the three tools followed the shorter rules for helpers, milestones,
   Verify, the session marker, and the session end, in one run each.
-- Not verified: the shorter rules for parallel tasks and Windows, and in a project with an older
-  protocol. The trial did not cover them.
-- Not verified: the new line in `wrap-up`. Only a real session shows whether an agent follows it.
+- Verified by the user's trial, in a project from v1.0.1: Claude Code updated the handoff at a
+  milestone, and Codex asked before it took over the open session.
+- Not verified: that Codex's wrap-up in such a project sets `status: wrapped up` and names the agent
+  of the open session. It did neither before the last change to the rules.
+- Not verified: the shorter rules for parallel tasks and Windows. The trial did not cover them.
 - Verified: the block in step 4 of `start-session`, in a temporary clone. On a branch fetched from
   `refs/pull/12/head`, with the git config that `gh pr checkout` writes, it printed the new
   warning. On `main` it printed nothing. The command for invisible characters in
@@ -63,6 +67,7 @@ None.
   as in the trial of v1.8.0. In the trial of v1.9.0 it named the skill once.
 
 ## Next steps
-1. Release v1.9.0 from `main`, unless `git ls-remote --tags` already lists it.
-2. A short section with review rules that all three tools share, so that one agent can review what
+1. The user tries Codex's wrap-up again in the v1.0.1 project. Record the result here.
+2. Release v1.9.0 from `main`, unless `git ls-remote --tags` already lists it.
+3. A short section with review rules that all three tools share, so that one agent can review what
    another wrote. The user chose this as the next feature.

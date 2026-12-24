@@ -513,6 +513,13 @@ test_wrap_up_describes_the_state_after_the_commit() {
 test_wrap_up_records_an_interrupted_session() {
   one_line "$REPO/skills/wrap-up/SKILL.md" "$WORK/$TEST/text"
   assert_has "$WORK/$TEST/text" "If the session before yours was not wrapped up, include what it did, and name its agent"
+  # Also here, because Codex may wrap up without reading the skill.
+  local f
+  for f in global-rules.md skills/project-setup/SKILL.md; do
+    one_line "$REPO/$f" "$WORK/$TEST/text"
+    assert_has "$WORK/$TEST/text" "status: wrapped up"
+    assert_has "$WORK/$TEST/text" "If the session before yours was not wrapped up, say in the devlog what it did, and name its agent"
+  done
 }
 
 test_handoff_leaves_out_what_git_and_github_know() {

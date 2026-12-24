@@ -70,8 +70,9 @@ How to see a change work, beyond the tests. Never use production or real user da
 - Session end (when the user says "wrap up"): overwrite the handoff with
   `status: wrapped up`, describing the repo as it will be after the suggested commit.
   Write docs/devlog/YYYY-MM-DD.md from the template (append a new section if the file
-  exists), and suggest a git commit message. For a release, wrap up first and include
-  these files in the release commit.
+  exists), and suggest a git commit message. If the session before yours was not wrapped
+  up, say in the devlog what it did, and name its agent. For a release, wrap up first and
+  include these files in the release commit.
 - Never put session state in AGENTS.md. Do not edit docs/personal-notes.md.
 - Only one agent edits a checkout at a time. Agents or helpers that edit in parallel each
   have their own worktree and branch. Do not switch branches in a task worktree, and do

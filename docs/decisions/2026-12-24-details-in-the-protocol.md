@@ -27,8 +27,8 @@ Option C. Every safety rule stays in the global rules, and a test lists them.
 
 - The protocol must work alone, for someone who clones the repo without the global rules.
 - D fails when a tool does not open the skill, as Codex did in the trial of v1.8.0.
-- Every protocol since v1.0 has the 3-bullet summary and the session end, so the global rules no
-  longer repeat them.
+- Every protocol since v1.0 has the 3-bullet summary, so the global rules no longer repeat it. The
+  session end stays: without it, Codex left the handoff of a v1.0.1 project `in progress`.
 - Two parts of the Verify rules became hard rules, because helpers follow only those.
 - The rule about forks kept its exact wording, because a trial showed that all three tools follow it.
 
@@ -37,5 +37,5 @@ Option C. Every safety rule stays in the global rules, and a test lists them.
 - With an older protocol, these details now come only from the skills: the name of a parallel
   task's devlog, and how to write a next step that depends on a failure or a release. `maintenance`
   adds them to the project.
-- Together the two files are 12% shorter. Most of the rest is there because a trial needed it.
+- Together the two files are 9% shorter. Most of the rest is there because a trial needed it.
 - Shorter rules may be followed differently. That needs a trial in real sessions.
