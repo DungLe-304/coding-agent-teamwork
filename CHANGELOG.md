@@ -5,6 +5,11 @@ This project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- `start-session` and `merge-work` tell the agent to run their Bash blocks as written, and to say so if
+  it skips or changes one. In a trial, Claude Code had shortened the blocks of `start-session` without
+  saying so, and left out checks.
+
 ## [1.10.1] - 2026-12-24
 
 ### Fixed
