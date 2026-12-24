@@ -40,7 +40,7 @@ jobs:
       - name: Install Ubuntu in WSL 2
         run: |
           $PSNativeCommandUseErrorActionPreference = $false
-          foreach ($seconds in 5, 240, 240) {
+          foreach ($seconds in 240, 240, 240) {
             $install = Start-Process wsl -PassThru -NoNewWindow -ArgumentList `
               '--install --distribution Ubuntu --version 2 --no-launch'
             $null = $install.Handle  # Without this, ExitCode can be empty.
