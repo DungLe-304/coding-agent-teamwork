@@ -1,29 +1,37 @@
 ---
-updated: 2026-12-24 23:09
+updated: 2026-12-24 23:24
 last_agent: Claude Code
 status: wrapped up
-branch: claude/project-thread-cdshr6
-commit: 36e5a31
+branch: claude/project-thread-lne987
+commit: 20b7d28
 ---
 
 # Handoff
 
 ## Current objective
-Make agents run the Bash blocks of the skills as written.
+Prepare v1.10.2: `merge-work` cannot merge past its own check, and the review rules are shown in full
+before the user approves them.
 
 ## Done this session
-- `skills/start-session/SKILL.md` and `skills/merge-work/SKILL.md`: run each block as written, also when a
-  task follows the skill's name, and name every block that was skipped or changed.
-- `tests/run.sh`: a test that both skills say so.
-- `CHANGELOG.md`: added to v1.10.1, which is not released yet.
+- `skills/merge-work/SKILL.md`: the merge block checks for uncommitted changes and stops if there are any.
+  Each block runs in a call of its own.
+- `skills/start-session/SKILL.md`: the marker is written only after the output of the check is read.
+- `skills/project-setup/SKILL.md`, `skills/maintenance/SKILL.md`: the preview has the whole text of the Code
+  Review Rules, word for word.
+- `tests/run.sh`: five tests for this. `CHANGELOG.md`: v1.10.2.
+- `docs/decisions/2026-12-24-check-in-the-merge-block.md`: why the check is in the block.
 
 ## Modified / uncommitted files
 None.
 
 ## Test/build status
-- Tests: `tests/run.sh` on Linux (Bash 5.2 and zsh), 149 passed.
-- ShellCheck, in the version of Ubuntu's package, reports one SC2015 note in `tests/run.sh`, on a
-  line that this session did not change. CI may use another version.
+- Tests: `tests/run.sh` on Linux (Bash 5.2), 154 passed. The tests of the merge block and of tasks also
+  passed with zsh installed.
+- Verified: the merge block from an installed skill, in Bash and in zsh. With a new file it printed STOPPED
+  and the file, and merged nothing. In a clean checkout it merged and waited for the commit.
+- Not verified: whether an agent runs each block on its own, and shows the whole text of the Code Review
+  Rules. Only a real session shows that.
+- ShellCheck reports nothing.
 - Tried by the user, who reported the result, in Claude Code on a Mac: after `/start-session fix the login
   bug`, it ran all five blocks as written, by its own account. One run.
 - Tried by the user, who reported the result, in Claude Code on a Mac: `merge-work` with extra words after
@@ -78,11 +86,7 @@ None.
   as in the trial of v1.8.0. For "wrap up", the global rules now tell it to read the skill.
 
 ## Next steps
-1. Release v1.10.1 from `main`, unless `git ls-remote --tags` already lists it.
-2. `skills/merge-work/SKILL.md`: tell the agent to run a check on its own, and to read its result before
-   the step that it guards. In the trial, Claude Code ran the check for uncommitted changes and
-   `git merge` in one call, so the merge would have run even if the check had found something.
-3. `skills/project-setup/SKILL.md`, "The Code Review Rules section": ask for the whole text in the
-   preview. In both trials, the agent described the two standard points instead of showing them. The
-   files were right, so this can wait for the next version. `maintenance` points to the same section.
-4. Try that step of `maintenance` in Codex and Antigravity.
+1. Try `merge-work` in Claude Code with a file that appears after its first check, and `maintenance` in a
+   project without Code Review Rules. Record the result here and in the devlog.
+2. Release v1.10.2 from `main`, unless `git ls-remote --tags` already lists it.
+3. Try the Code Review Rules step of `maintenance` in Codex and Antigravity.
