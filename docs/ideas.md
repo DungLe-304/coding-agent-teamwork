@@ -1,5 +1,12 @@
 # Ideas
 
+- Try the setup script from the README in a real cloud environment
+- One "Verify" step for all three tools: how to see a change work from start to finish, in
+  `AGENTS.md`, and what was and was not verified, in the handoff
+- A threat model in `docs/SECURITY.md`. Agents follow `AGENTS.md` and the handoff, so a pull
+  request from a stranger could put instructions there.
+- Let `maintenance` open a pull request when it runs on a schedule, instead of waiting for
+  approval
 - Try Claude Code on Windows, and a pull request with a squash merge there
 - Try a handoff between the three tools in WSL. CI only runs the test suite there.
 - Respect `CODEX_HOME` and similar variables

@@ -62,9 +62,26 @@ fi
 
 ```bash
 git status -sb | head -n 1  # ahead/behind as of the last fetch
-echo "Latest tag: $(git describe --tags 2>/dev/null || echo none)"
+if tag=$(git describe --tags 2>/dev/null); then
+  echo "Latest tag: $tag"
+elif [ -z "$(git remote)" ]; then
+  echo "Latest tag: none"
+# Some clones, as in Claude Code's cloud sessions, come without tags. Never ask for a password.
+elif tags=$(GIT_TERMINAL_PROMPT=0 git ls-remote --tags --refs --sort=-v:refname 2>/dev/null); then
+  tag=$(printf '%s\n' "$tags" | head -n 1)
+  if [ -n "$tag" ]; then tag="${tag##*refs/tags/}, on the remote only"; fi
+  echo "Latest tag: ${tag:-none}"
+else
+  echo "Latest tag: none here, and the remote could not be checked"
+fi
 branch=$(git branch --show-current)
-if pr=$(gh pr list --head "${branch:-HEAD}" --state all --limit 1 2>/dev/null) &&
+prs() {
+  gh pr list --head "${branch:-HEAD}" --state all --limit 1 2>/dev/null && return
+  # Claude Code's cloud sessions refuse gh pr, but allow this. {owner} and {repo} are for gh.
+  gh api -X GET 'repos/{owner}/{repo}/pulls' -F "head={owner}:${branch:-HEAD}" -f state=all \
+    -f per_page=1 --jq '.[] | "\(.number) \(.title) \(if .merged_at then "merged" else .state end)"' 2>/dev/null
+}
+if pr=$(prs) &&
   ci=$(gh run list --commit "$(git rev-parse HEAD)" --limit 5 2>/dev/null); then
   echo "PR: ${pr:-none}"
   echo "CI for this commit: ${ci:-none}"

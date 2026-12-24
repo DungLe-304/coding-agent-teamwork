@@ -787,6 +787,50 @@ test_live_status_shows_pr_and_ci() {
   assert_lacks "$WORK/$TEST/out" "skipped"
 }
 
+test_live_status_finds_a_tag_that_only_the_remote_has() {
+  new_project
+  git init -q --bare "$HOME/remote.git"
+  git remote add origin "$HOME/remote.git"
+  live_status
+  grep -qx "Latest tag: none" "$WORK/$TEST/out" || fail "no tag anywhere: $(cat "$WORK/$TEST/out")"
+  git tag v1.9.0
+  git tag -a v1.10.0 -m "annotated"
+  git push -q origin main v1.9.0 v1.10.0
+  git tag -d v1.9.0 v1.10.0
+  live_status
+  assert_has "$WORK/$TEST/out" "Latest tag: v1.10.0, on the remote only"
+  # A tag in this history wins, and an unreachable remote is not reported as "none".
+  git tag v1.8.0
+  live_status
+  grep -qx "Latest tag: v1.8.0" "$WORK/$TEST/out" || fail "local tag: $(cat "$WORK/$TEST/out")"
+  git tag -d v1.8.0
+  git remote set-url origin "$HOME/gone.git"
+  live_status
+  assert_has "$WORK/$TEST/out" "the remote could not be checked"
+}
+
+test_live_status_uses_the_rest_api_when_gh_pr_is_refused() {
+  new_project
+  git switch -qc "task/a"
+  # shellcheck disable=SC2016  # expanded by the fake gh
+  live_status 'case "$1 $*" in
+    pr*) echo "HTTP 403: GraphQL is not available" >&2; exit 1 ;;
+    *"head={owner}:task/a"*) echo "21 a title merged" ;;
+    run*) echo "fake run result" ;;
+    *) exit 1 ;;
+  esac'
+  assert_has "$WORK/$TEST/out" "PR: 21 a title merged"
+  assert_has "$WORK/$TEST/out" "fake run result"
+  assert_lacks "$WORK/$TEST/out" "403"
+  assert_lacks "$WORK/$TEST/out" "skipped"
+}
+
+test_wrap_up_says_that_unpushed_work_is_lost_in_the_cloud() {
+  # shellcheck disable=SC2016  # literal text
+  assert_has "$REPO/skills/wrap-up/SKILL.md" '`$CLAUDE_CODE_REMOTE` is `true`'
+  assert_has "$REPO/skills/wrap-up/SKILL.md" "ask whether to commit and push the branch"
+}
+
 # --- parallel tasks --------------------------------------------------------
 # The third block of start-session lists the tasks. The first one, the stale check,
 # must pick the task handoff on a task branch.
