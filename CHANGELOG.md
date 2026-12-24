@@ -5,17 +5,15 @@ This project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-### Fixed
-- `start-session` and `merge-work` tell the agent to run their Bash blocks as written, and to say so if
-  it skips or changes one. In a trial, Claude Code had shortened the blocks of `start-session` without
-  saying so, and left out checks.
-
 ## [1.10.1] - 2026-12-24
 
 ### Fixed
 - `start-session` in Claude Code could list parallel tasks as `unknown` when you typed two or more
   words after its name, such as `/start-session fix the login bug`. Claude Code replaced a part of a
   command in the skill with one of those words.
+- `start-session` and `merge-work` tell the agent to run their Bash blocks as written, and to say so if
+  it skips or changes one. In a trial, Claude Code had shortened the blocks of `start-session` without
+  saying so, and left out checks.
 
 ### Changed
 - The README says that `project-setup` and `maintenance` were tried with the Code Review Rules, and

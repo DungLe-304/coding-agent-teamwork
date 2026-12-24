@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-24 23:01
+updated: 2026-12-24 23:05
 last_agent: Claude Code
 status: wrapped up
 branch: claude/project-thread-cdshr6
@@ -15,7 +15,7 @@ Make agents run the Bash blocks of the skills as written.
 - `skills/start-session/SKILL.md` and `skills/merge-work/SKILL.md`: run each block as written, also when a
   task follows the skill's name, and name every block that was skipped or changed.
 - `tests/run.sh`: a test that both skills say so.
-- `CHANGELOG.md`: under Unreleased.
+- `CHANGELOG.md`: added to v1.10.1, which is not released yet.
 
 ## Modified / uncommitted files
 None.
@@ -24,7 +24,9 @@ None.
 - Tests: `tests/run.sh` on Linux (Bash 5.2 and zsh), 149 passed.
 - ShellCheck, in the version of Ubuntu's package, reports one SC2015 note in `tests/run.sh`, on a
   line that this session did not change. CI may use another version.
-- Not verified: that agents now run the blocks as written. Nobody has tried it since the change.
+- Tried by the user, who reported the result, in Claude Code on a Mac: after `/start-session fix the login
+  bug`, it ran all five blocks as written, by its own account. One run.
+- Not verified: the same rule in `merge-work`, and in Codex and Antigravity. Nobody has tried it there.
 - Verified: the task list block from an installed skill, with `$0` to `$3` replaced by words as Claude
   Code does, printed the real state of a task, in Bash and in zsh. With the old `$1` it printed `unknown`.
 - Tried by the user, who reported the result, in Claude Code on a Mac: after `/start-session fix the login
@@ -74,9 +76,7 @@ None.
 
 ## Next steps
 1. Release v1.10.1 from `main`, unless `git ls-remote --tags` already lists it.
-2. In Claude Code, in a project with a parallel task, type `/start-session fix the login bug`, then ask
-   which blocks ran as written. In the trial, both sessions with such words shortened blocks, and both
-   with plain `/start-session` did not, so the words are the likely cause.
+2. At the next real `merge-work`, ask which blocks ran as written.
 3. `skills/project-setup/SKILL.md`, "The Code Review Rules section": ask for the whole text in the
    preview. In both trials, the agent described the two standard points instead of showing them. The
    files were right, so this can wait for the next version. `maintenance` points to the same section.
