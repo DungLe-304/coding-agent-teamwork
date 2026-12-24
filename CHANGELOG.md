@@ -5,6 +5,10 @@ This project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- The README explains handoffs, parallel work, and helper agents in one overview image,
+  which replaces the diagram under "How it works".
+
 ## [1.5.0] - 2026-12-23
 
 ### Added
