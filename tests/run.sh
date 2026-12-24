@@ -815,7 +815,9 @@ test_live_status_uses_the_rest_api_when_gh_pr_is_refused() {
   # shellcheck disable=SC2016  # expanded by the fake gh
   live_status 'case "$1 $*" in
     pr*) echo "HTTP 403: GraphQL is not available" >&2; exit 1 ;;
-    *"head={owner}:task/a"*) echo "21 a title merged" ;;
+    # A filter on the owner would miss a pull request from a fork.
+    *head=*) ;;
+    api*) [ "$BRANCH" = task/a ] && echo "21 a title merged" ;;
     run*) echo "fake run result" ;;
     *) exit 1 ;;
   esac'

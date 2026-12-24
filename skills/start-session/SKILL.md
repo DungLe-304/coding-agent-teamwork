@@ -77,9 +77,11 @@ fi
 branch=$(git branch --show-current)
 prs() {
   gh pr list --head "${branch:-HEAD}" --state all --limit 1 2>/dev/null && return
-  # Claude Code's cloud sessions refuse gh pr, but allow this. {owner} and {repo} are for gh.
-  gh api -X GET 'repos/{owner}/{repo}/pulls' -F "head={owner}:${branch:-HEAD}" -f state=all \
-    -f per_page=1 --jq '.[] | "\(.number) \(.title) \(if .merged_at then "merged" else .state end)"' 2>/dev/null
+  # Claude Code's cloud sessions refuse gh pr, but allow this. It looks at the 100 pull requests
+  # updated last, and compares only the branch name, so it also finds one from a fork.
+  BRANCH=${branch:-HEAD} gh api 'repos/{owner}/{repo}/pulls?state=all&sort=updated&direction=desc&per_page=100' \
+    --jq 'map(select(.head.ref == env.BRANCH))[0] // empty |
+      "\(.number) \(.title) \(if .merged_at then "merged" else .state end)"' 2>/dev/null
 }
 if pr=$(prs) &&
   ci=$(gh run list --commit "$(git rev-parse HEAD)" --limit 5 2>/dev/null); then
