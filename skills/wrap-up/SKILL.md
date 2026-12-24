@@ -51,6 +51,8 @@ Then:
      `../project-setup/templates/handoff.md`, relative to this skill's folder.
 3. Write `docs/devlog/<YYYY-MM-DD>.md` from `docs/devlog/_template.md`.
    If the file already exists, append a new section with the time and agent.
+   If the session before yours was not wrapped up, include what it did, and name its agent:
+   nobody else will write that down.
    Link any decisions with `[[wikilinks]]`.
 4. If a design decision was made this session and not yet logged, create it in
    `docs/decisions/` from the template.
