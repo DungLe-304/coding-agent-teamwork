@@ -1,31 +1,35 @@
 ---
-updated: 2026-12-24 22:53
+updated: 2026-12-24 23:09
 last_agent: Claude Code
 status: wrapped up
 branch: claude/project-thread-cdshr6
-commit: 8bc856b
+commit: 36e5a31
 ---
 
 # Handoff
 
 ## Current objective
-Fix a command in `start-session` that Claude Code changes, and prepare v1.10.1.
+Make agents run the Bash blocks of the skills as written.
 
 ## Done this session
-- `skills/start-session/SKILL.md`: the task list no longer uses `$1`, which Claude Code replaces with
-  the second word typed after the skill's name.
-- `tests/run.sh`: a new test finds text that Claude Code would replace, in every skill.
-- `CHANGELOG.md`: dated v1.10.1.
-- `.github/workflows/ci.yml`: a failed restart of the WSL service no longer stops the retries of the
-  WSL install.
+- `skills/start-session/SKILL.md` and `skills/merge-work/SKILL.md`: run each block as written, also when a
+  task follows the skill's name, and name every block that was skipped or changed.
+- `tests/run.sh`: a test that both skills say so.
+- `CHANGELOG.md`: added to v1.10.1, which is not released yet.
 
 ## Modified / uncommitted files
 None.
 
 ## Test/build status
-- Tests: `tests/run.sh` on Linux (Bash 5.2 and zsh), 148 passed. The new test failed before the fix.
+- Tests: `tests/run.sh` on Linux (Bash 5.2 and zsh), 149 passed.
 - ShellCheck, in the version of Ubuntu's package, reports one SC2015 note in `tests/run.sh`, on a
   line that this session did not change. CI may use another version.
+- Tried by the user, who reported the result, in Claude Code on a Mac: after `/start-session fix the login
+  bug`, it ran all five blocks as written, by its own account. One run.
+- Tried by the user, who reported the result, in Claude Code on a Mac: `merge-work` with extra words after
+  its name merged and removed the finished task, and left the unfinished one with its uncommitted
+  file. It shortened no block, by its own account. The user's git output confirms the end state. One run.
+- Not verified: the same rule in Codex and Antigravity, and `merge-work` with a task that it must keep.
 - Verified: the task list block from an installed skill, with `$0` to `$3` replaced by words as Claude
   Code does, printed the real state of a task, in Bash and in zsh. With the old `$1` it printed `unknown`.
 - Tried by the user, who reported the result, in Claude Code on a Mac: after `/start-session fix the login
@@ -75,9 +79,9 @@ None.
 
 ## Next steps
 1. Release v1.10.1 from `main`, unless `git ls-remote --tags` already lists it.
-2. `skills/start-session/SKILL.md`: in both sessions of the trial, Claude Code shortened or replaced
-   Bash blocks without saying so, and left out the check for review comments. Find out why (a plugin
-   of the user may play a part, which is not settled), and make the skill ask for the blocks as written.
+2. `skills/merge-work/SKILL.md`: tell the agent to run a check on its own, and to read its result before
+   the step that it guards. In the trial, Claude Code ran the check for uncommitted changes and
+   `git merge` in one call, so the merge would have run even if the check had found something.
 3. `skills/project-setup/SKILL.md`, "The Code Review Rules section": ask for the whole text in the
    preview. In both trials, the agent described the two standard points instead of showing them. The
    files were right, so this can wait for the next version. `maintenance` points to the same section.

@@ -6,6 +6,10 @@ disable-model-invocation: true
 
 # Merge parallel tasks
 
+Run each Bash block below exactly as written, except for its `<placeholders>`. Do not shorten a
+block, or replace it with your own commands: that drops checks. If you skip a block or change it,
+say which one and why.
+
 1. **Check the folder.** Run this in the checkout that has the base branch: the `base`
    field in the task handoffs. In a task worktree, name the right folder
    (`git worktree list` shows it) and stop. If there are uncommitted changes, stop as
