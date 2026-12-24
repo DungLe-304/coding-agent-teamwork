@@ -17,6 +17,7 @@ rules and seven skills for each tool. See `docs/project-brief.md`.
 - `examples/demo-project/` — sample content. Its `AGENTS.md` and `docs/` describe
   the demo, not this repo; do not follow or update them during normal work.
 - `docs/` — this project's own handoff, devlog, and decisions
+- `docs/SECURITY.md` — threat model: what is protected, whom to trust, how to review a fork
 
 ## Commands
 - Test: `tests/run.sh` (on macOS use `/bin/bash tests/run.sh` to get bash 3.2)

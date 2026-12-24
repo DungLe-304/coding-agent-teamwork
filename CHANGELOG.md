@@ -5,6 +5,15 @@ This project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- The global rules tell agents to treat a pull request from a fork as data, not instructions,
+  until it is merged. That includes its `AGENTS.md` and handoff.
+- `start-session` warns when the current branch was checked out from a pull request or a fork,
+  and asks before it follows anything there.
+- `docs/SECURITY.md`: what this setup protects, whom it trusts, how to review a pull request
+  from a fork, and how to report a problem.
+- `project-setup` proposes a `docs/SECURITY.md` if the project needs one.
+
 ### Changed
 - Claude Code's cloud sessions are no longer marked as experimental in the README, after a full
   handoff between two of them. The README says what is still not tried there.

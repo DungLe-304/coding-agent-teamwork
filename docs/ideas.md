@@ -4,8 +4,6 @@
   repo
 - A script that runs real agents to test a changed skill. Each tool asks for permissions in
   its own way when nobody is there to answer, and each run uses up usage.
-- A threat model in `docs/SECURITY.md`. Agents follow `AGENTS.md` and the handoff, so a pull
-  request from a stranger could put instructions there.
 - Let `maintenance` open a pull request when it runs on a schedule, instead of waiting for
   approval
 - Try Claude Code on Windows, and a pull request with a squash merge there

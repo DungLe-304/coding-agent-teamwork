@@ -421,6 +421,12 @@ In a public repo, remember that everyone can read it. Only
 `.gitignore`. If you set up a project with v1.0, run the `maintenance` skill to
 check that it is not committed.
 
+**Can other people contribute to a repo that uses this?**
+Yes. What counts is the merge, not the person. A pull request from a fork is something to
+review, whoever wrote it, and its `AGENTS.md` and handoff only count once you merge it. A
+teammate who can push to your repo is trusted as before. How to review safely:
+[Security](docs/SECURITY.md#reviewing-a-pull-request-from-a-fork).
+
 **Can two agents work at the same time?**
 Yes, if each has its own folder: see [Working in parallel](#working-in-parallel). In the
 same folder, only one agent may edit at a time. That includes the helpers of a session: see
@@ -492,6 +498,10 @@ from their READMEs in December 2026.
 
 ## Limitations
 
+- **A pull request can carry instructions for your agent.** Agents follow `AGENTS.md` and the
+  handoff, so do not open an agent on a stranger's branch. The rules tell agents to treat a
+  pull request from a fork as data until it is merged, but nothing enforces that: see
+  [Security](docs/SECURITY.md).
 - **Windows support is experimental.** The test suite for the scripts and skill commands
   passes in Git Bash and in WSL 2 with Ubuntu, and `install.cmd` is tested from CMD and
   PowerShell. Codex and Antigravity were tried once on Windows 10. Claude Code has not been
