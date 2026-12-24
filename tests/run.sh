@@ -748,7 +748,8 @@ test_stale_check_ignores_a_commit_field_that_is_not_a_hash() {
 # The second block of start-session: what the handoff leaves out.
 
 live_status() {  # live_status [gh-script]  Runs it with only git, head, and maybe a fake gh.
-  local bin="$WORK/$TEST/bin" tool
+  local tool
+  bin="$WORK/$TEST/bin"
   rm -rf "$bin"
   mkdir -p "$bin"
   for tool in git head; do
@@ -758,6 +759,8 @@ live_status() {  # live_status [gh-script]  Runs it with only git, head, and may
   chmod +x "$bin"/*
   skill_block 2 > "$WORK/$TEST/live.sh"
   [ -s "$WORK/$TEST/live.sh" ] || fail "start-session has no live status block"
+  # To read a remote in a local folder, Git for Windows needs sh and its own DLLs on the PATH.
+  if on_windows; then bin="$bin:/usr/bin:$(dirname "$(command -v git)"):/mingw64/bin"; fi
   PATH="$bin" "$BASH" "$WORK/$TEST/live.sh" > "$WORK/$TEST/out" 2>&1 || fail "failed: $(cat "$WORK/$TEST/out")"
 }
 
@@ -785,6 +788,53 @@ test_live_status_shows_pr_and_ci() {
   assert_has "$WORK/$TEST/out" "fake pr result"
   assert_has "$WORK/$TEST/out" "fake run result"
   assert_lacks "$WORK/$TEST/out" "skipped"
+}
+
+test_live_status_finds_a_tag_that_only_the_remote_has() {
+  new_project
+  git init -q --bare "$HOME/remote.git"
+  git remote add origin "$HOME/remote.git"
+  live_status
+  grep -qx "Latest tag: none" "$WORK/$TEST/out" ||
+    fail "no tag anywhere: $(cat "$WORK/$TEST/out"; PATH="$bin" git ls-remote 2>&1)"
+  git tag v1.9.0
+  git tag -a v1.10.0 -m "annotated"
+  git push -q origin main v1.9.0 v1.10.0
+  git tag -d v1.9.0 v1.10.0
+  live_status
+  assert_has "$WORK/$TEST/out" "Latest tag: v1.10.0, on the remote only"
+  # A tag in this history wins, and an unreachable remote is not reported as "none".
+  git tag v1.8.0
+  live_status
+  grep -qx "Latest tag: v1.8.0" "$WORK/$TEST/out" || fail "local tag: $(cat "$WORK/$TEST/out")"
+  git tag -d v1.8.0
+  git remote set-url origin "$HOME/gone.git"
+  live_status
+  assert_has "$WORK/$TEST/out" "the remote could not be checked"
+}
+
+test_live_status_uses_the_rest_api_when_gh_pr_is_refused() {
+  new_project
+  git switch -qc "task/a"
+  # shellcheck disable=SC2016  # expanded by the fake gh
+  live_status 'case "$1 $*" in
+    pr*) echo "HTTP 403: GraphQL is not available" >&2; exit 1 ;;
+    # A filter on the owner would miss a pull request from a fork.
+    *head=*) ;;
+    api*) [ "$BRANCH" = task/a ] && echo "21 a title merged" ;;
+    run*) echo "fake run result" ;;
+    *) exit 1 ;;
+  esac'
+  assert_has "$WORK/$TEST/out" "PR: 21 a title merged"
+  assert_has "$WORK/$TEST/out" "fake run result"
+  assert_lacks "$WORK/$TEST/out" "403"
+  assert_lacks "$WORK/$TEST/out" "skipped"
+}
+
+test_wrap_up_says_that_unpushed_work_is_lost_in_the_cloud() {
+  # shellcheck disable=SC2016  # literal text
+  assert_has "$REPO/skills/wrap-up/SKILL.md" '`$CLAUDE_CODE_REMOTE` is `true`'
+  assert_has "$REPO/skills/wrap-up/SKILL.md" "ask whether to commit and push the branch"
 }
 
 # --- parallel tasks --------------------------------------------------------

@@ -148,6 +148,35 @@ merges there.
 WSL also works: clone the repo and run `./install.sh` inside it, as on Linux. An install in
 WSL and one in Windows do not see each other.
 
+### Claude Code in the cloud (experimental)
+
+Cloud sessions, including the threads of a Claude Code project, do not read the rules and
+skills in `~/.claude/` on your computer. To install them there, add this
+[setup script](https://code.claude.com/docs/en/cloud-environments#setup-scripts) to your
+cloud environment:
+
+```bash
+#!/bin/bash
+mkdir -p ~/.claude
+git clone --depth 1 https://github.com/DungLe-304/coding-agent-teamwork.git ~/coding-agent-teamwork &&
+  ~/coding-agent-teamwork/install.sh claude || true
+```
+
+Then start a new session. It should offer `/start-session` and `/wrap-up`. If it does not,
+the clone may have been refused: add this repository to the session and try again.
+
+- The script gets the newest version each time the environment is rebuilt. To stay on one
+  version, add `--branch` and a release tag to `git clone`.
+- `personal-rules.md` is not included, because it is only on your computer.
+- Commit and push the handoff before you leave a cloud session. Work that is not pushed is
+  lost with the machine, and the next tool cannot see it.
+- Use `split-work` and `merge-work` on your computer. A cloud session has its own clone, so
+  it does not see the worktrees of the other tasks.
+
+**What was tried:** the checks of `start-session` in a cloud session, and the commands of the
+setup script with a temporary home folder. **Not tried:** the script in a real cloud
+environment.
+
 ### Personal rules
 
 For rules of your own in every tool, such as "commit messages are always in
@@ -339,6 +368,24 @@ working there.
 Antigravity reads `AGENTS.md`. It would load a `GEMINI.md` as well, so you would
 have two sets of rules to keep in sync.
 
+**Will the agent ask before it deletes something?**
+Our skills tell it to, but your tool decides whether a command needs your approval. In
+Claude Code's [auto mode](https://code.claude.com/docs/en/permission-modes), a second model
+checks commands instead of you. Its documentation lists force pushes and `git reset --hard`
+as blocked, but does not mention `git branch -D`. If you always want to be asked, add this to
+`~/.claude/settings.json`:
+
+```json
+{
+  "permissions": {
+    "ask": ["Bash(git branch -D *)", "Bash(git worktree remove --force *)"]
+  }
+}
+```
+
+These rules match the text of a command, so another spelling of the same command gets past
+them.
+
 **Codex ignores the rules. Why?**
 If `~/.codex/AGENTS.override.md` exists, Codex reads it instead of
 `~/.codex/AGENTS.md`.
@@ -391,7 +438,8 @@ from their READMEs in December 2026.
 - **The rules for helper agents are instructions, not a lock.** A helper that sees neither
   the rules nor the opening text cannot follow them.
 - **The cleanup rules of `merge-work` are instructions too.** Check what an agent wants to
-  run before you approve a command with `--force` or `-D`.
+  run before you approve a command with `--force` or `-D`. You may not be asked: see
+  [Will the agent ask before it deletes something?](#faq)
 - **Only the default config folders are supported.** Custom locations set with
   variables such as `CODEX_HOME` are ignored.
 - **Antigravity also reads `~/.agents/skills/`**, the folder used for Codex. If

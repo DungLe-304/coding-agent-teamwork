@@ -49,6 +49,9 @@ Then:
 6. Suggest a git commit message (e.g. `wip: <summary> (handoff)`). Do not commit
    unless the user asks. For a release, include these files in the release commit,
    so that tagging and pushing need no further update.
+   If this session runs in the cloud (in Claude Code, `$CLAUDE_CODE_REMOTE` is `true`),
+   work that is not pushed is lost with the machine, and the next agent cannot see it. Say
+   so, and ask whether to commit and push the branch.
 7. As the last step, empty the session marker. Do not delete it:
 
 ```bash
