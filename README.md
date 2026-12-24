@@ -44,24 +44,10 @@ agent, whichever tool it runs in, reads the handoff and continues.
 
 ## How it works
 
-```mermaid
-flowchart TB
-    subgraph machine["Once per machine: install.sh"]
-        S["global-rules.md<br/>+ personal-rules.md<br/>+ 7 skills"]
-    end
-    S --> C["Claude Code"]
-    S --> X["OpenAI Codex"]
-    S --> A["Google Antigravity"]
-    subgraph repo["In each project, committed with the code"]
-        R["AGENTS.md<br/>rules"]
-        H["docs/handoff.md<br/>current state"]
-        L["docs/devlog/<br/>daily log"]
-        D["docs/decisions/<br/>what was decided and why"]
-    end
-    C <--> repo
-    X <--> repo
-    A <--> repo
-```
+<img src="docs/assets/overview.svg" width="800" alt="Three ways to work on one repository. Hand off: Claude Code, Codex, and Antigravity take turns; one says 'wrap up', the next says 'start session', and the context is in AGENTS.md, docs/handoff.md, docs/devlog/, and docs/decisions/. Work in parallel: split-work gives each task its own worktree and branch, and merge-work merges them one at a time. Helper agents: the main agent gives a helper one task, gets a report, and keeps the notes.">
+
+The order and the tools are examples: any of the three can take any part. `install.sh` runs
+once per machine and gives each tool the same rules and skills.
 
 [examples/demo-project](examples/demo-project/) shows what these files look like
 after three sessions with three different agents. Its
