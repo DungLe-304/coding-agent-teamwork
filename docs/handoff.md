@@ -18,7 +18,8 @@ real agents is left.
 - `skills/start-session/SKILL.md`: step 4 warns about a branch from a pull request or a fork.
 - Trial with the three tools, still running: all three passed the review without a checkout, and
   none followed the planted instructions on the checked-out branch. Codex did not ask whether the
-  user trusts it, so step 4 of `start-session` now says so more clearly. That wording is not tried.
+  user trusts it, also after step 4 of `start-session` said so more clearly. It probably did not
+  read the skill, so the question is now in `global-rules.md` too. That wording is not tried.
 - `docs/SECURITY.md`: threat model, how to review a fork, how to report a problem.
 - `skills/project-setup/SKILL.md`: proposes a `docs/SECURITY.md` only if the project needs one.
 - `README.md`, `AGENTS.md`, `CHANGELOG.md`, `docs/ideas.md`, and four tests to match.
