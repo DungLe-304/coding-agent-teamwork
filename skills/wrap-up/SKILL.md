@@ -25,6 +25,9 @@ Then:
 
 1. Run `git status` and `git diff --stat`. Run the test/build command from
    AGENTS.md if it is quick; record the result.
+   If AGENTS.md has a Verify section, also check the behavior that changed this session and
+   that you have not seen work since its last change, if the check is quick and safe. Do
+   not start fixing what you find: list it under Next steps.
 2. **Overwrite** `docs/handoff.md` from `docs/_handoff-template.md`:
    - Keep every section, in order. Write "None." if there is nothing to say.
    - Fill in every frontmatter field. `last_agent` is your own name, and
@@ -32,6 +35,12 @@ Then:
    - Describe the repo as it will be after the suggested commit. Under
      Modified / uncommitted files, list only what that commit leaves out, with
      the reason, or write "None." Do not list the commit itself as a next step.
+   - Under Test/build status, fill in `Tests`, `Verified`, and `Not verified`. If AGENTS.md
+     has a Verify section, do this even if the project's template lacks these lines.
+     `Verified` is only for what you ran and saw work yourself, after its last change, with
+     what you saw. A test or a helper's report is not enough. List every other changed
+     behavior under `Not verified`, with the reason. Copy the entries that the old handoff
+     has there, unless you verified them. If you cannot verify something, wrap up anyway.
    - Leave out push, pull request, CI, tag, or release status. If a failure needs a
      fix, list the fix under Next steps, naming the failing test or file. If a next
      step depends on a push or release, add a check, such as "Release v1.2, unless

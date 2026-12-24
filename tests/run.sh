@@ -404,6 +404,74 @@ test_session_skills_mention_the_helper_case_before_the_first_step() {
   done
 }
 
+test_verify_rules_are_in_the_global_rules_the_protocol_and_wrap_up() {
+  local f
+  for f in global-rules.md skills/project-setup/SKILL.md skills/wrap-up/SKILL.md; do
+    one_line "$REPO/$f" "$WORK/$TEST/text"
+    assert_has "$WORK/$TEST/text" "is only for what you ran and saw work yourself, after its last change, with what you saw. A test or a helper's report is not enough."
+    assert_has "$WORK/$TEST/text" "has a Verify section"
+  done
+  for f in global-rules.md skills/project-setup/SKILL.md; do
+    one_line "$REPO/$f" "$WORK/$TEST/text"
+    assert_has "$WORK/$TEST/text" "Never use production or real user data"
+    assert_has "$WORK/$TEST/text" "keep earlier entries there until someone has verified them"
+    assert_has "$WORK/$TEST/text" "never blocks a handoff"
+    assert_has "$WORK/$TEST/text" "tests run, what it saw work, design choices, and what is unfinished"
+  done
+}
+
+test_handoffs_say_what_was_and_was_not_verified() {
+  local f line
+  for line in Tests Verified "Not verified"; do
+    grep -qx -- "- $line:" "$REPO/skills/project-setup/templates/handoff.md" || fail "the template has no line: $line"
+    for f in docs examples/demo-project/docs; do
+      grep -q -- "^- $line: ." "$REPO/$f/handoff.md" || fail "$f/handoff.md has no value for: $line"
+    done
+  done
+}
+
+test_every_skill_that_needs_it_uses_the_verify_section() {
+  local skill
+  for skill in project-setup start-session wrap-up split-work merge-work maintenance; do
+    one_line "$REPO/skills/$skill/SKILL.md" "$WORK/$TEST/text"
+    assert_has "$WORK/$TEST/text" "Verify section"
+  done
+  one_line "$REPO/skills/start-session/SKILL.md" "$WORK/$TEST/text"
+  assert_has "$WORK/$TEST/text" "If something is not verified, propose to check that first"
+  # maintenance points to this heading.
+  assert_has "$REPO/skills/project-setup/SKILL.md" "### The Verify section"
+}
+
+test_verify_section_comes_before_the_session_protocol() {
+  local f
+  for f in AGENTS.md examples/demo-project/AGENTS.md; do
+    sed '/^## Session protocol/,$d' "$REPO/$f" | sed -n '/^## Verify$/,$p' > "$WORK/$TEST/section"
+    assert_has "$WORK/$TEST/section" "- Needs the user: "
+  done
+}
+
+test_demo_verify_section_and_handoff_show_the_real_output() {
+  python3 -c '' 2> /dev/null || { echo "python3 is missing"; return 0; }
+  local demo="$REPO/examples/demo-project" out="$WORK/$TEST/out"
+  # shellcheck disable=SC2016  # literal backticks
+  assert_has "$demo/AGENTS.md" '`python3 report.py sample.csv` prints'
+  python3 -B "$demo/report.py" "$demo/sample.csv" > "$out" || fail "the report failed"
+  tr -d '\r' < "$out" | awk '{ printf "%s %s,", $1, $2 }' > "$out.line"
+  assert_eq "$(cat "$out.line")" "food 44.45,rent 650.00,transport 2.75,"
+  one_line "$demo/docs/handoff.md" "$WORK/$TEST/text"
+  assert_has "$WORK/$TEST/text" "prints food 44.45, rent 650.00, and transport 2.75"
+  assert_has "$demo/AGENTS.md" "--month 2026-11\` prints only food, 12.40"
+  python3 -B "$demo/report.py" "$demo/sample.csv" --month 2026-11 > "$out" || fail "the month filter failed"
+  assert_eq "$(tr -d '\r' < "$out" | awk '{ printf "%s %s,", $1, $2 }')" "food 12.40,"
+}
+
+test_readme_shows_the_verify_section_of_the_demo() {
+  sed -n '/^## Verify$/,/^- Needs the user/p' "$REPO/examples/demo-project/AGENTS.md" > "$WORK/$TEST/demo"
+  assert_has "$WORK/$TEST/demo" "Needs the user"
+  sed -n '/^## Verify$/,/^- Needs the user/p' "$REPO/README.md" | diff "$WORK/$TEST/demo" - \
+    || fail "the Verify section in README.md differs from the one in the demo project"
+}
+
 test_wrap_up_describes_the_state_after_the_commit() {
   local f
   for f in skills/wrap-up/SKILL.md skills/project-setup/SKILL.md; do

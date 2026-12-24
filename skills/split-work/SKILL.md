@@ -28,8 +28,8 @@ git status --porcelain -uall | sed '/^?? "\{0,1\}\(.*\/\)\{0,1\}\.DS_Store"\{0,1
    If `git config extensions.worktreeConfig` prints `true`, warn that Antigravity may
    stop responding in worktrees. Never set that option.
 2. **Propose 2 tasks,** or 3 at most. For each: a short name in kebab-case, the goal,
-   the files it may edit, how to tell that it is done, and which tool suits it if the
-   user named any.
+   the files it may edit, how to tell that it is done (the tests, and what to see work if
+   AGENTS.md has a Verify section), and which tool suits it if the user named any.
    - Two tasks must not edit the same file.
    - If one task needs another's result, it is not parallel. Leave it for after the
      merge.

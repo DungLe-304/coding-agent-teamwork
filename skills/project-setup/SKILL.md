@@ -14,7 +14,8 @@ repo, understand the project, and continue where the last agent stopped.
    `git log --oneline -20`.
 2. Use any project overview I gave in this conversation.
 3. If anything essential is still unknown (goals, stack, build/run/test
-   commands, deadlines), ask me in one short list before writing files.
+   commands, how to see a change work, deadlines), ask me in one short list
+   before writing files.
 4. If AGENTS.md, CLAUDE.md, or docs/ already exist, show me what is there and
    ask whether to merge or skip. Never overwrite silently.
 
@@ -49,6 +50,7 @@ Single source of truth for rules. Under 150 lines. Static content only.
 Sections:
 - **Overview** — 3–5 lines, link to `docs/project-brief.md`
 - **Tech stack & commands** — install, build, run, test
+- **Verify** — how to see a change work, as described below the Session protocol
 - **Directory map**
 - **Conventions & hard constraints** — include the language for code, commits,
   and docs/: the one the repo already uses. Ask me if it is new or mixed.
@@ -65,7 +67,7 @@ Sections:
   personal notes. It ignores docs/.session/active, does only its task, and does not
   edit docs/handoff.md, docs/handoffs/, docs/devlog/, or docs/decisions/. It does not
   commit, push, or switch branches unless its task says so. It ends with a report:
-  files changed, tests run, design choices, and what is unfinished.
+  files changed, tests run, what it saw work, design choices, and what is unfinished.
 - Using helpers: the main agent owns the handoff, devlog, and decision notes. Start the
   task text with "You are a helper agent. Do only this task. Skip the session-start
   steps, do not edit the handoff, devlog, or decision notes, do not commit, and report
@@ -88,8 +90,16 @@ Sections:
 - Milestones: after each finished step, and before each commit, briefly update
   docs/handoff.md in place. Set `status: in progress`, refresh the other
   frontmatter fields, then Done this session, Modified / uncommitted files (as
-  they will be after the commit), and Next steps. No devlog entry yet.
+  they will be after the commit), Test/build status, and Next steps. No devlog
+  entry yet.
   Pushing, merging, tagging, and releasing are not milestones.
+- Verify, if this file has a Verify section: before you call a change in behavior done,
+  see it work, as that section says. Never use production or real user data for that.
+  In the handoff, under Test/build status, "Verified" is only for what you ran and saw
+  work yourself, after its last change, with what you saw. A test or a helper's report
+  is not enough. List every other changed behavior under "Not verified", with the
+  reason, and keep earlier entries there until someone has verified them. This never
+  blocks a handoff.
 - Never write push, pull request, CI, tag, or release status into
   docs/handoff.md: git and GitHub already have it, and the start-session skill
   checks it. If a failure needs a fix, list the fix under Next steps, naming the
@@ -108,6 +118,27 @@ Sections:
   not change another task's worktree unless the user asks.
 - Do not edit docs/personal-notes.md.
 ```
+
+### The Verify section
+Tests can pass while the program does not work. This section tells every agent how to see
+a change work the way a user would, and what to expect:
+
+```markdown
+## Verify
+How to see a change work, beyond the tests. Never use production or real user data.
+- What it shows: `command` or steps, and what you should see
+- Needs the user: what an agent cannot or must not check alone, or "none"
+```
+
+1. Find out how the project is run or used: a command, a page to open, a request to send,
+   a file to look at. Choose the few checks that cover the main parts.
+2. Try each check once if it is safe, and write down what you really saw. Never write a
+   check that you only assume works. If you do not know one, ask me.
+3. Leave out anything that touches production, real user data, or money, or that sends
+   something to other people. Put it under "Needs the user".
+4. Show me the section and wait for my approval. If I decline, leave it out.
+5. Keep it under about 10 lines. If it needs more, put the steps in `docs/verify.md` and
+   leave a link here.
 
 ## Step 4 — Create CLAUDE.md (repo root)
 ```markdown

@@ -20,7 +20,7 @@ This also applies to projects with an older protocol, or without AGENTS.md.
   the hard rules. It ignores `docs/.session/active`, never suggests `project-setup`, and does not edit
   `docs/handoff.md`, `docs/handoffs/`, `docs/devlog/`, or `docs/decisions/`. It does not
   commit, push, or switch branches unless its task says so. It ends with a report: files
-  changed, tests run, design choices, and what is unfinished.
+  changed, tests run, what it saw work, design choices, and what is unfinished.
 - If you use helpers, you are the main agent and own the handoff, devlog, and decision
   notes. Start the task text with "You are a helper agent. Do only this task. Skip the
   session-start steps, do not edit the handoff, devlog, or decision notes, do not commit,
@@ -42,14 +42,21 @@ run, tell me, and do not merge or delete anything another way.
 - Follow that protocol. It overrides the defaults below, except for milestones.
 - Milestones, only if `docs/handoff.md` exists: after each finished step, and
   before each commit, briefly update it in place. Set `status: in progress` and refresh
-  what is done, what is uncommitted, and the next steps. I may run out of usage
-  at any moment, so do not wait for "wrap up". This applies even if the project
+  what is done, what is uncommitted, the test status, and the next steps. I may run out
+  of usage at any moment, so do not wait for "wrap up". This applies even if the project
   has an older protocol that does not mention milestones.
 - Pushing, merging, tagging, and releasing are not milestones. Never write push,
   pull request, CI, tag, or release status into `docs/handoff.md`. If a failure
   needs a fix, list the fix as a next step, naming the failing test or file. If a
   next step depends on a push or release, add a check, such as "Release v1.2, unless
   `git tag` already lists it". This also applies to older protocols.
+- Verify, only if `AGENTS.md` has a Verify section: before you call a change in behavior
+  done, see it work, as that section says. Never use production or real user data for that.
+  In the handoff, under Test/build status, "Verified" is only for what you ran and saw work
+  yourself, after its last change, with what you saw. A test or a helper's report is not
+  enough. List every other changed behavior under "Not verified", with the reason, and keep
+  earlier entries there until someone has verified them. This never blocks a handoff. It
+  also applies to older protocols.
 - Parallel tasks: if `docs/handoffs/<branch>.md` exists for the current branch, with
   each `/` in the branch name written as `-`, use it instead of `docs/handoff.md`.
   Write the devlog to `docs/devlog/YYYY-MM-DD-<branch>.md`, and stay within the

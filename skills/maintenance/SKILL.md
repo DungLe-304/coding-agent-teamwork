@@ -11,6 +11,9 @@ disable-model-invocation: true
    Compare its Session protocol with the one in `../project-setup/SKILL.md`
    (relative to this skill's folder) and propose the missing or outdated lines.
    Keep the project's own changes.
+   Check its Verify section: try the checks that are safe, and propose a fix for each one
+   that no longer works or shows something else. If it has no such section, offer to add
+   one, as described under "The Verify section" in `../project-setup/SKILL.md`.
    Check that its "Recommended skills" still fit the project, and propose what to
    add or remove. Do not propose removing a skill only because this tool does not
    have it. If it has no such section, offer to add one. For both, follow the step
@@ -21,7 +24,8 @@ disable-model-invocation: true
 3. **Decisions** — find decisions that later ones replaced; set
    `status: superseded` and link to the replacement.
 4. **handoff.md** — check it still matches `git status` and is not stale
-   (step 4 of the start-session skill).
+   (step 4 of the start-session skill). Compare `docs/_handoff-template.md` with
+   `../project-setup/templates/handoff.md` and propose the missing lines.
 5. **Personal notes** — `docs/personal-notes.md` should be in `.gitignore`. If
    `git ls-files docs/personal-notes.md` shows that it is tracked, offer to run
    `git rm --cached docs/personal-notes.md`, which keeps the file on disk. Tell

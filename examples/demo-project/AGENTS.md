@@ -9,6 +9,13 @@ Goals and scope: `docs/project-brief.md`.
 - Run: `python3 report.py sample.csv [--month YYYY-MM]`
 - Test: `python3 -m unittest`
 
+## Verify
+How to see a change work, beyond the tests. Never use production or real user data.
+- Report: `python3 report.py sample.csv` prints one line per category, sorted by name, with
+  two decimals. Rent is 650.00.
+- Month filter: the same command with `--month 2026-11` prints only food, 12.40.
+- Needs the user: none
+
 ## Directory map
 - `report.py` — the program
 - `test_report.py` — tests
@@ -28,7 +35,7 @@ Goals and scope: `docs/project-brief.md`.
   personal notes. It ignores docs/.session/active, does only its task, and does not
   edit docs/handoff.md, docs/handoffs/, docs/devlog/, or docs/decisions/. It does not
   commit, push, or switch branches unless its task says so. It ends with a report:
-  files changed, tests run, design choices, and what is unfinished.
+  files changed, tests run, what it saw work, design choices, and what is unfinished.
 - Using helpers: the main agent owns the handoff, devlog, and decision notes. Start the
   task text with "You are a helper agent. Do only this task. Skip the session-start
   steps, do not edit the handoff, devlog, or decision notes, do not commit, and report
@@ -51,8 +58,16 @@ Goals and scope: `docs/project-brief.md`.
 - Milestones: after each finished step, and before each commit, briefly update
   docs/handoff.md in place. Set `status: in progress`, refresh the other
   frontmatter fields, then Done this session, Modified / uncommitted files (as
-  they will be after the commit), and Next steps. No devlog entry yet.
+  they will be after the commit), Test/build status, and Next steps. No devlog
+  entry yet.
   Pushing, merging, tagging, and releasing are not milestones.
+- Verify, if this file has a Verify section: before you call a change in behavior done,
+  see it work, as that section says. Never use production or real user data for that.
+  In the handoff, under Test/build status, "Verified" is only for what you ran and saw
+  work yourself, after its last change, with what you saw. A test or a helper's report
+  is not enough. List every other changed behavior under "Not verified", with the
+  reason, and keep earlier entries there until someone has verified them. This never
+  blocks a handoff.
 - Never write push, pull request, CI, tag, or release status into
   docs/handoff.md: git and GitHub already have it, and the start-session skill
   checks it. If a failure needs a fix, list the fix under Next steps, naming the

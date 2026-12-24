@@ -176,7 +176,12 @@ mkdir -p docs/.session && echo '*' > docs/.session/.gitignore &&
 8. Reply with exactly:
    - 3 bullets: where the project stands (with the status from step 5), what the
      last agent did, what is blocked. Include every WARNING.
+   - "Not verified:" and what the handoff lists there, if anything. After a WARNING in
+     step 4, add the behavior changed by the later commits or uncommitted changes, even if
+     the handoff calls it verified.
    - The task list, if step 6 printed any tasks
    - The next step you propose (from the handoff's Next steps, corrected for
-     what you found in steps 4 to 6)
+     what you found in steps 4 to 6). If something is not verified, propose to check
+     that first, as the Verify section of AGENTS.md says. If only the user can check it,
+     say what they need to do.
 9. Wait for the user to confirm before starting work.

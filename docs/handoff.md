@@ -1,26 +1,36 @@
 ---
-updated: 2026-12-24 01:13
+updated: 2026-12-24 01:28
 last_agent: Claude Code
 status: wrapped up
 branch: claude/project-thread-l9niyr
-commit: 8da76d9
+commit: b9a817a
 ---
 
 # Handoff
 
 ## Current objective
-Release v1.6.0: experimental support for Claude Code's cloud sessions.
+v1.7.0: one Verify step for all three tools. `AGENTS.md` says how to see a change work, and
+the handoff says what was and was not verified.
 
 ## Done this session
-- `CHANGELOG.md`: dated v1.6.0. The work itself is described in
-  `docs/decisions/2026-12-24-cloud-through-a-setup-script.md` and `docs/devlog/2026-12-24.md`.
-- `README.md`: the result of the trial in a real cloud environment.
+- `skills/project-setup/SKILL.md`: "The Verify section" in step 3, and a Verify rule in the
+  Session protocol. The same protocol is in `AGENTS.md` and `examples/demo-project/AGENTS.md`.
+- `skills/project-setup/templates/handoff.md` and its two copies: Tests, Verified, and Not
+  verified lines.
+- `global-rules.md`, and the skills `wrap-up`, `start-session`, `split-work`, `merge-work`, and
+  `maintenance`: use the section and the lines.
+- Verify sections for this repo and the demo project, six tests in `tests/run.sh`, `README.md`,
+  `CHANGELOG.md`, and [[2026-12-24-verify-section-in-agents-md]].
 
 ## Modified / uncommitted files
 None.
 
 ## Test/build status
-- `tests/run.sh` on Linux (bash 5.2, with zsh): 131 passed, 0 failed. ShellCheck: no findings.
+- Tests: `tests/run.sh` on Linux (bash 5.2, with zsh), 137 passed. ShellCheck: no findings.
+- Verified: `install.sh claude` with a temporary HOME installed the seven skills and the new
+  rules, and `uninstall.sh claude` removed them.
+- Not verified: whether agents follow the new rules and skills. That needs real sessions in
+  Claude Code, Codex, and Antigravity.
 
 ## Blockers and known issues
 - Not tried: `wrap-up` and the other skills in a cloud session.
@@ -36,5 +46,8 @@ None.
   updated. The number of uncommitted files is shown next to it.
 
 ## Next steps
-1. Release v1.6.0 from `main`, unless `git ls-remote --tags` already lists it.
-2. Ask the user about the Verify step in `docs/ideas.md`.
+1. Try the Verify rules with the three tools on a copy of the demo project, with an error in
+   `main()` of `report.py` that its tests do not catch. Fix the wording if a tool misreads it.
+2. Put the result under "What was tried" in the README section "Seeing a change work".
+3. Prepare v1.7.0 in `CHANGELOG.md`, and release it from `main`, unless
+   `git ls-remote --tags` already lists it.

@@ -56,7 +56,8 @@ git merge --no-ff --no-commit "<branch>"
 6. **Fold the task in:**
    - Apply the notes under "For the merge" in its handoff: changelog lines and so on.
    - Update `docs/handoff.md` for the merged state, with every frontmatter field.
-     `status` is `wrapped up`, because the task was.
+     `status` is `wrapped up`, because the task was. Under Test/build status, keep what
+     each task lists as `Not verified`.
    - Remove the task handoff with `git rm -f "docs/handoffs/<file>"`. It needs `-f` because
      the merge is not committed yet. The file stays in the history of the task branch.
      The task's devlog stays where it is.
@@ -64,9 +65,14 @@ git merge --no-ff --no-commit "<branch>"
 
    For a pull request that is already merged, the fold is its own commit, on a branch if
    the base branch is protected. Use `git rm` without `-f` there.
-7. **Clean up.** After all merges, run the tests again. Then offer to remove the
-   worktrees and branches of the merged tasks. For each worktree, first list the ignored
-   files that would be lost, such as `.env`. Leave out `docs/.session/`.
+7. **Check the result and clean up.** After all merges, run the tests again. If AGENTS.md
+   has a Verify section, also see the merged behavior work together once: each task was only
+   checked on its own. Update Test/build status in `docs/handoff.md` with what you saw, and
+   commit that, on a branch if the base branch is protected. If something does not work,
+   tell the user, list it under Next steps, and stop before the cleanup.
+
+   Then offer to remove the worktrees and branches of the merged tasks. For each worktree,
+   first list the ignored files that would be lost, such as `.env`. Leave out `docs/.session/`.
 
 ```bash
 git -C "<path>" status --porcelain --ignored
