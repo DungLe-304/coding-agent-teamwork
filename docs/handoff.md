@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-24 22:23
+updated: 2026-12-24 22:35
 last_agent: Claude Code
 status: wrapped up
 branch: claude/project-thread-4lxnsn
-commit: 9cde9c9
+commit: dbb744f
 ---
 
 # Handoff
@@ -15,6 +15,8 @@ Record what the trial of the review rules in `project-setup` and `maintenance` s
 - Recorded the trial of `maintenance` and `project-setup` with the Code Review Rules, in the README,
   `CHANGELOG.md`, and `docs/devlog/2026-12-24.md`. No skill changed.
 - `README.md`: the introduction lists reviews, and says that the tools share rules and skills.
+- `.github/workflows/ci.yml`: a failed restart of the WSL service no longer stops the retries of the
+  WSL install.
 
 ## Modified / uncommitted files
 None.
@@ -35,6 +37,7 @@ None.
 - Tried by the user, who reported the result, in Claude Code: `maintenance` and `project-setup` each added the Code
   Review Rules before the Session protocol, with the two standard points word for word, and only
   after approval.
+- Not verified: the WSL retry after a failed service restart. It needs a download error on the runner.
 - Not verified: that step in Codex and Antigravity. Nobody has run it there.
 - Not verified: the shorter rules on Windows. The trial did not cover them.
 - Not verified: the last wording of the global rule about forks in Claude Code and Antigravity. They passed with

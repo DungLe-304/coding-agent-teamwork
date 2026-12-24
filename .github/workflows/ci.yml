@@ -50,7 +50,8 @@ jobs:
               Write-Host "The install did not finish in $seconds seconds."
               $install.Kill($true)
             }
-            Restart-Service WSLService -Force
+            # GitHub stops the step at the first error, which would skip the next try.
+            Restart-Service WSLService -Force -ErrorAction Continue
             wsl --unregister Ubuntu  # Fails if nothing was registered yet, which is fine.
             Start-Sleep -Seconds 45  # The download server may be unavailable for a moment.
           }
