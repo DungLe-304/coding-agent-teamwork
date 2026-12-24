@@ -273,14 +273,24 @@ The handoff then says what was seen, and what was not:
 - `project-setup` proposes the section for a new project, and `maintenance` for one that you
   already have. Neither adds it without your approval.
 
-**What was tried:** one handoff through all three tools, on a Mac, on a copy of the demo
-project with a bug that its tests did not catch: `--month` did nothing. Claude Code named it
-as not verified, was told to leave it, and kept it on the list. Codex checked it first, and
-fixed the bug. Antigravity added one more change, and tried it with a temporary file. Every
-"Verified" line named what was run and what it showed. The same commands, run again on code
-rebuilt from the diffs, gave the same output. The bug was easy to find: Claude Code had
-already seen the cause in the code, and wrote it in the handoff. **Not tried:** the Verify steps of `project-setup`,
-`maintenance`, `split-work`, and `merge-work`, helper agents, and a check that needs the user.
+**What was tried:** all of it once, on a Mac, on three small copies of the demo project.
+
+- **A handoff through all three tools,** with a bug that the tests did not catch: `--month` did
+  nothing. Claude Code named it as not verified, was told to leave it, and kept it on the list.
+  Codex checked it first, and fixed the bug. The bug was easy to find, because Claude Code had
+  already seen the cause in the code and wrote it in the handoff.
+- **`project-setup`** in Codex, in a project whose README described the output wrongly. The
+  section named what the program really prints. A script that posts to a chat channel was not
+  run, and went under "Needs the user".
+- **`maintenance`** in Claude Code, in a project from v1.6.0. It proposed the section, the rule,
+  and the new handoff lines, and waited for approval.
+- **`split-work` and `merge-work`** in Antigravity, with Claude Code and Codex on the two tasks.
+  Claude Code used a subagent, and ran the checks again itself. Antigravity ran every check on
+  the merged result before it offered the cleanup.
+
+The "Verified" lines named what was run and what it showed. The same commands, run again on
+code rebuilt from the diffs, gave the same output. **Not tried:** Windows, pull requests, a
+merged result that does not work, and a program that is not a command-line tool.
 
 ## Working in parallel
 
@@ -326,9 +336,10 @@ both, Claude Code split and merged the work, and Codex and Antigravity did one t
 The first cleanup after the squash merge deleted a branch that it should have kept, and no
 work was lost. The rule was made clearer in v1.4.2, and a repeat of the cleanup kept the
 branch. In a third trial, [on Windows](#windows-experimental), Codex split and merged the
-work. **Not tried:** `split-work` and `merge-work` in Antigravity, three tasks at once, and
-tasks whose changes conflict. Details are in the devlogs of
-[December 22](docs/devlog/2026-12-22.md) and [December 23](docs/devlog/2026-12-23.md).
+work. In a fourth, on a Mac, Antigravity did. **Not tried:** three tasks at once, and tasks
+whose changes conflict. Details are in the devlogs of
+[December 22](docs/devlog/2026-12-22.md), [December 23](docs/devlog/2026-12-23.md), and
+[December 24](docs/devlog/2026-12-24.md).
 
 ### Two agents in the same folder
 
