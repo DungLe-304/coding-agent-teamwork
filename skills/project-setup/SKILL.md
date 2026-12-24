@@ -172,6 +172,9 @@ related notes, `#tags` sparingly.
   (proposed | accepted | superseded); sections: Context, Options considered,
   Decision, Reasoning, Consequences
 - `docs/ideas.md` — loose backlog
+- `docs/SECURITY.md` — only if the project needs one, for example because it is public, or
+  handles secrets or other people's data. Propose it in chat first: what to protect, whom to
+  trust, what is out of scope, and how to report a problem. Never create an empty one.
 - `docs/personal-notes.md` — for the user only, not committed; header line says
   agents may read but never edit
 
