@@ -1,6 +1,6 @@
 # Ideas
 
-- Windows support (PowerShell or Git Bash)
+- Try Claude Code on Windows, and a pull request with a squash merge there
 - Try a handoff between the three tools in WSL. CI only runs the test suite there.
 - Respect `CODEX_HOME` and similar variables
 - Try the "Choose recommended skills" step of `project-setup` on a repo with a more

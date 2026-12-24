@@ -28,8 +28,7 @@ jobs:
       - run: /bin/bash tests/run.sh
 
   # The same tests inside WSL 2, in the distribution that a plain `wsl --install` sets up.
-  # The repo is cloned inside WSL, as the README says: a checkout made by Git for Windows
-  # would get CRLF line endings.
+  # The repo is cloned inside WSL, as the README says.
   test-wsl:
     runs-on: windows-latest
     timeout-minutes: 20
@@ -67,3 +66,18 @@ jobs:
       - run: wsl -d Ubuntu -u tester --cd /home/tester/repo -- git fetch origin "$env:REF"
       - run: wsl -d Ubuntu -u tester --cd /home/tester/repo -- git checkout --detach FETCH_HEAD
       - run: wsl -d Ubuntu -u tester --cd /home/tester/repo -- /bin/bash tests/run.sh
+
+  # The same tests in Git Bash, and install.cmd and uninstall.cmd from CMD and PowerShell.
+  test-windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    env:
+      # Without this, ln -s in Git Bash makes a copy.
+      MSYS: winsymlinks:nativestrict
+    steps:
+      - uses: actions/checkout@v7
+      - run: git --version && bash --version && git ls-files --eol install.sh install.cmd
+      - run: tests/run.sh

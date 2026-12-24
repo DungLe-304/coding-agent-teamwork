@@ -1,31 +1,39 @@
 ---
-updated: 2026-12-23 18:34
+updated: 2026-12-23 20:15
 last_agent: Claude Code
 status: wrapped up
-branch: claude/project-thread-fjerh3
-commit: c2b6b87
+branch: claude/project-thread-2cu0j8
+commit: ead1843
 ---
 
 # Handoff
 
 ## Current objective
-Test the setup in WSL, and say in the README what that covers.
+Let Windows users install from PowerShell or CMD, through Git Bash.
 
 ## Done this session
-- `.github/workflows/ci.yml`: the job `test-wsl` runs `tests/run.sh` in WSL 2 with Ubuntu.
-  See `docs/decisions/2026-12-23-run-the-tests-in-wsl.md`.
-- `README.md`, `CHANGELOG.md`, `docs/ideas.md`: updated to match.
+- `install.cmd`, `uninstall.cmd`, `lib/git-bash.cmd`: find Git Bash and run the scripts.
+  See `docs/decisions/2026-12-23-windows-through-git-bash.md`.
+- `.gitattributes`: LF for everything except the `.cmd` files.
+- `global-rules.md`: how an agent runs the skill commands on Windows.
+- `skills/start-session/SKILL.md`: handoffs with CRLF are read correctly, and a worktree that
+  git cannot read shows `unknown uncommitted`, not 0.
+- `tests/run.sh`, `.github/workflows/ci.yml`: Windows tests and the job `test-windows`.
+- `README.md`, `CHANGELOG.md`, `AGENTS.md`, `docs/ideas.md`: updated to match.
+- Trial on Windows 10 with Codex and Antigravity: passed. See `docs/devlog/2026-12-23.md`.
 
 ## Modified / uncommitted files
 None.
 
 ## Test/build status
-- `tests/run.sh` in WSL 2 (Ubuntu 26.04, bash 5.3, without zsh): 117 passed, 0 failed.
-- ShellCheck: only an info note (SC2015) on an older line of `tests/run.sh`.
+- `tests/run.sh` on Linux (bash 5.2, without zsh): 128 passed, 0 failed. The six
+  `test_windows_` tests do nothing there.
+- ShellCheck: no findings in this change.
 
 ## Blockers and known issues
-- The three tools have not been tried in WSL.
-- Only Claude Code has run `merge-work` in a trial, not Codex or Antigravity.
+- Not tried: Claude Code on Windows, any of the three tools in WSL, and `merge-work` in
+  Antigravity.
+- The `unknown uncommitted` line has not been tried with a real agent.
 - Not tried: Antigravity's Orchestrator mode, several helpers at the same time, and helpers
   in their own worktree.
 - It is not known whether Antigravity's subagents load `AGENTS.md`. The opening text is
@@ -34,4 +42,5 @@ None.
   updated. The number of uncommitted files is shown next to it.
 
 ## Next steps
-1. Nothing else is planned. Ask the user what to do next; `docs/ideas.md` has candidates.
+1. Release this as a new minor version (`feat`), unless `git tag` already lists one after
+   v1.4.3: date "Unreleased" in `CHANGELOG.md`.

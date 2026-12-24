@@ -29,7 +29,7 @@ new_home() {  # new_home <tool-dir>...  Creates an isolated HOME and repo copy.
   [ "$HOME" != "$REAL_HOME" ] || fail "refusing to run against the real HOME"
   mkdir -p "$HOME" "$RUN"
   local item
-  for item in install.sh uninstall.sh lib skills global-rules.md personal-rules.example.md; do
+  for item in install.sh uninstall.sh install.cmd uninstall.cmd lib skills global-rules.md personal-rules.example.md; do
     if [ -e "$REPO/$item" ]; then cp -R "$REPO/$item" "$RUN/$item"; fi
   done
   for item in "$@"; do mkdir -p "$HOME/$item"; done
@@ -803,6 +803,7 @@ new_parallel_project() {  # A project with a handoff on main. Sets TREES.
   write_handoff
   commit_handoff
   TREES="$HOME/project-worktrees"
+  if on_windows; then TREES="$(cygpath -m "$TREES")"; fi  # C:/..., as git prints it
 }
 
 split_task() {  # split_task <name>  Creates what split-work creates.
@@ -939,6 +940,15 @@ test_task_list_shows_a_branch_without_a_worktree() {
   git worktree remove "$TREES/a"
   tasks
   assert_eq "$(cat "$WORK/$TEST/out")" "TASK task/a: ready, Codex, updated 2026-12-22 10:00, no worktree"
+}
+
+test_task_list_does_not_guess_about_a_worktree_that_git_cannot_read() {
+  # Codex on Windows runs as another user in its sandbox, and git refuses other users' folders.
+  new_parallel_project
+  split_task a
+  echo "gitdir: $HOME/nowhere" > "$TREES/a/.git"
+  tasks
+  assert_has "$WORK/$TEST/out" "TASK task/a: ready, Codex, updated 2026-12-22 10:00, unknown uncommitted, in"
 }
 
 test_task_with_an_uncommitted_handoff_is_not_shown_as_merged() {
@@ -1566,6 +1576,157 @@ test_dry_run_reports_broken_markers() {
   assert_has "$WORK/$TEST/err" "markers"
 }
 
+# --- Windows ---------------------------------------------------------------
+# install.cmd and uninstall.cmd start the scripts from PowerShell and CMD. Those tests
+# need Windows and Git Bash. The other ones run everywhere.
+
+on_windows() { case "$(uname -s)" in MINGW* | MSYS*) return 0 ;; *) return 1 ;; esac; }
+
+# from_cmd <command line>  and  from_powershell <command line>  Run it in the repo copy, with
+# only the PATH of Windows itself and git, and with a HOME that the tools do not use.
+from_cmd() { windows_shell cmd.exe /d /c "$1"; }
+from_powershell() {
+  windows_shell powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$1; exit \$LASTEXITCODE"
+}
+windows_shell() {
+  local system git_dir
+  system="$(cygpath -S)"
+  git_dir="$(cygpath "$PROGRAMFILES")/Git/cmd"
+  (
+    cd "$RUN" || exit 1
+    mkdir -p "$HOME/other home"
+    USERPROFILE="$(cygpath -w "$HOME")" HOME="$HOME/other home" MSYS_NO_PATHCONV=1 \
+      PATH="${WINDOWS_PATH:-$git_dir:$system:$system/WindowsPowerShell/v1.0}" "$@"
+  )
+}
+
+test_windows_install_and_uninstall_from_cmd() {
+  on_windows || return 0
+  all_tools
+  printf 'mine\n' > "$HOME/.codex/AGENTS.md"
+  from_cmd install.cmd
+  assert_has "$HOME/.codex/AGENTS.md" "$BEGIN"
+  assert_skills "$HOME/.claude/skills"
+  assert_skills "$HOME/.agents/skills"
+  assert_skills "$HOME/.gemini/config/skills"
+  from_cmd uninstall.cmd
+  assert_eq "$(cat "$HOME/.codex/AGENTS.md")" "mine"
+  assert_absent "$HOME/.agents/skills/wrap-up"
+}
+
+test_windows_install_and_uninstall_from_powershell() {
+  on_windows || return 0
+  all_tools
+  from_powershell '.\install.cmd'
+  assert_skills "$HOME/.agents/skills"
+  from_powershell '.\uninstall.cmd'
+  assert_absent "$HOME/.agents/skills/wrap-up"
+}
+
+test_windows_arguments_and_exit_codes_are_passed_on() {
+  on_windows || return 0
+  all_tools
+  from_cmd 'install.cmd --dry-run codex' > "$WORK/$TEST/out"
+  assert_has "$WORK/$TEST/out" "[codex]"
+  assert_has "$WORK/$TEST/out" "Dry run: nothing was changed."
+  assert_lacks "$WORK/$TEST/out" "[claude]"
+  assert_absent "$HOME/.codex/AGENTS.md"
+  local status=0
+  from_cmd 'install.cmd cluade' || status=$?
+  assert_eq "$status" 2
+  status=0
+  from_powershell '.\uninstall.cmd cluade' || status=$?
+  assert_eq "$status" 2
+}
+
+test_windows_install_works_from_another_folder_and_with_accents() {
+  on_windows || return 0
+  all_tools
+  mv "$RUN" "$WORK/$TEST/bản sao & co"
+  mkdir -p "$RUN" "$WORK/$TEST/Nguyễn Văn"
+  mv "$HOME/.codex" "$WORK/$TEST/Nguyễn Văn/.codex"
+  HOME="$WORK/$TEST/Nguyễn Văn"
+  from_powershell "& '..\\bản sao & co\\install.cmd' codex"
+  assert_exists "$HOME/.codex/AGENTS.md"
+  assert_skills "$HOME/.agents/skills"
+}
+
+test_windows_install_finds_git_bash_without_git_on_the_path() {
+  on_windows || return 0
+  all_tools
+  WINDOWS_PATH="$(cygpath -S)" from_cmd 'install.cmd codex'
+  assert_exists "$HOME/.codex/AGENTS.md"
+}
+
+test_windows_install_explains_a_missing_git_bash() {
+  on_windows || return 0
+  all_tools
+  local status=0
+  WINDOWS_PATH="$(cygpath -S)" ProgramFiles='C:\none' PROGRAMFILES='C:\none' ProgramW6432='C:\none' \
+    LOCALAPPDATA='C:\none' from_cmd 'install.cmd codex' > "$WORK/$TEST/out" 2>&1 || status=$?
+  assert_eq "$status" 1
+  assert_has "$WORK/$TEST/out" "Git for Windows"
+  assert_absent "$HOME/.codex/AGENTS.md"
+}
+
+test_line_endings_do_not_depend_on_git_settings() {
+  # Git for Windows checks files out with CRLF by default, and Bash cannot run those.
+  local f
+  for f in install.sh uninstall.sh lib/common.sh lib/skill-descriptions.txt tests/run.sh \
+    skills/wrap-up/SKILL.md global-rules.md; do
+    assert_eq "$(git -C "$REPO" check-attr eol -- "$f")" "$f: eol: lf"
+  done
+  for f in install.cmd uninstall.cmd lib/git-bash.cmd; do
+    assert_exists "$REPO/$f"
+    assert_eq "$(git -C "$REPO" check-attr eol -- "$f")" "$f: eol: crlf"
+  done
+}
+
+test_global_rules_say_how_to_run_the_skill_commands_on_windows() {
+  one_line "$REPO/global-rules.md" "$WORK/$TEST/text"
+  assert_has "$WORK/$TEST/text" 'C:\Program Files\Git\bin\bash.exe'
+  assert_has "$WORK/$TEST/text" "Never translate them to PowerShell"
+}
+
+crlf_checkout() {  # Like Git for Windows: LF in the repo, CRLF in the folder.
+  git config core.autocrlf true
+  git config core.safecrlf false
+  git ls-files -z | xargs -0 rm -f
+  git checkout -q -- .
+}
+
+test_stale_check_is_quiet_with_crlf_files() {
+  new_project
+  write_handoff
+  commit_handoff
+  crlf_checkout
+  # Not grep, which ignores a CR in Git Bash.
+  [ "$(tr -dc '\r' < docs/handoff.md | wc -c)" -gt 0 ] || fail "the handoff has no CRLF"
+  check
+  assert_no_output
+}
+
+test_task_list_shows_every_state_with_crlf_files() {
+  new_parallel_project
+  split_task a
+  split_task b
+  finish_task b
+  git merge -q --squash task/b
+  git commit -qm "squashed b"
+  git rm -q docs/handoffs/task-b.md
+  git commit -qm "fold b"
+  split_task c
+  local t
+  for t in a b c; do ( cd "$TREES/$t" && crlf_checkout ); done
+  sed 's/^status: ready/status: wrapped up/' "$TREES/c/docs/handoffs/task-c.md" > "$WORK/$TEST/c"
+  cp "$WORK/$TEST/c" "$TREES/c/docs/handoffs/task-c.md"
+  tasks
+  assert_lacks "$WORK/$TEST/out" $'\r'
+  assert_has "$WORK/$TEST/out" "TASK task/a: ready, Codex, updated 2026-12-22 10:00, 0 uncommitted"
+  assert_has "$WORK/$TEST/out" "TASK task/b: merged, Codex"
+  assert_has "$WORK/$TEST/out" "TASK task/c: wrapped up, Codex"
+}
+
 # --- runner ----------------------------------------------------------------
 
 fingerprint_real_home() {
@@ -1599,6 +1760,7 @@ done
 
 echo
 echo "$passed passed, $failed failed (bash $BASH_VERSION)"
+on_windows || echo "NOTE: not on Windows, so the test_windows_ tests did nothing"
 command -v zsh > /dev/null || echo "NOTE: zsh is not installed, so the skill blocks only ran in bash"
 if [ "$real_before" != "$(fingerprint_real_home)" ]; then
   echo "ERROR: files in the real HOME changed during the test run"

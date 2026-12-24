@@ -22,7 +22,7 @@ The Session protocol in AGENTS.md says who is a helper. If it does not, the glob
 f=docs/handoffs/$(git branch --show-current | tr / -).md
 [ -f "$f" ] || f=docs/handoff.md
 saved=$(sed -n 's/^commit: *"\{0,1\}\([0-9a-f]\{7,64\}\).*/\1/p' "$f" | head -n 1)
-branch=$(sed -n 's/^branch: *//p' "$f" | head -n 1)
+branch=$(sed -n 's/^branch: *//p' "$f" | head -n 1 | tr -d '\r')
 now=$(git branch --show-current)
 if grep -q '^status: in progress' "$f"; then
   echo "WARNING: status is 'in progress': the last session was not wrapped up"
@@ -86,19 +86,25 @@ while IFS='|' read -r b dir; do
   if [ "$f" = "$own" ]; then continue; fi
   if [ -n "$dir" ] && [ -f "$dir/$f" ]; then
     text=$(cat "$dir/$f")
-    where="$(git -C "$dir" status --porcelain | wc -l | tr -d ' ') uncommitted, in $dir"
+    # Never count a failed git status as 0.
+    n=unknown
+    if changes=$(git -C "$dir" status --porcelain); then
+      n=$(printf '%s' "$changes" | grep -c '')
+    fi
+    where="$n uncommitted, in $dir"
   elif text=$(git show "$b:$f" 2>/dev/null); then
     where="no worktree"
   else
     continue
   fi
+  text=$(printf '%s\n' "$text" | tr -d '\r')  # CRLF, as Git for Windows writes it
   field() { printf '%s\n' "$text" | sed -n "s/^$1: *//p" | head -n 1; }
   base=$(field base)
   state=$(field status)
   # Merged: the branch is part of its base, or, after a squash merge, the base once
   # had the exact version of the handoff that is on the branch now. Not if the handoff
   # in the worktree has uncommitted changes: then work on the task has continued.
-  if [ "$text" = "$(git show "$b:$f" 2>/dev/null)" ] &&
+  if [ "$text" = "$(git show "$b:$f" 2>/dev/null | tr -d '\r')" ] &&
     { git merge-base --is-ancestor "$b" "${base:-HEAD}" 2>/dev/null ||
       git log --format= --raw --no-abbrev "$b..${base:-HEAD}" -- "$f" 2>/dev/null |
         grep -q "$(git rev-parse "$b:$f")"; }; then
@@ -116,6 +122,9 @@ done
    - TASK: add a short task list to your reply, after the 3 bullets. If a task is
      `in progress` in another worktree, only report it. Do not ask whether that agent
      is still working, and do not touch its files.
+   - `unknown uncommitted`: git could not read that worktree. With "dubious ownership", your
+     sandbox runs as another user, as Codex does on Windows. Ask to run the block again
+     outside the sandbox. Never change `safe.directory` in the git config.
    - For a NOTE, or when every task is wrapped up, propose the `merge-work` skill as
      the next step.
 7. Check whether another agent is working in this folder. This block only reads, so
