@@ -28,8 +28,7 @@ jobs:
       - run: /bin/bash tests/run.sh
 
   # The same tests inside WSL 2, in the distribution that a plain `wsl --install` sets up.
-  # The repo is cloned inside WSL, as the README says: a checkout made by Git for Windows
-  # would get CRLF line endings.
+  # The repo is cloned inside WSL, as the README says.
   test-wsl:
     runs-on: windows-latest
     timeout-minutes: 20
