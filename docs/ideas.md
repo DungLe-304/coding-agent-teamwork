@@ -1,6 +1,7 @@
 # Ideas
 
-- Try `wrap-up` in a cloud session, and a handoff from there to Codex or Antigravity
+- Try a handoff from a cloud session to Codex or Antigravity, and the setup script with another
+  repo
 - A script that runs real agents to test a changed skill. Each tool asks for permissions in
   its own way when nobody is there to answer, and each run uses up usage.
 - A threat model in `docs/SECURITY.md`. Agents follow `AGENTS.md` and the handoff, so a pull

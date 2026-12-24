@@ -1,21 +1,24 @@
 ---
-updated: 2026-12-24 02:40
+updated: 2026-12-24 02:41
 last_agent: Claude Code
 status: wrapped up
 branch: claude/project-thread-4qk55m
-commit: 05e3434
+commit: 8e9c11d
 ---
 
 # Handoff
 
 ## Current objective
-Try a full round trip in the cloud: `start-session`, a small change, `wrap-up`, push, and a
-new cloud session that continues from this handoff. If it works, the README section "Claude
-Code in the cloud" is no longer experimental.
+Try a full round trip in the cloud, and update the README with the result. Both are done.
 
 ## Done this session
-- `README.md`: a fourth bullet in the list at the top, "Verified work", which links to
-  "Seeing a change work".
+- Round trip: a second cloud session read the handoff at 8e9c11d. Details are in
+  `docs/devlog/2026-12-24.md`.
+- `README.md`: "Claude Code in the cloud" is no longer experimental, says what was and was not
+  tried, and says to name the branch in a new cloud session. A bullet at the top, "Verified
+  work", links to "Seeing a change work".
+- `CHANGELOG.md`: both changes, under "Unreleased".
+- `docs/ideas.md`: the cloud idea now only has the parts that are not tried.
 
 ## Modified / uncommitted files
 None.
@@ -25,16 +28,13 @@ None.
   installed in this session, and no script changed.
 - Verified: `start-session` and `wrap-up` ran in one cloud session, loaded from
   `~/.claude/skills`. `start-session` found the tag on the remote and the CI status.
-- Not verified: that a new cloud session can continue from this handoff. That needs a second
-  session.
+  A second session reported back what the handoff said, with the right next step.
 - Not verified: the `cannot read` line of the task list in a real sandbox. Only a test
   covers it, with a folder that was moved away.
 
 ## Blockers and known issues
-- A new cloud session starts on the default branch. It does not see this handoff until it
-  fetches and checks out the branch above, or the branch is merged.
 - Not tried in a cloud session: `log-decision`, `project-setup`, `split-work`, `merge-work`,
-  `maintenance`, and a repo other than this one.
+  `maintenance`, a handoff to Codex or Antigravity, and a repo other than this one.
 - Not tried with the Verify rules: Windows, pull requests, a merged result that does not work,
   and a program that is not a command-line tool.
 - Not tried: Claude Code on Windows, and any of the three tools in WSL.
@@ -47,9 +47,4 @@ None.
   updated. The number of uncommitted files is shown next to it.
 
 ## Next steps
-1. In a new cloud session, check out the branch above and run `start-session`. Check that it
-   reports this session's change, what is not verified, and step 2 below.
-2. If that works, in `README.md`: remove "(experimental)" from the heading "Claude Code in the
-   cloud", and update its "What was tried" paragraph. Name what is still not tried. Add a line
-   to `CHANGELOG.md` under "Unreleased".
-3. Ask the user which idea in `docs/ideas.md` comes next.
+1. Ask the user which idea in `docs/ideas.md` comes next.
