@@ -758,6 +758,8 @@ live_status() {  # live_status [gh-script]  Runs it with only git, head, and may
   chmod +x "$bin"/*
   skill_block 2 > "$WORK/$TEST/live.sh"
   [ -s "$WORK/$TEST/live.sh" ] || fail "start-session has no live status block"
+  # Git for Windows looks for sh on the PATH to read a remote in a local folder.
+  if on_windows; then bin="$bin:/usr/bin"; fi
   PATH="$bin" "$BASH" "$WORK/$TEST/live.sh" > "$WORK/$TEST/out" 2>&1 || fail "failed: $(cat "$WORK/$TEST/out")"
 }
 
@@ -791,6 +793,7 @@ test_live_status_finds_a_tag_that_only_the_remote_has() {
   new_project
   git init -q --bare "$HOME/remote.git"
   git remote add origin "$HOME/remote.git"
+  git ls-remote origin || fail "git cannot read the test remote"
   live_status
   grep -qx "Latest tag: none" "$WORK/$TEST/out" || fail "no tag anywhere: $(cat "$WORK/$TEST/out")"
   git tag v1.9.0
