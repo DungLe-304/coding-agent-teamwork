@@ -55,6 +55,7 @@ Sections:
 - **Conventions & hard constraints** — include the language for code, commits,
   and docs/: the one the repo already uses. Ask me if it is new or mixed.
 - **Recommended skills** — only what I approved in step 2
+- **Code Review Rules** — for every tool, as described below the Session protocol
 - **Session protocol** (copy exactly, adapt paths if needed):
 
 ```markdown
@@ -131,6 +132,26 @@ How to see a change work, beyond the tests. Never use production or real user da
 4. Show me the section and wait for my approval. If I decline, leave it out.
 5. Keep it under about 10 lines. If it needs more, put the steps in `docs/verify.md` and
    leave a link here.
+
+### The Code Review Rules section
+With this section, an agent can review what another tool wrote, by the same rules. Keep the
+heading: Codex looks for it when it reviews a pull request. Put it before the Session protocol,
+and copy the first two points exactly:
+
+```markdown
+## Code Review Rules
+- Reviewing: report what the change breaks or makes worse, such as wrong results, lost data,
+  security problems, or a broken rule of this file. Give the file and line, and how it goes
+  wrong. Leave out style. "No findings" is a good answer. Edit nothing unless the user asks.
+- Answering a review: check each finding against the code first, whoever wrote it. Fix what
+  holds, and say which findings you reject and why. Put what stays open under Next steps in
+  the handoff.
+- Always check, in this project: the two or three mistakes that would hurt most here
+```
+
+Take the last point from the code, the decisions, and past bugs. Leave out what the tests or a
+linter already catch, and what another section says. If you find nothing specific, ask me, or
+leave the point out. Show me the section and wait for my approval. If I decline, leave it out.
 
 ## Step 4 — Create CLAUDE.md (repo root)
 ```markdown

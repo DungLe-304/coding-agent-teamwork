@@ -26,6 +26,16 @@ How to see a change work, beyond the tests. Never use production or real user da
 - No third-party packages.
 - Amounts are `Decimal`, never `float`.
 
+## Code Review Rules
+- Reviewing: report what the change breaks or makes worse, such as wrong results, lost data,
+  security problems, or a broken rule of this file. Give the file and line, and how it goes
+  wrong. Leave out style. "No findings" is a good answer. Edit nothing unless the user asks.
+- Answering a review: check each finding against the code first, whoever wrote it. Fix what
+  holds, and say which findings you reject and why. Put what stays open under Next steps in
+  the handoff.
+- Always check, in this project: does an amount pass through `float` anywhere, and is a row
+  dropped or counted twice without a message?
+
 ## Session protocol
 - Helper agents: you are a helper if your task text says so, or if another agent, not
   the user, started you for one task. A session that the user opened is never a helper,

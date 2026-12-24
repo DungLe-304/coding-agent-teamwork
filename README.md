@@ -225,12 +225,12 @@ that existing installs can still be updated and removed.
 | Skill | What it does | When |
 |---|---|---|
 | `project-setup` | Creates `AGENTS.md`, `CLAUDE.md`, and `docs/`, and recommends installed skills | Once per project |
-| `start-session` | Reads the handoff, checks whether it is stale, checks push, pull request, and CI status, names what is not verified yet, lists parallel tasks, warns if another agent may be working in the folder, proposes the next step | Start of a session |
+| `start-session` | Reads the handoff, checks whether it is stale, checks push, pull request, and CI status, lists unresolved review comments, names what is not verified yet, lists parallel tasks, warns if another agent may be working in the folder, proposes the next step | Start of a session |
 | `wrap-up` | Checks that recent changes work, rewrites the handoff, updates the daily log, suggests a commit | End of a session |
 | `log-decision` | Records a decision with its alternatives and reasons | After an important choice |
 | `split-work` | Splits work into 2 or 3 independent tasks, each with its own worktree, branch, and handoff | To work in parallel |
 | `merge-work` | Merges finished tasks one at a time, with tests, checks the merged result, and cleans up their worktrees | When the tasks are wrapped up |
-| `maintenance` | Cleans up old notes and outdated rules, and keeps the Verify section and the recommended skills up to date | Every week or two |
+| `maintenance` | Cleans up old notes and outdated rules, and keeps the Verify section, the review rules, and the recommended skills up to date | Every week or two |
 
 How to run one:
 
@@ -298,6 +298,24 @@ The handoff then says what was seen, and what was not:
 The "Verified" lines named what was run and what it showed. The same commands, run again on
 code rebuilt from the diffs, gave the same output. **Not tried:** Windows, pull requests, a
 merged result that does not work, and a program that is not a command-line tool.
+
+## Reviewing each other's work
+
+One agent can review what another wrote. So that all three look for the same things, `AGENTS.md`
+can have a short section called Code Review Rules. It says what to report, what to leave out, how
+to answer a review, and which mistakes would hurt most in this project. See the one in the
+[demo project](examples/demo-project/AGENTS.md).
+
+Open another tool and say, for example, "review the changes on this branch". The reviewer reports
+and edits nothing. Then give its findings to the agent that wrote the code: it checks each one
+before it changes anything.
+
+- **On a pull request,** `start-session` lists the review comments that nobody has resolved. This
+  needs the GitHub CLI, and does not work in Claude Code's cloud sessions.
+- `project-setup` proposes the section for a new project, and `maintenance` for one that you
+  already have. Neither adds it without your approval.
+
+**Not tried yet:** the section in real sessions of the three tools.
 
 ## Working in parallel
 
@@ -476,7 +494,7 @@ commit.
 **How do I update a project I set up with an older version?**
 Run `git pull` and `./install.sh` in this repo, then the `maintenance` skill in
 your project. It proposes the new lines for the project's `AGENTS.md`, and offers
-to add a Verify section and a list of recommended skills if there is none.
+to add a Verify section, review rules, and a list of recommended skills if there is none.
 
 ## Compared with similar projects
 

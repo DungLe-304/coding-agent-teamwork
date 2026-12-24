@@ -14,6 +14,9 @@ disable-model-invocation: true
    Check its Verify section: try the checks that are safe, and propose a fix for each one
    that no longer works or shows something else. If it has no such section, offer to add
    one, as described under "The Verify section" in `../project-setup/SKILL.md`.
+   If it has no Code Review Rules section, offer to add one, as described under "The Code
+   Review Rules section" in `../project-setup/SKILL.md`. If it has one, check that its last
+   point still fits the code.
    Check that its "Recommended skills" still fit the project, and propose what to
    add or remove. Do not propose removing a skill only because this tool does not
    have it. If it has no such section, offer to add one. For both, follow the step
