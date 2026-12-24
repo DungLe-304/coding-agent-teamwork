@@ -383,7 +383,8 @@ test_helper_rules_are_in_the_global_rules_and_the_protocol() {
     one_line "$REPO/$f" "$WORK/$TEST/text"
     assert_has "$WORK/$TEST/text" "you are a helper if your task text says so"
     assert_has "$WORK/$TEST/text" "A session that the user opened is never a helper"
-    assert_has "$WORK/$TEST/text" "does not edit docs/handoff.md, docs/handoffs/, docs/devlog/, or docs/decisions/"
+    assert_has "$WORK/$TEST/text" "not edit docs/handoff.md, docs/handoffs/, docs/devlog/, or docs/decisions/"
+    assert_has "$WORK/$TEST/text" "tests run, what it saw work, design choices, and what is unfinished"
   done
 }
 
@@ -404,20 +405,49 @@ test_session_skills_mention_the_helper_case_before_the_first_step() {
   done
 }
 
-test_verify_rules_are_in_the_global_rules_the_protocol_and_wrap_up() {
+test_verify_rules_are_in_the_protocol_and_wrap_up() {
   local f
-  for f in global-rules.md skills/project-setup/SKILL.md skills/wrap-up/SKILL.md; do
+  for f in skills/project-setup/SKILL.md skills/wrap-up/SKILL.md; do
     one_line "$REPO/$f" "$WORK/$TEST/text"
     assert_has "$WORK/$TEST/text" "is only for what you ran and saw work yourself, after its last change, with what you saw. A test or a helper's report is not enough."
     assert_has "$WORK/$TEST/text" "has a Verify section"
   done
-  for f in global-rules.md skills/project-setup/SKILL.md; do
-    one_line "$REPO/$f" "$WORK/$TEST/text"
-    assert_has "$WORK/$TEST/text" "Never use production or real user data"
-    assert_has "$WORK/$TEST/text" "keep earlier entries there until someone has verified them"
-    assert_has "$WORK/$TEST/text" "never blocks a handoff"
-    assert_has "$WORK/$TEST/text" "tests run, what it saw work, design choices, and what is unfinished"
-  done
+  one_line "$REPO/skills/project-setup/SKILL.md" "$WORK/$TEST/text"
+  assert_has "$WORK/$TEST/text" "Never use production or real user data"
+  assert_has "$WORK/$TEST/text" "keep earlier entries there until someone has verified them"
+  assert_has "$WORK/$TEST/text" "never blocks a handoff"
+}
+
+test_the_core_of_the_verify_rules_is_a_hard_rule() {
+  # Hard rules also hold for helpers, and in projects with an older protocol.
+  sed -n '/^### Hard rules/,$p' "$REPO/global-rules.md" > "$WORK/$TEST/hard"
+  one_line "$WORK/$TEST/hard" "$WORK/$TEST/text"
+  assert_has "$WORK/$TEST/text" "Never use production or real user data"
+  assert_has "$WORK/$TEST/text" "saw it work yourself, after its last change. A test or a helper's report is not enough."
+  one_line "$REPO/global-rules.md" "$WORK/$TEST/text"
+  assert_has "$WORK/$TEST/text" "has a Verify section"
+}
+
+test_safety_rules_are_in_the_global_rules() {
+  # Codex may start a session without reading a skill, so these cannot live only there.
+  one_line "$REPO/global-rules.md" "$WORK/$TEST/text"
+  local rule
+  while IFS= read -r rule; do
+    assert_has "$WORK/$TEST/text" "$rule"
+  done <<'EOF'
+ask me before editing anything
+nobody else edits it, you included
+does not commit, push, or switch branches unless its task says so
+do not merge or delete anything another way
+Do not create the files unless I agree
+Never write session state
+Never create GEMINI.md
+Never edit files I mark as personal
+Only one agent edits a checkout at a time
+Do not switch branches in a task worktree
+do not change another task's worktree unless I ask
+tell me before changing those files
+EOF
 }
 
 test_handoffs_say_what_was_and_was_not_verified() {
@@ -485,10 +515,13 @@ test_handoff_leaves_out_what_git_and_github_know() {
   for f in global-rules.md skills/project-setup/SKILL.md skills/wrap-up/SKILL.md; do
     tr -s ' \n' ' ' < "$REPO/$f" > "$WORK/$TEST/text"  # ignore line breaks
     assert_has "$WORK/$TEST/text" "push, pull request, CI, tag, or release status"
+    assert_has "$WORK/$TEST/text" "in the release commit"
+  done
+  for f in skills/project-setup/SKILL.md skills/wrap-up/SKILL.md; do
+    tr -s ' \n' ' ' < "$REPO/$f" > "$WORK/$TEST/text"
     assert_has "$WORK/$TEST/text" "naming the failing test or file"
     # shellcheck disable=SC2016  # literal backticks
     assert_has "$WORK/$TEST/text" 'unless `git tag` already lists it'
-    assert_has "$WORK/$TEST/text" "in the release commit"
   done
   for f in global-rules.md skills/project-setup/SKILL.md; do
     tr -s ' \n' ' ' < "$REPO/$f" > "$WORK/$TEST/text"

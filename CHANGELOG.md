@@ -5,6 +5,13 @@ This project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- The global rules are 17% shorter, and the Session protocol 9%. Rules that both repeated in
+  full now have their details in the protocol, and only the core in the global rules. Run
+  `maintenance` in older projects to get the shorter protocol.
+- Two rules are now hard rules, so they also hold for helper agents: never use production data to
+  check a change, and call something "Verified" only if you saw it work yourself.
+
 ## [1.8.0] - 2026-12-24
 
 ### Added
