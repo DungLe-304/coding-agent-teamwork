@@ -323,6 +323,15 @@ test_skills_have_no_text_that_claude_code_replaces() {
   fail "Claude Code would replace this: $found"
 }
 
+test_skills_with_checks_say_to_run_the_blocks_as_written() {
+  local s
+  for s in start-session merge-work; do
+    tr -s ' \n' ' ' < "$REPO/skills/$s/SKILL.md" > "$WORK/$TEST/text"
+    assert_has "$WORK/$TEST/text" "Run each Bash block below exactly as written"
+    assert_has "$WORK/$TEST/text" "If you skip a block or change it, say which one and why"
+  done
+}
+
 test_handoff_template_is_installed_for_every_tool() {
   all_tools
   install

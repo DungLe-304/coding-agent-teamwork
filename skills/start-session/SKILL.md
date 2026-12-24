@@ -8,6 +8,10 @@ description: Start a work session in a multi-agent project - load AGENTS.md rule
 If you are a helper agent, stop here: do your task, and do not write the session marker.
 The Session protocol in AGENTS.md says who is a helper. If it does not, the global rules do.
 
+Run each Bash block below exactly as written, except for its `<placeholders>`, also when the user
+adds a task after the skill's name. Do not shorten a block, or replace it with your own commands:
+that drops checks. If you skip a block or change it, say which one and why.
+
 1. If the repo has no AGENTS.md, say so and suggest the project-setup skill. Stop.
 2. Read the handoff (and `docs/project-brief.md` if this is your first time in this
    repo this session). It is `docs/handoffs/<branch>.md`, with each `/` in the branch
