@@ -46,7 +46,7 @@ jobs:
           wsl -d Ubuntu -u tester -- cat /etc/os-release
           wsl -d Ubuntu -u tester -- bash --version
           wsl -d Ubuntu -u tester -- grep WSL2 /proc/sys/kernel/osrelease
-      - run: wsl -d Ubuntu -u tester --cd ~ -- git clone "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY" repo
+      - run: wsl -d Ubuntu -u tester --cd /home/tester -- git clone "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY" repo
       - run: wsl -d Ubuntu -u tester --cd /home/tester/repo -- git fetch origin "$env:REF"
       - run: wsl -d Ubuntu -u tester --cd /home/tester/repo -- git checkout --detach FETCH_HEAD
       - run: wsl -d Ubuntu -u tester --cd /home/tester/repo -- /bin/bash tests/run.sh
