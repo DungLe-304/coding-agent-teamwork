@@ -320,8 +320,10 @@ sent amounts through `float` and dropped bad rows without a message. Claude Code
 Antigravity each found both problems, with file and line, and edited nothing. Codex then answered a
 review with one real and one wrong finding: it fixed the first, rejected the second with the
 reason, and wrote what stayed open into the handoff. The list of comments was tried on a real pull
-request. **Not tried:** Windows, `project-setup` and `maintenance` with this section, and the same
-review without the section, so the trial does not show how much the section adds.
+request. After the release, `maintenance` and `project-setup` each added the section once in Claude
+Code, with points taken from the code, and wrote nothing before the user agreed. **Not tried:**
+Windows, those two skills in Codex and Antigravity, and the same review without the section, so the
+trial does not show how much the section adds.
 
 ## Working in parallel
 

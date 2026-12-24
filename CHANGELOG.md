@@ -5,6 +5,9 @@ This project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- The README says that `project-setup` and `maintenance` were tried with the Code Review Rules.
+
 ## [1.10.0] - 2026-12-24
 
 ### Added
