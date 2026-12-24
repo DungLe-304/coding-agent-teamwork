@@ -15,6 +15,9 @@ This project uses [Semantic Versioning](https://semver.org/).
 - `start-session` reads handoffs with CRLF line endings, which Git for Windows writes by
   default. Before, it reported a wrong branch, and did not show a squash-merged task as
   `merged`.
+- `start-session` lists a task as `unknown uncommitted` if git cannot read its worktree.
+  Before, it said `0 uncommitted`. This can happen in the sandbox of Codex on Windows, which
+  runs as another user.
 - The scripts keep LF line endings in a checkout made by Git for Windows.
 
 ### Changed

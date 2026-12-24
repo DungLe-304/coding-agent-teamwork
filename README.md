@@ -154,9 +154,10 @@ command before you approve it, above all in `merge-work`, which removes branches
 and Antigravity apps, on a small repo on Windows 10. Codex set up the project, split the work,
 and merged it. Antigravity took over from Codex, and each of them did one task. The cleanup
 removed the merged task and kept the one with a later commit. Antigravity ran the commands of
-`start-session` in Git Bash. For `split-work`, Codex used PowerShell and first needed
-permission to write to git's own files. **Not tried:** Claude Code on Windows, pull requests,
-and squash merges there.
+`start-session` in Git Bash, and Codex the cleanup of `merge-work`. For `split-work`, Codex
+used PowerShell and first needed permission to write to git's own files. `uninstall.cmd`
+removed everything again. **Not tried:** Claude Code on Windows, pull requests, and squash
+merges there.
 
 WSL also works: clone the repo and run `./install.sh` inside it, as on Linux. An install in
 WSL and one in Windows do not see each other.

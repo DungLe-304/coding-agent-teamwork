@@ -25,7 +25,7 @@ printf '\n.DS_Store\n' >> "$(git rev-parse --git-path info/exclude)"
 
 2. **List the tasks** with the bash block in step 6 of `../start-session/SKILL.md`,
    relative to this skill's folder. Only merge a task that is `wrapped up` and has
-   0 uncommitted files. For the others, say what is missing and leave them. A task
+   0 uncommitted files, not `unknown`. For the others, say what is missing and leave them. A task
    that is `merged` only needs step 6, if there is a NOTE for it, and step 7.
 3. **Show what changed,** for each task to merge:
    - its changed files: `git diff --name-only "<base>...<branch>"`

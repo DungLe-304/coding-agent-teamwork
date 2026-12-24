@@ -942,6 +942,15 @@ test_task_list_shows_a_branch_without_a_worktree() {
   assert_eq "$(cat "$WORK/$TEST/out")" "TASK task/a: ready, Codex, updated 2026-12-22 10:00, no worktree"
 }
 
+test_task_list_does_not_guess_about_a_worktree_that_git_cannot_read() {
+  # Codex on Windows runs as another user in its sandbox, and git refuses other users' folders.
+  new_parallel_project
+  split_task a
+  echo "gitdir: $HOME/nowhere" > "$TREES/a/.git"
+  tasks
+  assert_has "$WORK/$TEST/out" "TASK task/a: ready, Codex, updated 2026-12-22 10:00, unknown uncommitted, in"
+}
+
 test_task_with_an_uncommitted_handoff_is_not_shown_as_merged() {
   new_parallel_project
   git worktree add -q -b task/a "$TREES/a" main

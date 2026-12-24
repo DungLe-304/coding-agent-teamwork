@@ -30,5 +30,5 @@ Git Bash.
   by default. In users' projects the handoffs can still have CRLF, so the skill commands
   remove it.
 - The rule for the skill commands is an instruction that an agent can ignore. In the first
-  trial Antigravity followed it, and Codex used PowerShell for `split-work`, with the right
-  result. The README still calls Windows support experimental.
+  trial both agents followed it, except that Codex used PowerShell for `split-work`, with
+  the right result. The README still calls Windows support experimental.
