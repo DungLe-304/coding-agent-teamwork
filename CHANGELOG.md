@@ -5,6 +5,14 @@ This project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.10.0] - 2026-12-24
+
+### Added
+- `AGENTS.md` can have a section with Code Review Rules, so that one agent can review what another
+  wrote by the same rules. `project-setup` and `maintenance` propose it, and add it only with your
+  approval.
+- `start-session` lists the unresolved review comments of an open pull request.
+
 ## [1.9.0] - 2026-12-24
 
 ### Changed

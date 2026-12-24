@@ -502,6 +502,21 @@ test_readme_shows_the_verify_section_of_the_demo() {
     || fail "the Verify section in README.md differs from the one in the demo project"
 }
 
+test_review_rules_are_the_same_everywhere() {
+  local f
+  # Without the last point, which belongs to the project. Codex looks for this exact heading.
+  review_rules() { sed -n '/^## Code Review Rules$/,/^- Always check, in this project/p' "$1" | sed '$d'; }
+  review_rules "$REPO/skills/project-setup/SKILL.md" > "$WORK/$TEST/source"
+  assert_has "$WORK/$TEST/source" "- Answering a review: "
+  for f in AGENTS.md examples/demo-project/AGENTS.md; do
+    sed '/^## Session protocol/,$d' "$REPO/$f" > "$WORK/$TEST/before-protocol"
+    review_rules "$WORK/$TEST/before-protocol" | diff "$WORK/$TEST/source" - \
+      || fail "the review rules in $f differ from the ones in project-setup"
+  done
+  # maintenance points to this heading.
+  assert_has "$REPO/skills/project-setup/SKILL.md" "### The Code Review Rules section"
+}
+
 test_wrap_up_describes_the_state_after_the_commit() {
   local f
   for f in skills/wrap-up/SKILL.md skills/project-setup/SKILL.md; do
@@ -942,6 +957,27 @@ test_live_status_uses_the_rest_api_when_gh_pr_is_refused() {
   assert_has "$WORK/$TEST/out" "fake run result"
   assert_lacks "$WORK/$TEST/out" "403"
   assert_lacks "$WORK/$TEST/out" "skipped"
+}
+
+test_live_status_lists_unresolved_review_comments() {
+  new_project
+  # shellcheck disable=SC2016  # expanded by the fake gh
+  local fake='case "$1 $2" in
+    "pr list") printf "21\ta title\ttask/a\t%s\n" "$STATE" ;;
+    "api graphql") case "$*" in *" --paginate "*" n=21 "*"after: \$endCursor"*"hasNextPage endCursor"*) [ "$ANSWER" != fail ] && printf "%s" "$ANSWER" ;; *) exit 1 ;; esac ;;
+  esac'
+  export STATE=OPEN ANSWER="- a.sh:3, by someone"
+  live_status "$fake"
+  assert_has "$WORK/$TEST/out" "Unresolved review comments: - a.sh:3, by someone"
+  ANSWER=
+  live_status "$fake"
+  assert_has "$WORK/$TEST/out" "Unresolved review comments: none"
+  ANSWER=fail
+  live_status "$fake"
+  assert_has "$WORK/$TEST/out" "NOTE: unresolved review comments could not be checked"
+  STATE=MERGED
+  live_status "$fake"
+  assert_lacks "$WORK/$TEST/out" "review comments"
 }
 
 test_wrap_up_says_that_unpushed_work_is_lost_in_the_cloud() {
