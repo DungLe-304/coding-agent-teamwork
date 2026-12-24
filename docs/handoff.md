@@ -26,13 +26,13 @@ None.
 - Verified: the status block of `start-session` on this branch, without a pull request, printed no
   line about comments. Its `jq` filter, on a made-up answer, printed two open comments and left out
   the resolved one.
-- Verified by the user's trial, in the three tools: each found both planted problems, left out style,
+- Tried by the user, who reported the result, in the three tools: each found both planted problems, left out style,
   and edited nothing. Codex answered a review with a wrong finding as the rules say.
-- Verified by the user's trial: the status block, at 7bbf477, printed the open comment of a real pull
+- Tried by the user, who reported the result: the status block, at 7bbf477, printed the open comment of a real pull
   request, in macOS Bash and in zsh.
 - Not verified: that the block prints "none" on GitHub after a comment is resolved. Only a test with
   a fake `gh` covers it, and more than 100 comments were never tried.
-- Verified by the user's trial, in Claude Code: `maintenance` and `project-setup` each added the Code
+- Tried by the user, who reported the result, in Claude Code: `maintenance` and `project-setup` each added the Code
   Review Rules before the Session protocol, with the two standard points word for word, and only
   after approval.
 - Not verified: that step in Codex and Antigravity. Nobody has run it there.
