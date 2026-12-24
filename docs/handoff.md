@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-24 23:05
+updated: 2026-12-24 23:09
 last_agent: Claude Code
 status: wrapped up
 branch: claude/project-thread-cdshr6
@@ -26,7 +26,10 @@ None.
   line that this session did not change. CI may use another version.
 - Tried by the user, who reported the result, in Claude Code on a Mac: after `/start-session fix the login
   bug`, it ran all five blocks as written, by its own account. One run.
-- Not verified: the same rule in `merge-work`, and in Codex and Antigravity. Nobody has tried it there.
+- Tried by the user, who reported the result, in Claude Code on a Mac: `merge-work` with extra words after
+  its name merged and removed the finished task, and left the unfinished one with its uncommitted
+  file. It shortened no block, by its own account. The user's git output confirms the end state. One run.
+- Not verified: the same rule in Codex and Antigravity, and `merge-work` with a task that it must keep.
 - Verified: the task list block from an installed skill, with `$0` to `$3` replaced by words as Claude
   Code does, printed the real state of a task, in Bash and in zsh. With the old `$1` it printed `unknown`.
 - Tried by the user, who reported the result, in Claude Code on a Mac: after `/start-session fix the login
@@ -76,7 +79,9 @@ None.
 
 ## Next steps
 1. Release v1.10.1 from `main`, unless `git ls-remote --tags` already lists it.
-2. At the next real `merge-work`, ask which blocks ran as written.
+2. `skills/merge-work/SKILL.md`: tell the agent to run a check on its own, and to read its result before
+   the step that it guards. In the trial, Claude Code ran the check for uncommitted changes and
+   `git merge` in one call, so the merge would have run even if the check had found something.
 3. `skills/project-setup/SKILL.md`, "The Code Review Rules section": ask for the whole text in the
    preview. In both trials, the agent described the two standard points instead of showing them. The
    files were right, so this can wait for the next version. `maintenance` points to the same section.
