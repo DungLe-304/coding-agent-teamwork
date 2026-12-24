@@ -310,8 +310,9 @@ branch. One agent at a time still works as before, and needs none of this.
 4. **Say "wrap up"** when a task is done, and commit it on its branch.
 5. **Merge.** In the original folder, run `merge-work`. It merges one task at a time,
    runs the tests, and moves what matters from the task's handoff into
-   `docs/handoff.md`. At the end it checks that the merged result works. Then it offers to remove the worktrees. If your project uses pull
-   requests, it tells you which ones to open, and you run it again after they are merged.
+   `docs/handoff.md`. At the end it checks that the merged result works. Then it offers
+   to remove the worktrees. If your project uses pull requests, it tells you which ones
+   to open, and you run it again after they are merged.
 
 Leave the original folder alone until the merge. Also good to know:
 
