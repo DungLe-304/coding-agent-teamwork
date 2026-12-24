@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-24 15:20
+updated: 2026-12-24 15:22
 last_agent: Claude Code
-status: in progress
+status: wrapped up
 branch: claude/project-thread-grin6l
-commit: 308cc41
+commit: a31c4c9
 ---
 
 # Handoff
@@ -33,9 +33,8 @@ None.
 - Verified by the user's trial: the three tools followed the shorter rules for helpers, milestones,
   Verify, the session marker, and the session end, in one run each.
 - Verified by the user's trial, in a project from v1.0.1: Claude Code updated the handoff at a
-  milestone, and Codex asked before it took over the open session.
-- Not verified: that Codex's wrap-up in such a project sets `status: wrapped up` and names the agent
-  of the open session. It did neither before the last change to the rules.
+  milestone, and Codex asked before it took over the open session. After the last change to the
+  rules, Codex read the `wrap-up` skill, set `status: wrapped up`, and named Claude Code's work.
 - Not verified: the shorter rules for parallel tasks and Windows. The trial did not cover them.
 - Verified: the block in step 4 of `start-session`, in a temporary clone. On a branch fetched from
   `refs/pull/12/head`, with the git config that `gh pr checkout` writes, it printed the new
@@ -64,10 +63,9 @@ None.
 - New work in the worktree of a merged task still shows as `merged` until its handoff is
   updated. The number of uncommitted files is shown next to it.
 - Codex may answer "start session" from the global rules and `AGENTS.md`, without reading the skill,
-  as in the trial of v1.8.0. In the trial of v1.9.0 it named the skill once.
+  as in the trial of v1.8.0. For "wrap up", the global rules now tell it to read the skill.
 
 ## Next steps
-1. The user tries Codex's wrap-up again in the v1.0.1 project. Record the result here.
-2. Release v1.9.0 from `main`, unless `git ls-remote --tags` already lists it.
-3. A short section with review rules that all three tools share, so that one agent can review what
+1. Release v1.9.0 from `main`, unless `git ls-remote --tags` already lists it.
+2. A short section with review rules that all three tools share, so that one agent can review what
    another wrote. The user chose this as the next feature.
