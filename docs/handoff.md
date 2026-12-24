@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-24 01:28
+updated: 2026-12-24 01:45
 last_agent: Claude Code
 status: wrapped up
 branch: claude/project-thread-l9niyr
-commit: b9a817a
+commit: b506c8e
 ---
 
 # Handoff
@@ -19,6 +19,7 @@ the handoff says what was and was not verified.
   verified lines.
 - `global-rules.md`, and the skills `wrap-up`, `start-session`, `split-work`, `merge-work`, and
   `maintenance`: use the section and the lines.
+- `README.md`, "Seeing a change work": the result of a trial with the three tools.
 - Verify sections for this repo and the demo project, six tests in `tests/run.sh`, `README.md`,
   `CHANGELOG.md`, and [[2026-12-24-verify-section-in-agents-md]].
 
@@ -29,8 +30,11 @@ None.
 - Tests: `tests/run.sh` on Linux (bash 5.2, with zsh), 137 passed. ShellCheck: no findings.
 - Verified: `install.sh claude` with a temporary HOME installed the seven skills and the new
   rules, and `uninstall.sh claude` removed them.
-- Not verified: whether agents follow the new rules and skills. That needs real sessions in
-  Claude Code, Codex, and Antigravity.
+  In a trial by the user, Claude Code, Codex, and Antigravity followed the rule in
+  `start-session` and `wrap-up`. The commands under "Verified" in their handoffs gave the
+  same output when run again.
+- Not verified: the Verify steps of `project-setup`, `maintenance`, `split-work`, and
+  `merge-work`, and the rule for helpers. That needs real sessions in the tools.
 
 ## Blockers and known issues
 - Not tried: `wrap-up` and the other skills in a cloud session.
@@ -46,8 +50,6 @@ None.
   updated. The number of uncommitted files is shown next to it.
 
 ## Next steps
-1. Try the Verify rules with the three tools on a copy of the demo project, with an error in
-   `main()` of `report.py` that its tests do not catch. Fix the wording if a tool misreads it.
-2. Put the result under "What was tried" in the README section "Seeing a change work".
-3. Prepare v1.7.0 in `CHANGELOG.md`, and release it from `main`, unless
+1. Prepare v1.7.0 in `CHANGELOG.md`, and release it from `main`, unless
    `git ls-remote --tags` already lists it.
+2. Run `maintenance` in an older project, and check the Verify section that it proposes.

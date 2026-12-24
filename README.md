@@ -273,7 +273,14 @@ The handoff then says what was seen, and what was not:
 - `project-setup` proposes the section for a new project, and `maintenance` for one that you
   already have. Neither adds it without your approval.
 
-**What was tried:** nothing with real agents yet.
+**What was tried:** one handoff through all three tools, on a Mac, on a copy of the demo
+project with a bug that its tests did not catch: `--month` did nothing. Claude Code named it
+as not verified, was told to leave it, and kept it on the list. Codex checked it first, and
+fixed the bug. Antigravity added one more change, and tried it with a temporary file. Every
+"Verified" line named what was run and what it showed. The same commands, run again on code
+rebuilt from the diffs, gave the same output. The bug was easy to find: Claude Code had
+already seen the cause in the code, and wrote it in the handoff. **Not tried:** the Verify steps of `project-setup`,
+`maintenance`, `split-work`, and `merge-work`, helper agents, and a check that needs the user.
 
 ## Working in parallel
 
