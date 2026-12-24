@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-24 15:22
+updated: 2026-12-24 15:38
 last_agent: Claude Code
 status: wrapped up
 branch: claude/project-thread-grin6l
-commit: a31c4c9
+commit: d00751f
 ---
 
 # Handoff
@@ -36,7 +36,9 @@ None.
 - Verified by the user's trial, in a project from v1.0.1: Claude Code updated the handoff at a
   milestone, and Codex asked before it took over the open session. After the last change to the
   rules, Codex read the `wrap-up` skill, set `status: wrapped up`, and named Claude Code's work.
-- Not verified: the shorter rules for parallel tasks and Windows. The trial did not cover them.
+- Verified by the user's trial of parallel tasks: Codex and Antigravity each stayed within their task
+  and left `AGENTS.md` and `docs/handoff.md` alone. `merge-work` applied their notes.
+- Not verified: the shorter rules on Windows. The trial did not cover them.
 - Verified: the block in step 4 of `start-session`, in a temporary clone. On a branch fetched from
   `refs/pull/12/head`, with the git config that `gh pr checkout` writes, it printed the new
   warning. On `main` it printed nothing. The command for invisible characters in
