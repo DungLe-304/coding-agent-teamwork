@@ -1,26 +1,32 @@
 ---
-updated: 2026-12-24 22:23
+updated: 2026-12-24 22:40
 last_agent: Claude Code
 status: wrapped up
-branch: claude/project-thread-4lxnsn
-commit: 9cde9c9
+branch: claude/project-thread-cdshr6
+commit: 8bc856b
 ---
 
 # Handoff
 
 ## Current objective
-Record what the trial of the review rules in `project-setup` and `maintenance` showed.
+Fix a command in `start-session` that Claude Code changes, and prepare v1.10.1.
 
 ## Done this session
-- Recorded the trial of `maintenance` and `project-setup` with the Code Review Rules, in the README,
-  `CHANGELOG.md`, and `docs/devlog/2026-12-24.md`. No skill changed.
-- `README.md`: the introduction lists reviews, and says that the tools share rules and skills.
+- `skills/start-session/SKILL.md`: the task list no longer uses `$1`, which Claude Code replaces with
+  the second word typed after the skill's name.
+- `tests/run.sh`: a new test finds text that Claude Code would replace, in every skill.
+- `CHANGELOG.md`: dated v1.10.1.
 
 ## Modified / uncommitted files
 None.
 
 ## Test/build status
-- Tests: `tests/run.sh` on Linux (Bash 5.2, without zsh), 147 passed. ShellCheck is clean.
+- Tests: `tests/run.sh` on Linux (Bash 5.2 and zsh), 148 passed. The new test failed before the fix.
+- ShellCheck, in the version of Ubuntu's package, reports one SC2015 note in `tests/run.sh`, on a
+  line that this session did not change. CI may use another version.
+- Verified: the task list block from an installed skill, with `$0` to `$3` replaced by words as Claude
+  Code does, printed the real state of a task, in Bash and in zsh. With the old `$1` it printed `unknown`.
+- Not verified: the same in a real Claude Code session, started with several words after the name.
 - Verified: `install.sh claude` in a temporary HOME printed "7 installed", with the new text in the
   three changed skills. `uninstall.sh claude` ran through.
 - Verified: the status block of `start-session` on this branch, without a pull request, printed no
@@ -61,7 +67,10 @@ None.
   as in the trial of v1.8.0. For "wrap up", the global rules now tell it to read the skill.
 
 ## Next steps
-1. `skills/project-setup/SKILL.md`, "The Code Review Rules section": ask for the whole text in the
+1. Release v1.10.1 from `main`, unless `git ls-remote --tags` already lists it.
+2. In Claude Code, in a project with a parallel task, type `/start-session fix the login bug`, and
+   check that the task list shows the real state.
+3. `skills/project-setup/SKILL.md`, "The Code Review Rules section": ask for the whole text in the
    preview. In both trials, the agent described the two standard points instead of showing them. The
    files were right, so this can wait for the next version. `maintenance` points to the same section.
-2. Try that step of `maintenance` in Codex and Antigravity.
+4. Try that step of `maintenance` in Codex and Antigravity.
