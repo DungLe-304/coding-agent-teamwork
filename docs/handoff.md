@@ -14,7 +14,8 @@ Shared review rules, so that one agent can review what another wrote.
 ## Done this session
 - A Code Review Rules section in `AGENTS.md`, the demo project, and `project-setup`. `maintenance`
   offers it to older projects. See `docs/decisions/2026-12-24-review-rules-in-agents-md.md`.
-- `start-session`: lists the unresolved review comments of an open pull request.
+- `start-session`: lists the unresolved review comments of an open pull request, all pages of them
+  (found by the Codex review of the pull request).
 - `README.md` and `CHANGELOG.md` describe both. Two new tests in `tests/run.sh`.
 
 ## Modified / uncommitted files

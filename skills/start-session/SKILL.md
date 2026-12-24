@@ -104,9 +104,10 @@ if pr=$(prs) &&
   echo "CI for this commit: ${ci:-none}"
   # Only for an open pull request. The first field is its number.
   case "$pr" in *[[:space:]]OPEN* | *" open")
-    if open=$(gh api graphql -F owner='{owner}' -F repo='{repo}' -F n="${pr%%[!0-9]*}" -f query='
-      query($owner: String!, $repo: String!, $n: Int!) { repository(owner: $owner, name: $repo) {
-        pullRequest(number: $n) { reviewThreads(first: 100) { nodes {
+    if open=$(gh api graphql --paginate -F owner='{owner}' -F repo='{repo}' -F n="${pr%%[!0-9]*}" -f query='
+      query($owner: String!, $repo: String!, $n: Int!, $endCursor: String) { repository(owner: $owner, name: $repo) {
+        pullRequest(number: $n) { reviewThreads(first: 100, after: $endCursor) {
+          pageInfo { hasNextPage endCursor } nodes {
           isResolved path line comments(first: 1) { nodes { author { login } } } } } } } }' \
       --jq '.data.repository.pullRequest.reviewThreads.nodes[] | select(.isResolved | not) |
         "- \(.path):\(.line // "outdated"), by \(.comments.nodes[0].author.login // "unknown")"' 2>/dev/null); then

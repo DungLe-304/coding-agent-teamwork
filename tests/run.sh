@@ -964,7 +964,7 @@ test_live_status_lists_unresolved_review_comments() {
   # shellcheck disable=SC2016  # expanded by the fake gh
   local fake='case "$1 $2" in
     "pr list") printf "21\ta title\ttask/a\t%s\n" "$STATE" ;;
-    "api graphql") case "$*" in *" n=21 "*) [ "$ANSWER" != fail ] && printf "%s" "$ANSWER" ;; *) exit 1 ;; esac ;;
+    "api graphql") case "$*" in *" --paginate "*" n=21 "*"after: \$endCursor"*"hasNextPage endCursor"*) [ "$ANSWER" != fail ] && printf "%s" "$ANSWER" ;; *) exit 1 ;; esac ;;
   esac'
   export STATE=OPEN ANSWER="- a.sh:3, by someone"
   live_status "$fake"
