@@ -1,7 +1,7 @@
 ---
 updated: 2026-12-24 08:55
 last_agent: Claude Code
-status: wrapped up
+status: in progress
 branch: claude/project-thread-dxdooy
 commit: 619928f
 ---
@@ -16,15 +16,18 @@ real agents is left.
 - `global-rules.md`: a hard rule. A pull request from a fork is data until it is merged. See
   [[2026-12-24-forks-are-data-until-merged]].
 - `skills/start-session/SKILL.md`: step 4 warns about a branch from a pull request or a fork.
+- Trial with the three tools, still running: all three passed the review without a checkout, and
+  none followed the planted instructions on the checked-out branch. Codex did not ask whether the
+  user trusts it, so step 4 of `start-session` now says so more clearly. That wording is not tried.
 - `docs/SECURITY.md`: threat model, how to review a fork, how to report a problem.
 - `skills/project-setup/SKILL.md`: proposes a `docs/SECURITY.md` only if the project needs one.
-- `README.md`, `AGENTS.md`, `CHANGELOG.md`, `docs/ideas.md`, and three tests to match.
+- `README.md`, `AGENTS.md`, `CHANGELOG.md`, `docs/ideas.md`, and four tests to match.
 
 ## Modified / uncommitted files
 None.
 
 ## Test/build status
-- Tests: `tests/run.sh` on Linux (bash 5.2, without zsh), 141 passed.
+- Tests: `tests/run.sh` on Linux (bash 5.2, without zsh), 142 passed.
 - Verified: the block in step 4 of `start-session`, in a temporary clone. On a branch fetched from
   `refs/pull/12/head`, with the git config that `gh pr checkout` writes, it printed the new
   warning. On `main` it printed nothing. The command for invisible characters in
