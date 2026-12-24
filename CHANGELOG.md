@@ -5,6 +5,17 @@ This project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.10.2] - 2026-12-24
+
+### Fixed
+- `merge-work` checks for uncommitted changes in the same block that merges, and does not merge if it
+  finds any. In a trial, Claude Code ran the separate check and the merge in one call, so the check
+  could not have stopped the merge.
+- `merge-work` tells the agent to run each block on its own and to read its output first.
+  `start-session` says the same for the block that marks the folder as in use.
+- `project-setup` and `maintenance` show the whole text of the Code Review Rules before you approve it.
+  In trials, Claude Code only described the two standard points.
+
 ## [1.10.1] - 2026-12-24
 
 ### Fixed

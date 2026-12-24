@@ -151,7 +151,9 @@ and copy the first two points exactly:
 
 Take the last point from the code, the decisions, and past bugs. Leave out what the tests or a
 linter already catch, and what another section says. If you find nothing specific, ask me, or
-leave the point out. Show me the section and wait for my approval. If I decline, leave it out.
+leave the point out. Show me the whole section, word for word as it will be in the file, and wait
+for my approval. That includes the first two points: do not describe or shorten them, or only say
+that they are the standard ones. If I decline, leave it out.
 
 ## Step 4 — Create CLAUDE.md (repo root)
 ```markdown

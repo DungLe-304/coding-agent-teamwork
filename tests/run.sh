@@ -332,6 +332,20 @@ test_skills_with_checks_say_to_run_the_blocks_as_written() {
   done
 }
 
+test_checks_are_not_run_together_with_the_step_they_guard() {
+  one_line "$REPO/skills/merge-work/SKILL.md" "$WORK/$TEST/text"
+  assert_has "$WORK/$TEST/text" "Run each block in a call of its own"
+  one_line "$REPO/skills/start-session/SKILL.md" "$WORK/$TEST/text"
+  assert_has "$WORK/$TEST/text" "Run it in a call of its own, after you have read the output of the check"
+}
+
+test_code_review_rules_are_shown_in_full_before_approval() {
+  one_line "$REPO/skills/project-setup/SKILL.md" "$WORK/$TEST/text"
+  assert_has "$WORK/$TEST/text" "Show me the whole section, word for word as it will be in the file"
+  one_line "$REPO/skills/maintenance/SKILL.md" "$WORK/$TEST/text"
+  assert_has "$WORK/$TEST/text" "show all of it word for word"
+}
+
 test_handoff_template_is_installed_for_every_tool() {
   all_tools
   install
@@ -1331,6 +1345,54 @@ assert_task_kept() {  # assert_task_kept <name>  Both the worktree and the branc
   assert_exists "$TREES/$1/$1.txt"
   git show-ref --verify --quiet "refs/heads/task/$1" || fail "branch task/$1 is gone"
   assert_has "$WORK/$TEST/out" "KEPT task/$1"
+}
+
+try_merge() {  # try_merge <name>  Runs the merge block of merge-work for one task.
+  skill_block 3 merge-work | sed "s|<branch>|task/$1|g" > "$WORK/$TEST/block.sh"
+  assert_has "$WORK/$TEST/block.sh" "git merge --no-ff --no-commit"
+  "$BASH" "$WORK/$TEST/block.sh" > "$WORK/$TEST/out" 2>&1
+}
+
+test_merge_block_merges_into_a_clean_checkout() {
+  new_parallel_project
+  split_task a
+  finish_task a
+  try_merge a || fail "the block did not merge: $(cat "$WORK/$TEST/out")"
+  assert_exists a.txt
+  git rev-parse -q --verify MERGE_HEAD > /dev/null || fail "the merge should wait for the commit"
+  assert_lacks "$WORK/$TEST/out" "STOPPED"
+}
+
+test_merge_block_stops_on_uncommitted_changes() {
+  new_parallel_project
+  split_task a
+  finish_task a
+  local kind
+  for kind in untracked modified staged; do
+    case "$kind" in
+      untracked) echo "new" > notes.txt ;;
+      modified) rm notes.txt; echo "more" >> CHANGELOG.md ;;
+      staged) git add CHANGELOG.md ;;
+    esac
+    if try_merge a; then fail "the block should fail with $kind changes"; fi
+    assert_has "$WORK/$TEST/out" "STOPPED: task/a was not merged"
+    if [ "$kind" = untracked ]; then
+      assert_has "$WORK/$TEST/out" "notes.txt"
+    else
+      assert_has "$WORK/$TEST/out" "CHANGELOG.md"
+    fi
+    assert_absent a.txt
+  done
+}
+
+test_merge_block_stops_if_git_status_fails() {
+  new_parallel_project
+  split_task a
+  finish_task a
+  echo broken > .git/index
+  if try_merge a; then fail "the block should fail"; fi
+  assert_has "$WORK/$TEST/out" "STOPPED: task/a was not merged"
+  assert_absent a.txt
 }
 
 test_clean_up_removes_a_merged_task() {

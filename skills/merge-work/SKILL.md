@@ -10,6 +10,9 @@ Run each Bash block below exactly as written, except for its `<placeholders>`. D
 block, or replace it with your own commands: that drops checks. If you skip a block or change it,
 say which one and why.
 
+Run each block in a call of its own, with no other commands, and read its output before you go on.
+A check that shares a call with the step after it cannot stop that step.
+
 1. **Check the folder.** Run this in the checkout that has the base branch: the `base`
    field in the task handoffs. In a task worktree, name the right folder
    (`git worktree list` shows it) and stop. If there are uncommitted changes, stop as
@@ -42,12 +45,21 @@ printf '\n.DS_Store\n' >> "$(git rev-parse --git-path info/exclude)"
    locally. Give the user the branches to open pull requests for, and stop. After those
    merges, and after the base branch is updated, continue at step 6 for each
    file that is left in `docs/handoffs/`.
-5. **Merge one task.** Finish steps 5 and 6 for one task before the next.
+5. **Merge one task.** Finish steps 5 and 6 for one task before the next. The block checks for
+   uncommitted changes again, because some may be new since step 1:
 
 ```bash
-git merge --no-ff --no-commit "<branch>"
+if changes=$(git status --porcelain -uall) && [ -z "$changes" ]; then
+  git merge --no-ff --no-commit "<branch>"
+else
+  echo "STOPPED: <branch> was not merged. Uncommitted changes, or git status failed:"
+  printf '%s\n' "$changes"
+  false
+fi
 ```
 
+   - On STOPPED, show the user the list and stop. Do not stash, commit, or delete these files
+     to get past the check, and do not run `git merge` another way.
    - Resolve a conflict only if both intentions can be kept, and tell the user how. If
      not, ask.
    - If the task was merged before and continued, git reports a modify/delete conflict on
