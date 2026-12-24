@@ -14,6 +14,7 @@ Record what the trial of the review rules in `project-setup` and `maintenance` s
 ## Done this session
 - Recorded the trial of `maintenance` and `project-setup` with the Code Review Rules, in the README,
   `CHANGELOG.md`, and `docs/devlog/2026-12-24.md`. No skill changed.
+- `README.md`: the introduction lists reviews, and says that the tools share rules and skills.
 
 ## Modified / uncommitted files
 None.

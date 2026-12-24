@@ -14,11 +14,14 @@ repository:
   time.
 - **[Use helper agents](#helper-agents):** when an agent gives a task to a subagent or to
   another tool, the main agent keeps the notes and the helper only reports back.
+- **[Review each other's work](#reviewing-each-others-work):** one agent reviews what another
+  wrote, by the same short rules in every tool.
 - **[Verified work](#seeing-a-change-work):** the handoff says what an agent ran and saw
   work, and what nobody has checked yet.
 
-You open each session yourself: this setup never launches an agent. It is plain Markdown
-files and two Bash scripts, with no dependencies.
+You open each session yourself: this setup never launches an agent. It gives the three tools
+the same shared rules and skills, as plain Markdown files, and two Bash scripts install and
+remove them. No dependencies.
 
 <img src="docs/assets/handoff-demo.gif" width="600" alt="Nine captioned screenshots: Codex starts from Claude Code's commit, implements the feature, and stops without wrapping up. Antigravity sees that, asks whether Codex is still working, re-runs the tests, wraps up, and commits.">
 
