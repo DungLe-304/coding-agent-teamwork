@@ -1,0 +1,4 @@
+# The same line endings everywhere, also with the default settings of Git for Windows:
+# Bash cannot run CRLF scripts, and CMD can misread LF ones.
+* text=auto eol=lf
+*.cmd text eol=crlf

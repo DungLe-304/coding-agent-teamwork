@@ -29,6 +29,15 @@ This also applies to projects with an older protocol, or without AGENTS.md.
   run at the same time. Check a helper's changes with `git diff` before relying on them,
   then record them in the handoff as your own.
 
+### On Windows
+The bash blocks in the skills of this setup need Git Bash, also if your own shell is
+PowerShell or CMD. Never translate them to PowerShell. Save the block, unchanged except for
+its placeholders, with your file tool as a `.sh` file in the temp folder, not in the repo
+(UTF-8 without BOM, LF line endings). Then run it from the folder that the skill names:
+`& "C:\Program Files\Git\bin\bash.exe" "<file>"`. If Git is installed elsewhere, use the
+`bin\bash.exe` of that folder, but not a plain `bash`, which may start WSL. If it does not
+run, tell me, and do not merge or delete anything another way.
+
 ### If the project already has AGENTS.md with a "Session protocol"
 - Follow that protocol. It overrides the defaults below, except for milestones.
 - Milestones, only if `docs/handoff.md` exists: after each finished step, and

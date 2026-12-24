@@ -22,7 +22,7 @@ The Session protocol in AGENTS.md says who is a helper. If it does not, the glob
 f=docs/handoffs/$(git branch --show-current | tr / -).md
 [ -f "$f" ] || f=docs/handoff.md
 saved=$(sed -n 's/^commit: *"\{0,1\}\([0-9a-f]\{7,64\}\).*/\1/p' "$f" | head -n 1)
-branch=$(sed -n 's/^branch: *//p' "$f" | head -n 1)
+branch=$(sed -n 's/^branch: *//p' "$f" | head -n 1 | tr -d '\r')
 now=$(git branch --show-current)
 if grep -q '^status: in progress' "$f"; then
   echo "WARNING: status is 'in progress': the last session was not wrapped up"
@@ -92,13 +92,14 @@ while IFS='|' read -r b dir; do
   else
     continue
   fi
+  text=$(printf '%s\n' "$text" | tr -d '\r')  # CRLF, as Git for Windows writes it
   field() { printf '%s\n' "$text" | sed -n "s/^$1: *//p" | head -n 1; }
   base=$(field base)
   state=$(field status)
   # Merged: the branch is part of its base, or, after a squash merge, the base once
   # had the exact version of the handoff that is on the branch now. Not if the handoff
   # in the worktree has uncommitted changes: then work on the task has continued.
-  if [ "$text" = "$(git show "$b:$f" 2>/dev/null)" ] &&
+  if [ "$text" = "$(git show "$b:$f" 2>/dev/null | tr -d '\r')" ] &&
     { git merge-base --is-ancestor "$b" "${base:-HEAD}" 2>/dev/null ||
       git log --format= --raw --no-abbrev "$b..${base:-HEAD}" -- "$f" 2>/dev/null |
         grep -q "$(git rev-parse "$b:$f")"; }; then
