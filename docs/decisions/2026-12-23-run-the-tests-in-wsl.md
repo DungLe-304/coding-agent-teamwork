@@ -23,7 +23,8 @@ Use `wsl --install --distribution Ubuntu`, and clone the repo inside WSL as a no
 - A checkout made by Git for Windows can get CRLF line endings, which break the scripts.
 
 ## Consequences
-- The job downloads Ubuntu on every run, so it can fail when that download does.
+- The job installs Ubuntu on every run, so it can fail when that install does. The install
+  hung once for 20 minutes, so the job stops it after 4 minutes and tries up to 3 times.
 - It covers the scripts and the shell commands in the skills. It does not cover using
   Claude Code, Codex, or Antigravity in WSL, and the README says so.
 - WSL 1 and other distributions are not tested.

@@ -36,8 +36,25 @@ jobs:
     env:
       REF: ${{ github.ref }}
     steps:
+      # The install usually takes under a minute, but it can hang, so try it up to 3 times.
       - name: Install Ubuntu in WSL 2
-        run: wsl --install --distribution Ubuntu --version 2 --no-launch
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $false
+          foreach ($seconds in 240, 240, 240) {
+            $install = Start-Process wsl -PassThru -NoNewWindow -ArgumentList `
+              '--install --distribution Ubuntu --version 2 --no-launch'
+            $null = $install.Handle  # Without this, ExitCode can be empty.
+            if ($install.WaitForExit($seconds * 1000)) {
+              if ($install.ExitCode -eq 0) { exit 0 }
+              Write-Host "The install failed with exit code $($install.ExitCode)."
+            } else {
+              Write-Host "The install did not finish in $seconds seconds."
+              $install.Kill($true)
+            }
+            Restart-Service WSLService -Force
+            wsl --unregister Ubuntu  # Fails if nothing was registered yet, which is fine.
+          }
+          exit 1
       # Tests run as a normal user, because root ignores file permissions.
       - run: wsl -d Ubuntu -u root -- useradd --create-home --shell /bin/bash tester
       - name: Check that this is WSL 2
