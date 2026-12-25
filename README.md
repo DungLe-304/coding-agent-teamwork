@@ -11,8 +11,8 @@ You are halfway through a task in Claude Code when you hit your usage limit. You
 repo in Codex, and it knows nothing about the goal, what just changed, or the approach you rejected
 an hour ago.
 
-Each tool keeps its chat history to itself, but they all see your repository. So this setup keeps
-the context there, in Markdown files committed with your code. You say "wrap up" in one tool and
+You cannot count on the chat coming with you, but every tool can read your repository. So this setup
+keeps the context there, in Markdown files committed with your code. You say "wrap up" in one tool and
 "start session" in the next.
 
 Let Claude Code, OpenAI Codex, and Google Antigravity work together on the same repository:
@@ -61,7 +61,9 @@ session in each tool, so that it loads the rules and skills.
 Antigravity, or `$project-setup` in Codex. The agent looks at the repo, asks about what it cannot
 work out, and creates `AGENTS.md`, `CLAUDE.md`, and `docs/`.
 
-**3. Work, then hand off.** Say "wrap up" before you stop, and "start session" in the next tool.
+**3. Work, then hand off.** Say "wrap up" before you stop. The agent writes the handoff and suggests a
+commit, which it only makes if you ask. In the next tool, say "start session": the agent sums up where
+things stand, proposes the next step, and waits for your go-ahead.
 
 ## How it works
 
@@ -73,26 +75,43 @@ handoff after each finished step, so there is one even if you run out of usage b
 The review rules and the checks behind "Verified work" are optional: `project-setup` proposes them, and
 adds them only if you agree.
 
+This is part of the [handoff](examples/demo-project/docs/handoff.md) in the
+[demo project](examples/demo-project/):
+
+```markdown
+## Test/build status
+- Tests: `python3 -m unittest`, 3 passed.
+- Verified: `python3 report.py sample.csv` prints food 44.45, rent 650.00, and
+  transport 2.75.
+- Not verified: `--month` on the command line. Only `load_rows()` is tested.
+
+## Next steps
+1. `report.py`, `main()`: add a `--json` flag that prints the dict from
+   `totals()` with `json.dumps`. `Decimal` is not JSON serializable, so print
+   amounts as strings to keep them exact.
+```
+
 ## What it adds to your repo
 
 | File | What it holds |
 |---|---|
 | `AGENTS.md` | The project rules that every agent follows |
 | `CLAUDE.md` | Makes Claude Code read `AGENTS.md` |
+| `docs/project-brief.md` | The goals and the scope |
 | `docs/handoff.md` | The current state, what was checked, and the next steps |
 | `docs/devlog/` | A daily log |
 | `docs/decisions/` | Past decisions, with the options you rejected and why |
 
-You can read them all yourself, and `docs/` also opens as an [Obsidian](https://obsidian.md) vault.
-To see a real one, look at the [handoff](examples/demo-project/docs/handoff.md) in the
-[demo project](examples/demo-project/).
+It also adds templates, a file for ideas, and `docs/personal-notes.md`, which is only for you and is not
+committed. You can read everything yourself, and `docs/` opens as an [Obsidian](https://obsidian.md)
+vault.
 
 ## Skills
 
 | Skill | What it does |
 |---|---|
 | `project-setup` | Creates the files above, once per project |
-| `start-session` | Reads the handoff, checks that it is up to date, and proposes the next step |
+| `start-session` | Reads the handoff, checks that it is up to date, names what is not verified, and proposes the next step |
 | `wrap-up` | Updates the handoff and the daily log, and suggests a commit |
 | `log-decision` | Records a decision and its reasons |
 | `split-work` | Prepares 2 or 3 tasks to work on in parallel |
