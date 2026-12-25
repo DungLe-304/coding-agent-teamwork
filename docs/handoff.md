@@ -1,30 +1,28 @@
 ---
-updated: 2026-12-25 00:12
+updated: 2026-12-25 06:27
 last_agent: Claude Code
 status: wrapped up
-branch: claude/project-thread-lne987
-commit: 6be2f31
+branch: claude/project-thread-mciihv
+commit: c3f2884
 ---
 
 # Handoff
 
 ## Current objective
-Prepare v1.10.2: `merge-work` cannot merge past its own check, and the review rules are shown in full
-before the user approves them.
+Bring the overview image in the README up to date with v1.10.2.
 
 ## Done this session
-- `skills/merge-work/SKILL.md`: the merge block checks for uncommitted changes and stops if there are any.
-  Each block runs in a call of its own.
-- `skills/start-session/SKILL.md`: the marker is written only after the output of the check is read.
-- `skills/project-setup/SKILL.md`, `skills/maintenance/SKILL.md`: the preview has the whole text of the Code
-  Review Rules, word for word.
-- `tests/run.sh`: five tests for this. `CHANGELOG.md`: v1.10.2.
-- `docs/decisions/2026-12-24-check-in-the-merge-block.md`: why the check is in the block.
+- `docs/assets/overview.svg`: added "Review each other's work" and "Verified work". The boxes of
+  `AGENTS.md` and `docs/handoff.md` now mention review rules and checks.
+- `README.md`: the alt text of the image, and a sentence that the two sections are optional.
+- `CHANGELOG.md`: entry under Unreleased.
 
 ## Modified / uncommitted files
 None.
 
 ## Test/build status
+- Verified: the image, opened in Chromium at the width of the README, is complete and readable.
+- The entries below are from v1.10.2 and earlier. No script or skill changed since then.
 - Tests: `tests/run.sh` on Linux (Bash 5.2), 154 passed. The tests of the merge block and of tasks also
   passed with zsh installed.
 - Verified: the merge block from an installed skill, in Bash and in zsh. With a new file it printed STOPPED

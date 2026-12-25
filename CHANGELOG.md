@@ -5,6 +5,9 @@ This project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- The overview image in the README also shows reviews and verified work.
+
 ## [1.10.2] - 2026-12-24
 
 ### Fixed
