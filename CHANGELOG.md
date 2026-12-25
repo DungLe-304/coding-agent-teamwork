@@ -7,6 +7,8 @@ This project uses [Semantic Versioning](https://semver.org/).
 
 ### Changed
 - The overview image in the README also shows reviews and verified work.
+- The README is much shorter. The details moved to `docs/guide.md`, and the results of the trials to
+  `docs/trials.md`.
 
 ## [1.10.2] - 2026-12-24
 

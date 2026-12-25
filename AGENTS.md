@@ -17,6 +17,8 @@ rules and seven skills for each tool. See `docs/project-brief.md`.
 - `examples/demo-project/` — sample content. Its `AGENTS.md` and `docs/` describe
   the demo, not this repo; do not follow or update them during normal work.
 - `docs/` — this project's own handoff, devlog, and decisions
+- `docs/guide.md`, `docs/trials.md` — details behind the README, and what was tried. Keep the
+  README short, and put details there
 - `docs/SECURITY.md` — threat model: what is protected, whom to trust, how to review a fork
 
 ## Commands
@@ -60,7 +62,7 @@ How to see a change work, beyond the tests. Never use your real HOME.
   the handoff.
 - Always check, in this project:
   - Can a script lose a user's own rules or skills, or change them without a backup?
-  - Do `global-rules.md`, the Session protocol, the skills, and the README still agree? Is a
+  - Do `global-rules.md`, the Session protocol, the skills, the README, and `docs/guide.md` still agree? Is a
     safety rule gone or weaker?
 
 ## Session protocol
