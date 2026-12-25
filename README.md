@@ -49,10 +49,11 @@ agent, whichever tool it runs in, reads the handoff and continues.
 
 ## How it works
 
-<img src="docs/assets/overview.svg" width="800" alt="Three ways to work on one repository. Hand off: Claude Code, Codex, and Antigravity take turns; one says 'wrap up', the next says 'start session', and the context is in AGENTS.md, docs/handoff.md, docs/devlog/, and docs/decisions/. Work in parallel: split-work gives each task its own worktree and branch, and merge-work merges them one at a time. Helper agents: the main agent gives a helper one task, gets a report, and keeps the notes.">
+<img src="docs/assets/overview.svg" width="800" alt="How agents work together on one repository. Hand off: Claude Code, Codex, and Antigravity take turns; one says 'wrap up', the next says 'start session', and the context is in AGENTS.md, docs/handoff.md, docs/devlog/, and docs/decisions/. Work in parallel: split-work gives each task its own worktree and branch, and merge-work merges them one at a time. Helper agents: the main agent gives a helper one task, gets a report, and keeps the notes. Review: one agent reports findings on a change that another wrote, by the same rules in AGENTS.md, and edits nothing. Verified work: the handoff lists what an agent ran and saw work, and what is not verified, which start-session proposes to check.">
 
-The order and the tools are examples: any of the three can take any part. `install.sh` runs
-once per machine and gives each tool the same rules and skills.
+The order and the tools are examples: any of the three can take any part. The review
+rules and the Verify section are optional. `install.sh` runs once per machine and gives each
+tool the same rules and skills.
 
 [examples/demo-project](examples/demo-project/) shows what these files look like
 after three sessions with three different agents. Its
