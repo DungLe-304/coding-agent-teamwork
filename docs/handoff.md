@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-25 06:56
+updated: 2026-12-25 07:03
 last_agent: Claude Code
 status: wrapped up
 branch: claude/project-thread-3ryobu
-commit: 9f68495
+commit: be89ea0
 ---
 
 # Handoff
@@ -12,7 +12,7 @@ commit: 9f68495
 Make the README short, clear, and inviting, without losing the details.
 
 ## Done this session
-- `README.md`: rewritten, from 575 to about 210 lines. At the user's request, it keeps the
+- `README.md`: rewritten, from 575 to about 220 lines. At the user's request, it keeps the
   list of the five features from the old introduction.
 - `docs/guide.md`: new, with the details that were in the README. `docs/trials.md`: new, with what was
   tried and what was not.

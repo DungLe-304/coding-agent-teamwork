@@ -96,22 +96,27 @@ The tools in the image are examples: any of the three can take any part, and two
 are enough. The review rules and the checks behind "Verified work" are optional: `project-setup`
 proposes them, and adds them only if you agree.
 
-## Everyday use
+## Skills and when to use them
 
-| You want to | Say or type | What happens |
+| Skill | When to use it | What it does |
 |---|---|---|
-| Set up a project | `/project-setup` | The agent creates the files listed below |
-| Stop, or switch tools | "wrap up" | It updates the handoff and the daily log, and suggests a commit |
-| Continue | "start session" | It checks that the handoff is up to date, names what is not verified, and proposes the next step |
-| Remember why you chose something | "log this decision" | It writes down the decision, the reasons, and the options you rejected |
-| Work on 2 or 3 tasks at once | `/split-work` | Each task gets its own folder, branch, and handoff, and you open an agent in each |
-| Bring those tasks together | `/merge-work` | It merges them one at a time, runs the tests, and offers to clean up |
-| Get a second opinion | "review the changes on this branch", in another tool | It reports what it finds. The review rules tell it to edit nothing |
-| Tidy up, or update an older project | `/maintenance` | It proposes fixes for old notes and outdated rules. Every week or two is enough |
+| `project-setup` | Once per project | Creates the files listed below, and recommends some of your installed skills that fit the project. It never installs one |
+| `start-session` | You start, or continue in another tool | Reads the handoff and checks that it is up to date. Reports push, pull request, and CI status, open review comments, parallel tasks, and what is not verified. Warns if another agent may be working in the folder, then proposes the next step |
+| `wrap-up` | You stop, or switch tools | Checks that recent changes work, rewrites the handoff, updates the daily log, and suggests a commit |
+| `log-decision` | You made an important choice | Records the decision, the reasons, and the options you rejected |
+| `split-work` | You want 2 or 3 tasks done at the same time | Gives each task its own folder (a git worktree), branch, and handoff. You open an agent in each |
+| `merge-work` | Those tasks are wrapped up | Merges them one at a time, runs the tests, checks the merged result, and offers to clean up |
+| `maintenance` | Every week or two, or after an update of this setup | Proposes fixes for old notes and outdated rules, and keeps the checks, the review rules, and the recommended skills up to date |
 
-In Codex, type `$` instead of `/`, as in `$split-work`. The skills behind "wrap up", "start session",
-and "log this decision" are `wrap-up`, `start-session`, and `log-decision`, and you can type those too.
-More in the guide: [skills in detail](docs/guide.md#skills-in-detail).
+**How to run one:** type `/wrap-up` in Claude Code and Antigravity, or `$wrap-up` in Codex. For three of
+them you can also just say "start session", "wrap up", or "log this decision".
+
+Claude Code and Codex run the other four only when you call them by name. Antigravity has no such setting,
+so it may start them on its own. `project-setup` and `maintenance` ask before they overwrite anything, and
+`split-work` and `merge-work` before they create, merge, or remove anything.
+
+**A review needs no skill.** Open another tool and say "review the changes on this branch". It reports what
+it finds, and the review rules tell it to edit nothing.
 
 ## What it adds to your repo
 

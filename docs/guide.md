@@ -162,35 +162,6 @@ before it changes anything.
 
 What was tried, and what was not: [Trials](trials.md#reviewing-each-others-work).
 
-## Skills in detail
-
-| Skill | What it does | When |
-|---|---|---|
-| `project-setup` | Creates `AGENTS.md`, `CLAUDE.md`, and `docs/`, and recommends installed skills | Once per project |
-| `start-session` | Reads the handoff, checks whether it is stale, checks push, pull request, and CI status, lists unresolved review comments, names what is not verified yet, lists parallel tasks, warns if another agent may be working in the folder, proposes the next step | Start of a session |
-| `wrap-up` | Checks that recent changes work, rewrites the handoff, updates the daily log, suggests a commit | End of a session |
-| `log-decision` | Records a decision with its alternatives and reasons | After an important choice |
-| `split-work` | Splits work into 2 or 3 independent tasks, each with its own worktree, branch, and handoff | To work in parallel |
-| `merge-work` | Merges finished tasks one at a time, with tests, checks the merged result, and cleans up their worktrees | When the tasks are wrapped up |
-| `maintenance` | Cleans up old notes and outdated rules, and keeps the Verify section, the review rules, and the recommended skills up to date | Every week or two |
-
-How to run one:
-
-| Tool | Type | Or say |
-|---|---|---|
-| Claude Code | `/wrap-up` | "wrap up" |
-| OpenAI Codex | `$wrap-up`, or pick it from `/skills` | "wrap up" |
-| Google Antigravity | `/wrap-up` | "wrap up" |
-
-In Claude Code and Codex, `project-setup`, `split-work`, `merge-work`, and
-`maintenance` only run when you call them by name. Antigravity has no such setting,
-so it may start them on its own. `project-setup` and `maintenance` ask before they
-overwrite anything, and `split-work` and `merge-work` before they create, merge, or
-remove anything.
-
-`project-setup` also proposes a few of your installed skills that fit the project, and lists the ones
-you approve in `AGENTS.md`. It never installs a skill.
-
 ## Windows (experimental)
 
 Install [Git for Windows](https://git-scm.com/download/win), which includes Git Bash. Then
