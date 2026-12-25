@@ -421,7 +421,7 @@ test_helper_rules_are_in_the_global_rules_and_the_protocol() {
 
 test_helper_opening_text_is_the_same_everywhere() {
   local f
-  for f in global-rules.md skills/project-setup/SKILL.md README.md; do
+  for f in global-rules.md skills/project-setup/SKILL.md docs/guide.md; do
     one_line "$REPO/$f" "$WORK/$TEST/text"
     assert_has "$WORK/$TEST/text" "You are a helper agent. Do only this task. Skip the session-start steps, do not edit the handoff, devlog, or decision notes, do not commit, and report what you changed."
   done
@@ -526,11 +526,11 @@ test_demo_verify_section_and_handoff_show_the_real_output() {
   assert_eq "$(tr -d '\r' < "$out" | awk '{ printf "%s %s,", $1, $2 }')" "food 12.40,"
 }
 
-test_readme_shows_the_verify_section_of_the_demo() {
+test_guide_shows_the_verify_section_of_the_demo() {
   sed -n '/^## Verify$/,/^- Needs the user/p' "$REPO/examples/demo-project/AGENTS.md" > "$WORK/$TEST/demo"
   assert_has "$WORK/$TEST/demo" "Needs the user"
-  sed -n '/^## Verify$/,/^- Needs the user/p' "$REPO/README.md" | diff "$WORK/$TEST/demo" - \
-    || fail "the Verify section in README.md differs from the one in the demo project"
+  sed -n '/^## Verify$/,/^- Needs the user/p' "$REPO/docs/guide.md" | diff "$WORK/$TEST/demo" - \
+    || fail "the Verify section in docs/guide.md differs from the one in the demo project"
 }
 
 test_review_rules_are_the_same_everywhere() {
@@ -1515,7 +1515,7 @@ test_ds_store_can_be_excluded_without_changing_the_project() {
 
 test_split_work_says_to_open_one_window_at_a_time() {
   local f
-  for f in skills/split-work/SKILL.md README.md; do
+  for f in skills/split-work/SKILL.md docs/guide.md; do
     tr -s ' \n' ' ' < "$REPO/$f" > "$WORK/$TEST/text"  # ignore line breaks
     assert_has "$WORK/$TEST/text" "in its own editor window, one at a time"
     assert_has "$WORK/$TEST/text" "check the folder name"

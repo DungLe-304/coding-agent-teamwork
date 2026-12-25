@@ -1,0 +1,109 @@
+# Trials
+
+What was tried with real sessions in the three tools, and what was not. Most of these are single
+runs on small projects, so read them as examples of what happened, not as proof that it always
+works. The [devlogs](devlog/) have more. The trial of the rule about pull requests from forks is in
+[Security](SECURITY.md#what-this-setup-does).
+
+## A real handoff
+
+One feature of this repo was passed through all three agents:
+
+1. **Claude Code** wrote failing tests and committed them with a handoff
+   ([72f1a34](https://github.com/DungLe-304/coding-agent-teamwork/commit/72f1a34)).
+2. **Codex** implemented the feature and updated the handoff. It finished its
+   turn, but did not wrap up or commit.
+3. **Antigravity** saw that the handoff was still `in progress`, asked whether
+   Codex was still working, re-ran the tests, wrapped up, and committed
+   ([8ebe281](https://github.com/DungLe-304/coding-agent-teamwork/commit/8ebe281)).
+
+The GIF in the [README](../README.md) shows selected frames, not the full sessions. Antigravity
+calls the Codex session "interrupted", but Codex was not cut off mid-edit: its
+code was complete and all tests passed.
+
+A session that stops partway through a change was tested separately, once, on a small
+Python repo. Claude Code had changed the test and one of two functions, so the program
+crashed. The handoff still said `wrapped up`, because Claude Code had not updated it.
+Antigravity found the unfinished change through git, asked before continuing, and
+finished it without losing work. The stopping point was partly reconstructed: see the
+[test log](devlog/2026-12-22.md).
+
+Chat sync between Claude and Codex was on, so Codex may have had access to synced
+Claude chats as well as the repo. That makes its step weaker evidence for the
+handoff files than Antigravity's.
+
+## Working in parallel
+
+There were two trials with two tasks each, on small repos, on a Mac. One merged
+locally, the other through pull requests, with one merge commit and one squash merge. In
+both, Claude Code split and merged the work, and Codex and Antigravity did one task each.
+The first cleanup after the squash merge deleted a branch that it should have kept, and no
+work was lost. The rule was made clearer in v1.4.2, and a repeat of the cleanup kept the
+branch. In a third trial, [on Windows](#windows-experimental), Codex split and merged the
+work. In a fourth, on a Mac, Antigravity did. **Not tried:** three tasks at once, and tasks
+whose changes conflict. Details are in the devlogs of
+[December 22](devlog/2026-12-22.md), [December 23](devlog/2026-12-23.md), and
+[December 24](devlog/2026-12-24.md).
+
+## Helper agents
+
+Each of the three tools was the main agent once with its own subagent and
+once with each of the other two tools as its helper. All nine combinations followed the rules,
+on one small repo, on a Mac. **Not tried:** Orchestrator mode, several
+helpers at the same time, and helpers in their own worktree. Whether one tool can call
+another depends on the tools. This setup does not add that.
+
+## Seeing a change work
+
+Each part was tried once, on a Mac, on three small copies of the demo project.
+
+- **A handoff through all three tools,** with a bug that the tests did not catch: `--month` did
+  nothing. Claude Code named it as not verified, was told to leave it, and kept it on the list.
+  Codex checked it first, and fixed the bug. The bug was easy to find, because Claude Code had
+  already seen the cause in the code and wrote it in the handoff.
+- **`project-setup`** in Codex, in a project whose README described the output wrongly. The
+  section named what the program really prints. A script that posts to a chat channel was not
+  run, and went under "Needs the user".
+- **`maintenance`** in Claude Code, in a project from v1.6.0. It proposed the section, the rule,
+  and the new handoff lines, and waited for approval.
+- **`split-work` and `merge-work`** in Antigravity, with Claude Code and Codex on the two tasks.
+  Claude Code used a subagent, and ran the checks again itself. Antigravity ran every check on
+  the merged result before it offered the cleanup.
+
+The "Verified" lines named what was run and what it showed. The same commands, run again on
+code rebuilt from the diffs, gave the same output. **Not tried:** Windows, pull requests, a
+merged result that does not work, and a program that is not a command-line tool.
+
+## Reviewing each other's work
+
+This was tried once, on a Mac, on a copy of the demo project. A change passed all tests but
+sent amounts through `float` and dropped bad rows without a message. Claude Code, Codex, and
+Antigravity each found both problems, with file and line, and edited nothing. Codex then answered a
+review with one real and one wrong finding: it fixed the first, rejected the second with the
+reason, and wrote what stayed open into the handoff. The list of comments was tried on a real pull
+request. After the release, `maintenance` and `project-setup` each added the section once in Claude
+Code, with points taken from the code, and wrote nothing before the user agreed. **Not tried:**
+Windows, how Codex and Antigravity write the section after you approve it (those trials stopped at
+the preview), and the same review without the section, so the
+trial does not show how much the section adds.
+
+## Windows (experimental)
+
+The test suite passes on Windows, and there was one trial with the Codex
+and Antigravity apps, on a small repo on Windows 10. Codex set up the project, split the work,
+and merged it. Antigravity took over from Codex, and each of them did one task. The cleanup
+removed the merged task and kept the one with a later commit. Antigravity ran the commands of
+`start-session` in Git Bash, and Codex the cleanup of `merge-work`. For `split-work`, Codex
+used PowerShell and first needed permission to write to git's own files. `uninstall.cmd`
+removed everything again. **Not tried:** Claude Code on Windows, pull requests, and squash
+merges there.
+
+## Claude Code in the cloud
+
+The script was tried in one cloud environment, with this repo, and then in one full
+handoff between two threads of a Claude Code project. The first ran `start-session`, made a
+small change, ran `wrap-up`, and pushed its branch. The second was told only the name of the
+branch. It ran `start-session`, and named the change, what was not verified, and the right next
+step. In another trial, Codex on a Mac took over a branch from a cloud session, ran the check
+that the handoff asked for, and handed it back. **Not tried:** the other skills in a cloud
+session, a handoff from there to Antigravity, and a repo other than this one.

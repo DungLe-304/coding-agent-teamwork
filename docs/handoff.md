@@ -1,30 +1,34 @@
 ---
-updated: 2026-12-25 06:27
+updated: 2026-12-25 06:41
 last_agent: Claude Code
 status: wrapped up
-branch: claude/project-thread-mciihv
-commit: c3f2884
+branch: claude/project-thread-3ryobu
+commit: 6860b82
 ---
 
 # Handoff
 
 ## Current objective
-Bring the overview image in the README up to date with v1.10.2.
+Make the README short, clear, and inviting, without losing the details.
 
 ## Done this session
-- `docs/assets/overview.svg`: added "Review each other's work" and "Verified work". The boxes of
-  `AGENTS.md` and `docs/handoff.md` now mention review rules and checks.
-- `README.md`: the alt text of the image, and a sentence that the two sections are optional.
-- `CHANGELOG.md`: entry under Unreleased.
+- `README.md`: rewritten, from 575 to about 170 lines.
+- `docs/guide.md`: new, with the details that were in the README. `docs/trials.md`: new, with what was
+  tried and what was not.
+- `tests/run.sh`: three tests now check `docs/guide.md`, where the text they look for moved.
+- `AGENTS.md` (directory map, review rules), `CHANGELOG.md`, and a decision note:
+  [[2026-12-25-short-readme]].
 
 ## Modified / uncommitted files
 None.
 
 ## Test/build status
-- Verified: the image, opened in Chromium at the width of the README, is complete and readable.
+- Tests: `tests/run.sh` on Linux (Bash 5.2), 154 passed. ShellCheck was not available here.
+- Verified: the install commands of the README in a temporary HOME, for all three tools. Each printed
+  "7 installed", and `uninstall.sh` removed them again.
+- Verified: the README, rendered in Chromium, shows its images and tables, and every relative link and
+  anchor in the README, the guide, the trials, and the security page exists.
 - The entries below are from v1.10.2 and earlier. No script or skill changed since then.
-- Tests: `tests/run.sh` on Linux (Bash 5.2), 154 passed. The tests of the merge block and of tasks also
-  passed with zsh installed.
 - Verified: the merge block from an installed skill, in Bash and in zsh. With a new file it printed STOPPED
   and the file, and merged nothing. In a clean checkout it merged and waited for the commit.
 - Tried by the user, who reported the result, in the three tools on a Mac: `merge-work` stopped on a file that
@@ -35,7 +39,6 @@ None.
 - Tried by the user, who reported the result, in the three tools on a Mac: `start-session` asked first when
   the marker named another agent, and wrote its own marker only after the answer. The files on the Mac
   confirm both. One run per tool. Claude Code added three read-only commands to the call with the marker.
-- ShellCheck reports nothing.
 - Tried by the user, who reported the result, in Claude Code on a Mac: after `/start-session fix the login
   bug`, it ran all five blocks as written, by its own account. One run.
 - Tried by the user, who reported the result, in Claude Code on a Mac: `merge-work` with extra words after
@@ -92,6 +95,5 @@ None.
   as in the trial of v1.8.0. For "wrap up", the global rules now tell it to read the skill.
 
 ## Next steps
-1. Release v1.10.2 from `main`, unless `git ls-remote --tags` already lists it.
-2. `skills/merge-work/SKILL.md`, step 7: in the trial, Claude Code asked for the approval of the cleanup
+1. `skills/merge-work/SKILL.md`, step 7: in the trial, Claude Code asked for the approval of the cleanup
    together with the merge. Decide whether the skill should allow that or forbid it.
