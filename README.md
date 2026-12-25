@@ -15,6 +15,23 @@ Each tool keeps its chat history to itself, but they all see your repository. So
 the context there, in Markdown files committed with your code. You say "wrap up" in one tool and
 "start session" in the next.
 
+Let Claude Code, OpenAI Codex, and Google Antigravity work together on the same repository:
+
+- **[Hand off](docs/trials.md#a-real-handoff):** stop in one tool and continue in another. The next
+  agent reads what was done, what was decided, and what comes next.
+- **[Work in parallel](docs/guide.md#working-in-parallel):** split work into independent tasks, one
+  agent on each, every task in its own git worktree and branch. Then merge them one at a time.
+- **[Use helper agents](docs/guide.md#helper-agents):** when an agent gives a task to a subagent or to
+  another tool, the main agent keeps the notes and the helper only reports back.
+- **[Review each other's work](docs/guide.md#reviewing-each-others-work):** one agent reviews what
+  another wrote, by the same short rules in every tool.
+- **[Verified work](docs/guide.md#seeing-a-change-work):** the handoff says what an agent ran and saw
+  work, and what nobody has checked yet.
+
+You open each session yourself: this setup never launches an agent. It gives the three tools the same
+shared rules and skills, as plain Markdown files, and two Bash scripts install and remove them. No
+dependencies.
+
 <img src="docs/assets/handoff-demo.gif" width="600" alt="Nine captioned screenshots: Codex starts from Claude Code's commit, implements the feature, and stops without wrapping up. Antigravity sees that, asks whether Codex is still working, re-runs the tests, wraps up, and commits.">
 
 These are selected frames from a real feature of this repo. Claude Code
@@ -26,7 +43,7 @@ tests, and [committed](https://github.com/DungLe-304/coding-agent-teamwork/commi
 ## Quick start
 
 You need macOS or Linux, and at least one of the three tools, which you have run at least once.
-There is nothing else to install. For Windows, see [Other places to run it](#other-places-to-run-it).
+For Windows, see [Other places to run it](#other-places-to-run-it).
 
 **1. Install the rules and skills** for every tool found on your machine:
 
@@ -46,27 +63,15 @@ work out, and creates `AGENTS.md`, `CLAUDE.md`, and `docs/`.
 
 **3. Work, then hand off.** Say "wrap up" before you stop, and "start session" in the next tool.
 
-## What your agents can do
+## How it works
 
 <img src="docs/assets/overview.svg" width="800" alt="How agents work together on one repository. Hand off: Claude Code, Codex, and Antigravity take turns; one says 'wrap up', the next says 'start session', and the context is in AGENTS.md, docs/handoff.md, docs/devlog/, and docs/decisions/. Work in parallel: split-work gives each task its own worktree and branch, and merge-work merges them one at a time. Helper agents: the main agent gives a helper one task, gets a report, and keeps the notes. Review: one agent reports findings on a change that another wrote, by the same rules in AGENTS.md, and edits nothing. Verified work: the handoff lists what an agent ran and saw work, and what is not verified, which start-session proposes to check.">
 
-- **Hand off.** The next agent reads what was done, what was decided, and what comes next. Agents
-  are told to update the handoff after each finished step, so there is one even if you run out of
-  usage before you can wrap up.
-- **[Work in parallel](docs/guide.md#working-in-parallel).** `split-work` divides the work into 2 or
-  3 independent tasks, each in its own git worktree and branch. You open one agent on each, and
-  `merge-work` merges them one at a time and runs the tests.
-- **[Use helper agents](docs/guide.md#helper-agents).** When an agent gives a task to a subagent or
-  to another tool, the helper only reports back. The main agent keeps the notes.
-- **[Review each other's work](docs/guide.md#reviewing-each-others-work).** Ask a second tool to
-  review what the first one wrote. The review rules are in `AGENTS.md`, so they are the same for all
-  three, and the reviewer edits nothing.
-- **[Verify the work](docs/guide.md#seeing-a-change-work).** Tests can pass while the program is
-  broken. The handoff lists what an agent ran and saw work, and what nobody has checked yet.
+The tools in the image are examples: any of the three can take any part. Agents are told to update the
+handoff after each finished step, so there is one even if you run out of usage before you can wrap up.
 
-The tools in the image are examples: any of the three can take any part. You open each session
-yourself, because this setup never launches an agent. The review rules and the checks are optional:
-`project-setup` proposes them, and adds them only if you agree.
+The review rules and the checks behind "Verified work" are optional: `project-setup` proposes them, and
+adds them only if you agree.
 
 ## What it adds to your repo
 
