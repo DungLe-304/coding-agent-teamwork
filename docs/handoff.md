@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-25 00:08
+updated: 2026-12-25 00:12
 last_agent: Claude Code
 status: wrapped up
 branch: claude/project-thread-lne987
-commit: 3015f83
+commit: 6be2f31
 ---
 
 # Handoff
@@ -36,7 +36,7 @@ None.
   whole text of the Code Review Rules before approval, in each of the three tools. One run each.
 - Tried by the user, who reported the result, in the three tools on a Mac: `start-session` asked first when
   the marker named another agent, and wrote its own marker only after the answer. The files on the Mac
-  confirm both. One run per tool.
+  confirm both. One run per tool. Claude Code added three read-only commands to the call with the marker.
 - ShellCheck reports nothing.
 - Tried by the user, who reported the result, in Claude Code on a Mac: after `/start-session fix the login
   bug`, it ran all five blocks as written, by its own account. One run.
