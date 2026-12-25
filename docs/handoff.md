@@ -1,35 +1,50 @@
 ---
-updated: 2026-12-24 23:09
+updated: 2026-12-25 00:12
 last_agent: Claude Code
 status: wrapped up
-branch: claude/project-thread-cdshr6
-commit: 36e5a31
+branch: claude/project-thread-lne987
+commit: 6be2f31
 ---
 
 # Handoff
 
 ## Current objective
-Make agents run the Bash blocks of the skills as written.
+Prepare v1.10.2: `merge-work` cannot merge past its own check, and the review rules are shown in full
+before the user approves them.
 
 ## Done this session
-- `skills/start-session/SKILL.md` and `skills/merge-work/SKILL.md`: run each block as written, also when a
-  task follows the skill's name, and name every block that was skipped or changed.
-- `tests/run.sh`: a test that both skills say so.
-- `CHANGELOG.md`: added to v1.10.1, which is not released yet.
+- `skills/merge-work/SKILL.md`: the merge block checks for uncommitted changes and stops if there are any.
+  Each block runs in a call of its own.
+- `skills/start-session/SKILL.md`: the marker is written only after the output of the check is read.
+- `skills/project-setup/SKILL.md`, `skills/maintenance/SKILL.md`: the preview has the whole text of the Code
+  Review Rules, word for word.
+- `tests/run.sh`: five tests for this. `CHANGELOG.md`: v1.10.2.
+- `docs/decisions/2026-12-24-check-in-the-merge-block.md`: why the check is in the block.
 
 ## Modified / uncommitted files
 None.
 
 ## Test/build status
-- Tests: `tests/run.sh` on Linux (Bash 5.2 and zsh), 149 passed.
-- ShellCheck, in the version of Ubuntu's package, reports one SC2015 note in `tests/run.sh`, on a
-  line that this session did not change. CI may use another version.
+- Tests: `tests/run.sh` on Linux (Bash 5.2), 154 passed. The tests of the merge block and of tasks also
+  passed with zsh installed.
+- Verified: the merge block from an installed skill, in Bash and in zsh. With a new file it printed STOPPED
+  and the file, and merged nothing. In a clean checkout it merged and waited for the commit.
+- Tried by the user, who reported the result, in the three tools on a Mac: `merge-work` stopped on a file that
+  appeared after its first check, and merged and cleaned up once the file was gone. The git state on the
+  Mac confirms both. Each ran the blocks on their own, by its own account. One run per tool.
+- Tried by the user, who reported the result, on a Mac: `maintenance` and `project-setup` showed the
+  whole text of the Code Review Rules before approval, in each of the three tools. One run each.
+- Tried by the user, who reported the result, in the three tools on a Mac: `start-session` asked first when
+  the marker named another agent, and wrote its own marker only after the answer. The files on the Mac
+  confirm both. One run per tool. Claude Code added three read-only commands to the call with the marker.
+- ShellCheck reports nothing.
 - Tried by the user, who reported the result, in Claude Code on a Mac: after `/start-session fix the login
   bug`, it ran all five blocks as written, by its own account. One run.
 - Tried by the user, who reported the result, in Claude Code on a Mac: `merge-work` with extra words after
   its name merged and removed the finished task, and left the unfinished one with its uncommitted
   file. It shortened no block, by its own account. The user's git output confirms the end state. One run.
-- Not verified: the same rule in Codex and Antigravity, and `merge-work` with a task that it must keep.
+- Not verified: `start-session` with this rule in Codex and Antigravity, and `merge-work` with a task that
+  it must keep.
 - Verified: the task list block from an installed skill, with `$0` to `$3` replaced by words as Claude
   Code does, printed the real state of a task, in Bash and in zsh. With the old `$1` it printed `unknown`.
 - Tried by the user, who reported the result, in Claude Code on a Mac: after `/start-session fix the login
@@ -52,14 +67,15 @@ None.
   Review Rules before the Session protocol, with the two standard points word for word, and only
   after approval.
 - Not verified: the WSL retry after a failed service restart. It needs a download error on the runner.
-- Not verified: that step in Codex and Antigravity. Nobody has run it there.
+- Not verified: that Codex and Antigravity write the approved Code Review Rules correctly. The trial
+  stopped at the preview.
 - Not verified: the shorter rules on Windows. The trial did not cover them.
 - Not verified: the last wording of the global rule about forks in Claude Code and Antigravity. They passed with
   the wording before it, and only Codex was tried again.
 - Not verified: a real pull request on GitHub, and `gh pr checkout`. The trial used a local remote.
 - Not verified: the new `docs/SECURITY.md` line in `project-setup`. Nobody has run it since.
-- Not verified: the `cannot read` line of the task list in a real sandbox. Only a test
-  covers it, with a folder that was moved away.
+- Tried by the user, who reported the result, in Antigravity on a Mac: in its sandbox, the task list said
+  `cannot read`, and it ran the block again outside the sandbox. By its own account, one run.
 
 ## Blockers and known issues
 - Not tried in a cloud session: `log-decision`, `project-setup`, `split-work`, `merge-work`,
@@ -78,11 +94,6 @@ None.
   as in the trial of v1.8.0. For "wrap up", the global rules now tell it to read the skill.
 
 ## Next steps
-1. Release v1.10.1 from `main`, unless `git ls-remote --tags` already lists it.
-2. `skills/merge-work/SKILL.md`: tell the agent to run a check on its own, and to read its result before
-   the step that it guards. In the trial, Claude Code ran the check for uncommitted changes and
-   `git merge` in one call, so the merge would have run even if the check had found something.
-3. `skills/project-setup/SKILL.md`, "The Code Review Rules section": ask for the whole text in the
-   preview. In both trials, the agent described the two standard points instead of showing them. The
-   files were right, so this can wait for the next version. `maintenance` points to the same section.
-4. Try that step of `maintenance` in Codex and Antigravity.
+1. Release v1.10.2 from `main`, unless `git ls-remote --tags` already lists it.
+2. `skills/merge-work/SKILL.md`, step 7: in the trial, Claude Code asked for the approval of the cleanup
+   together with the merge. Decide whether the skill should allow that or forbid it.

@@ -208,7 +208,8 @@ fi
    Once there is no warning, or the user has said that the other agent is done, mark
    the folder as in use. Replace `<your tool name>` with Claude Code, Codex, or
    Antigravity. If it fails, for example in a read-only sandbox or planning mode, mention
-   it in one line and continue. Then repeat this step once before your first edit:
+   it in one line and continue. Run it in a call of its own, after you have read the output of the
+   check: in one call with it, it would replace the other agent's marker. Then repeat this step once before your first edit:
 
 ```bash
 mkdir -p docs/.session && echo '*' > docs/.session/.gitignore &&

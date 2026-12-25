@@ -37,4 +37,5 @@ disable-model-invocation: true
    leftover files in `docs/handoffs/` and worktrees whose task is merged, and suggest
    the `merge-work` skill. Do not remove them here.
 7. Show the user a summary of proposed changes and wait for approval before
-   saving.
+   saving. For text that would go into AGENTS.md, show all of it word for word, also the
+   parts copied from `project-setup`. Do not only describe it.
