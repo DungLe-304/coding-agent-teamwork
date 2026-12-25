@@ -17,7 +17,7 @@ keeps the context there, in Markdown files committed with your code. You say "wr
 
 Let Claude Code, OpenAI Codex, and Google Antigravity work together on the same repository:
 
-- **[Hand off](docs/trials.md#a-real-handoff):** stop in one tool and continue in another. The next
+- **[Hand off](docs/guide.md#handing-off):** stop in one tool and continue in another. The next
   agent reads what was done, what was decided, and what comes next.
 - **[Work in parallel](docs/guide.md#working-in-parallel):** split work into independent tasks, one
   agent on each, every task in its own git worktree and branch. Then merge them one at a time.
@@ -67,16 +67,13 @@ things stand, proposes the next step, and waits for your go-ahead.
 
 ## How it works
 
-<img src="docs/assets/overview.svg" width="800" alt="How agents work together on one repository. Hand off: Claude Code, Codex, and Antigravity take turns; one says 'wrap up', the next says 'start session', and the context is in AGENTS.md, docs/handoff.md, docs/devlog/, and docs/decisions/. Work in parallel: split-work gives each task its own worktree and branch, and merge-work merges them one at a time. Helper agents: the main agent gives a helper one task, gets a report, and keeps the notes. Review: one agent reports findings on a change that another wrote, by the same rules in AGENTS.md, and edits nothing. Verified work: the handoff lists what an agent ran and saw work, and what is not verified, which start-session proposes to check.">
+The installer gives each tool the same rules and seven skills. The rules tell every agent to read the
+project's handoff when it starts and to update it after each finished step. If you run out of usage in
+the middle of a task, the last finished step should already be written down, and `start-session` looks in
+git for work that the handoff missed.
 
-The tools in the image are examples: any of the three can take any part. Agents are told to update the
-handoff after each finished step, so there is one even if you run out of usage before you can wrap up.
-
-The review rules and the checks behind "Verified work" are optional: `project-setup` proposes them, and
-adds them only if you agree.
-
-This is part of the [handoff](examples/demo-project/docs/handoff.md) in the
-[demo project](examples/demo-project/):
+A handoff is short and exact, so that a different agent can continue from it. This is part of the
+[one in the demo project](examples/demo-project/docs/handoff.md):
 
 ```markdown
 ## Test/build status
@@ -90,6 +87,31 @@ This is part of the [handoff](examples/demo-project/docs/handoff.md) in the
    `totals()` with `json.dumps`. `Decimal` is not JSON serializable, so print
    amounts as strings to keep them exact.
 ```
+
+The image shows all five ways of working together:
+
+<img src="docs/assets/overview.svg" width="800" alt="How agents work together on one repository. Hand off: Claude Code, Codex, and Antigravity take turns; one says 'wrap up', the next says 'start session', and the context is in AGENTS.md, docs/handoff.md, docs/devlog/, and docs/decisions/. Work in parallel: split-work gives each task its own worktree and branch, and merge-work merges them one at a time. Helper agents: the main agent gives a helper one task, gets a report, and keeps the notes. Review: one agent reports findings on a change that another wrote, by the same rules in AGENTS.md, and edits nothing. Verified work: the handoff lists what an agent ran and saw work, and what is not verified, which start-session proposes to check.">
+
+The tools in the image are examples: any of the three can take any part, and two of them, or even one,
+are enough. The review rules and the checks behind "Verified work" are optional: `project-setup`
+proposes them, and adds them only if you agree.
+
+## Everyday use
+
+| You want to | Say or type | What happens |
+|---|---|---|
+| Set up a project | `/project-setup` | The agent creates the files listed below |
+| Stop, or switch tools | "wrap up" | It updates the handoff and the daily log, and suggests a commit |
+| Continue | "start session" | It checks that the handoff is up to date, names what is not verified, and proposes the next step |
+| Remember why you chose something | "log this decision" | It writes down the decision, the reasons, and the options you rejected |
+| Work on 2 or 3 tasks at once | `/split-work` | Each task gets its own folder, branch, and handoff, and you open an agent in each |
+| Bring those tasks together | `/merge-work` | It merges them one at a time, runs the tests, and offers to clean up |
+| Get a second opinion | "review the changes on this branch", in another tool | It reports what it finds. The review rules tell it to edit nothing |
+| Tidy up, or update an older project | `/maintenance` | It proposes fixes for old notes and outdated rules. Every week or two is enough |
+
+In Codex, type `$` instead of `/`, as in `$split-work`. The skills behind "wrap up", "start session",
+and "log this decision" are `wrap-up`, `start-session`, and `log-decision`, and you can type those too.
+More in the guide: [skills in detail](docs/guide.md#skills-in-detail).
 
 ## What it adds to your repo
 
@@ -106,28 +128,13 @@ It also adds templates, a file for ideas, and `docs/personal-notes.md`, which is
 committed. You can read everything yourself, and `docs/` opens as an [Obsidian](https://obsidian.md)
 vault.
 
-## Skills
-
-| Skill | What it does |
-|---|---|
-| `project-setup` | Creates the files above, once per project |
-| `start-session` | Reads the handoff, checks that it is up to date, names what is not verified, and proposes the next step |
-| `wrap-up` | Updates the handoff and the daily log, and suggests a commit |
-| `log-decision` | Records a decision and its reasons |
-| `split-work` | Prepares 2 or 3 tasks to work on in parallel |
-| `merge-work` | Merges the finished tasks, checks the result, and cleans up |
-| `maintenance` | Tidies old notes and outdated rules, every week or two |
-
-Type `/wrap-up` in Claude Code and Antigravity, or `$wrap-up` in Codex. For `start-session`,
-`wrap-up`, and `log-decision`, you can also just say it: "wrap up".
-
 ## Install options
 
 | Command | What it does |
 |---|---|
 | `./install.sh codex` | Installs for one tool: `claude`, `codex`, or `antigravity` |
 | `git pull && ./install.sh` | Updates to the newest version |
-| `./uninstall.sh` | Removes our rules and skills, and keeps yours |
+| `./uninstall.sh` | Removes our rules and skills. Your own, and the files in your projects, stay |
 
 Both scripts accept a tool name and `--dry-run`. They change these places:
 
@@ -167,6 +174,19 @@ edit it, and run `./install.sh` again. Git ignores that file, so an update never
 
 The [guide](docs/guide.md) has the details, [more questions](docs/guide.md#more-questions), and all
 [limitations](docs/guide.md#limitations).
+
+## Questions
+
+**Do I need all three tools?** No. It also helps with two, or with one tool across several sessions.
+
+**Will it overwrite my own `CLAUDE.md` or `AGENTS.md`?** No. The installer changes only the part between
+its markers, and `project-setup` asks before it touches a file that exists.
+
+**Do I need Obsidian?** No. The notes are ordinary Markdown.
+
+**Something does not work, or you have an idea?**
+[Open an issue](https://github.com/DungLe-304/coding-agent-teamwork/issues). For a security problem,
+follow [these steps](docs/SECURITY.md#reporting-a-problem) instead.
 
 ## Is this the right tool?
 

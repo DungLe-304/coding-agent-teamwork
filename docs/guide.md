@@ -3,6 +3,24 @@
 The details behind the [README](../README.md): how each way of working goes step by step, and
 what to watch out for.
 
+## Handing off
+
+1. **While an agent works,** it updates `docs/handoff.md` after each finished step and marks it
+   `in progress`.
+2. **Say "wrap up"** when you stop. The agent runs the quick tests and checks, writes a complete handoff
+   marked `wrapped up`, adds to the daily log, and suggests a commit. It commits only if you ask.
+3. **Commit.** Another tool on the same computer also sees files that are not committed, but another
+   computer or a cloud session does not, so push as well before you go there.
+4. **Say "start session"** in the next tool. The agent reads the handoff and compares it with git. It
+   replies with three points on where things stand, what is not verified, and a proposed next step, and
+   then waits for your go-ahead.
+
+**If a session stopped without "wrap up",** the next agent sees that the handoff is `in progress`, or finds
+changes in git that the handoff does not mention. It tells you, asks whether the other agent is still
+working, and looks at the changes before it continues.
+
+What was tried, and what was not: [Trials](trials.md#a-real-handoff).
+
 ## Working in parallel
 
 Two or three agents can work on one project at the same time, each in its own
