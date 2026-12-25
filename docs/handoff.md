@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-24 23:58
+updated: 2026-12-25 00:08
 last_agent: Claude Code
 status: wrapped up
 branch: claude/project-thread-lne987
-commit: 8a89e55
+commit: 3015f83
 ---
 
 # Handoff
@@ -34,7 +34,9 @@ None.
   Mac confirms both. Each ran the blocks on their own, by its own account. One run per tool.
 - Tried by the user, who reported the result, on a Mac: `maintenance` and `project-setup` showed the
   whole text of the Code Review Rules before approval, in each of the three tools. One run each.
-- Not verified: that `start-session` writes the marker in a call of its own.
+- Tried by the user, who reported the result, in the three tools on a Mac: `start-session` asked first when
+  the marker named another agent, and wrote its own marker only after the answer. The files on the Mac
+  confirm both. One run per tool.
 - ShellCheck reports nothing.
 - Tried by the user, who reported the result, in Claude Code on a Mac: after `/start-session fix the login
   bug`, it ran all five blocks as written, by its own account. One run.
