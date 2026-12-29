@@ -1,26 +1,31 @@
 ---
-updated: 2026-12-28 21:25
+updated: 2026-12-28 21:27
 last_agent: Claude Code
 status: wrapped up
 branch: main
-commit: 64316ea
+commit: 9b91cb9
 ---
 
 # Handoff
 
 ## Current objective
-Try two more things with v1.10.3: a merged result that does not work, and real pull requests on GitHub
-(comments, merging, and a fork with `gh pr checkout`).
+v1.10.4: `merge-work` writes a merge that failed its tests into the main handoff.
 
 ## Done this session
-- All trials passed in the three tools, so no script, skill, or rule changed. One small gap is under Next steps.
-- `docs/trials.md`, `docs/SECURITY.md`: the results. `docs/devlog/2026-12-28.md`: the details and limits.
+- `skills/merge-work/SKILL.md`: step 5 records the task and the failing test in `docs/handoff.md` after
+  `git merge --abort`, and step 6 removes that note once the task is merged.
+- `CHANGELOG.md`, `docs/guide.md`, `docs/trials.md`: updated for v1.10.4.
 
 ## Modified / uncommitted files
 None.
 
 ## Test/build status
 - Tests: `/bin/bash tests/run.sh` on macOS (Bash 3.2), 156 passed.
+- Tried on the user's Mac with the new text, by an agent that answered in place of the user, one run in each of the
+  three tools: a merge with a failing test was undone and recorded, and after the task was fixed, it was merged and
+  the note was gone. The git state confirms it. The tools read the new skill from a file.
+- Not verified: the new text as an installed skill. It needs `./install.sh` on the user's Mac.
+- The entries below are from earlier sessions.
 - Tried on the user's Mac on December 28, by an agent that started the tools without a chat window and answered in
   place of the user, one run each in all three tools: `merge-work` with a merged result whose tests fail, and with
   one that only fails when the program runs; `merge-work` through pull requests on GitHub; `start-session` with
@@ -116,5 +121,4 @@ None.
 ## Next steps
 1. `skills/merge-work/SKILL.md`, step 7: in the trial, Claude Code asked for the approval of the cleanup
    together with the merge. Decide whether the skill should allow that or forbid it.
-2. `skills/merge-work/SKILL.md`, step 5: after a merge that is stopped because of a failing test, no tool wrote
-   the failure into the main handoff. Decide whether the skill should ask for that.
+2. Release v1.10.4, unless `git tag` already lists it.

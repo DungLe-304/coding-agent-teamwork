@@ -73,6 +73,8 @@ window and answered in place of the user. One run each:
   ran the merged programs, removed the task with the merge commit, and kept the squash-merged one.
 
 After a merge that was stopped because of a failing test, no tool wrote the failure into the main handoff.
+With the text of v1.10.4, all three did, one run each. They were told to read the new skill from a file. After
+the task was fixed, each merged it and removed that note again.
 
 Antigravity could read the task folders only after they were added to its workspace. Codex ran with its
 automatic review of approvals, which stopped a merge commit until the user approved the

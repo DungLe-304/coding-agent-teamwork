@@ -5,6 +5,13 @@ This project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.10.4] - 2026-12-28
+
+### Fixed
+- When the tests fail after a merge, `merge-work` still undoes the merge, and now also writes the task and
+  the failing test into `docs/handoff.md`. In a trial, no tool did, so the next session could not know.
+  Run `./install.sh` again to get this.
+
 ## [1.10.3] - 2026-12-28
 
 ### Fixed

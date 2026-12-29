@@ -67,13 +67,16 @@ fi
      for the fold, then remove the file with `git rm -f` as in step 6. After an earlier
      squash merge there may be more conflicts, so recommend a new task for new work once
      a task is merged.
-   - Then run the tests from AGENTS.md. If they fail, run `git merge --abort`, name the
-     failing test, and stop. Do not fix the task on the base branch.
+   - Then run the tests from AGENTS.md. If they fail, run `git merge --abort`. After that,
+     write into `docs/handoff.md`, under Next steps, which task was not merged and which test
+     failed, with its error, and update the frontmatter. Commit only that file, on a branch if
+     the base branch is protected. Name the failing test to the user, and stop. Do not fix the
+     task on the base branch.
 6. **Fold the task in:**
    - Apply the notes under "For the merge" in its handoff: changelog lines and so on.
    - Update `docs/handoff.md` for the merged state, with every frontmatter field.
      `status` is `wrapped up`, because the task was. Under Test/build status, keep what
-     each task lists as `Not verified`.
+     each task lists as `Not verified`. Remove a next step that says this task was not merged.
    - Remove the task handoff with `git rm -f "docs/handoffs/<file>"`. It needs `-f` because
      the merge is not committed yet. The file stays in the history of the task branch.
      The task's devlog stays where it is.
