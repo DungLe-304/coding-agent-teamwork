@@ -32,6 +32,11 @@ Chat sync between Claude and Codex was on, so Codex may have had access to synce
 Claude chats as well as the repo. That makes its step weaker evidence for the
 handoff files than Antigravity's.
 
+Other phrases than "start session" and "wrap up" were tried once each in Codex in VS Code, on a Mac:
+after "where were we" it read the `start-session` skill and ran its checks, and after "hand off" it
+read the `wrap-up` skill, updated the notes, and only suggested a commit. **Not tried:** these phrases
+in Codex CLI in a terminal, and with the new global rule in Claude Code and Antigravity.
+
 ## Working in parallel
 
 There were two trials with two tasks each, on small repos, on a Mac. One merged
