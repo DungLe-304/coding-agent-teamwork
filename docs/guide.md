@@ -268,9 +268,11 @@ If `~/.codex/AGENTS.override.md` exists, Codex reads it instead of
 
 **Codex does not start a skill when I describe what I want. Why?**
 Since version 0.176.0, Codex CLI shows the model only the
-[names of your skills](https://learn.chatgpt.com/docs/build-skills), not their descriptions. The
-global rules name the usual phrases for `start-session` and `wrap-up`, such as "where were we" and
-"hand off". For anything else, call the skill by name, such as `$log-decision`.
+[names of your skills](https://learn.chatgpt.com/docs/build-skills), not their descriptions. If you have
+very many skills, it also leaves some out and warns "Exceeded skills context budget". So the global rules
+name the usual phrases, such as "where were we", "hand off", and "log this decision", and the folder
+with these skills. For anything else, call the skill by name, such as `$maintenance`. For other skills
+that Codex leaves out, disable the ones you do not need, or raise `skills.max_context_tokens`.
 
 **What if I run out of usage before I wrap up, or forget to?**
 Agents are told to update the handoff after every finished step, so it should be

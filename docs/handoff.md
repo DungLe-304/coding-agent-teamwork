@@ -1,32 +1,44 @@
 ---
-updated: 2026-12-28 19:00
+updated: 2026-12-28 20:42
 last_agent: Claude Code
-status: in progress
+status: wrapped up
 branch: claude/project-thread-5l65zd
-commit: 866ae94
+commit: ed88213
 ---
 
 # Handoff
 
 ## Current objective
 Keep the phrases that start a skill working in Codex CLI. Since version 0.176.0 it shows the model only
-the names of skills, not their descriptions, where these phrases were.
+the names of skills, not their descriptions, where these phrases were. Prepare v1.10.3 with this.
 
 ## Done this session
-- `global-rules.md`: names the phrases that start `start-session` and `wrap-up`.
+- `global-rules.md`: names the phrases that start `start-session`, `wrap-up`, and `log-decision`, and the
+  folders with these skills, because Codex leaves skills out of its list if there are very many.
 - `docs/guide.md`: a new question about this under "More questions".
-- `tests/run.sh`: a test for the phrases. `CHANGELOG.md`: an entry under Unreleased.
+- `tests/run.sh`: a test for the phrases. `CHANGELOG.md`: v1.10.3.
+- `docs/trials.md`: the result of the trial.
 
 ## Modified / uncommitted files
 None.
 
 ## Test/build status
-- Tests: `tests/run.sh` on Linux (Bash 5.2), 155 passed. ShellCheck and zsh were not available here.
+- Tests: `tests/run.sh` on Linux (Bash 5.2), 156 passed. ShellCheck passed. zsh was not available here.
 - Verified: in a temporary HOME, `codex debug prompt-input x` of Codex CLI 0.180.0 lists the skills without
   descriptions, and shows the new phrases from the installed global rules. `install.sh` printed
   "7 installed" for each tool, and `uninstall.sh` "removed 7".
-- Not verified: that Codex, Claude Code, and Antigravity open the right skill after these phrases. That
-  needs a real session in each tool.
+- Tried by the user, who sent screenshots, in Codex in VS Code on a Mac: "where were we" read the
+  `start-session` skill and ran its blocks, and "hand off" read the `wrap-up` skill, updated the handoff and
+  the devlog, and made no commit. One run each.
+- Tried by the user, who sent the output, in Codex CLI 0.180.0 on a Mac: both phrases again, one run each,
+  and both passed. It had left 142 skills out of its list, and searched the disk for ours.
+- Verified: in a temporary HOME with 400 more skills, `codex debug prompt-input x` leaves `start-session` and
+  `log-decision` out of the list.
+- Tried on the user's Mac with the final rules, by an agent that started each tool without a chat window:
+  "where were we", "log this decision", and "hand off", one new session each. In all nine runs, the tool first
+  opened the right skill in the right folder, and none searched the disk. Codex CLI 0.180.0 finished all
+  three. Claude Code 2.1.355 and Antigravity CLI 1.6.2 did too, in a second try, once their tools were
+  allowed for these runs. No run made a commit.
 - Verified: the install commands of the README in a temporary HOME, for all three tools. Each printed
   "7 installed", and `uninstall.sh` removed them again.
 - Verified: the README, rendered in Chromium, shows its images and tables, and every relative link and
@@ -82,6 +94,8 @@ None.
   `cannot read`, and it ran the block again outside the sandbox. By its own account, one run.
 
 ## Blockers and known issues
+- After "hand off", Antigravity did not say in the devlog that the session before it was not wrapped up, and
+  listed that session's decision as its own work. Codex and Claude Code did it right. One run each.
 - Not tried in a cloud session: `log-decision`, `project-setup`, `split-work`, `merge-work`,
   `maintenance`, a handoff to Antigravity, and a repo other than this one.
 - Not tried with the Verify rules: Windows, pull requests, a merged result that does not work,
@@ -95,10 +109,10 @@ None.
 - New work in the worktree of a merged task still shows as `merged` until its handoff is
   updated. The number of uncommitted files is shown next to it.
 - Codex may answer "start session" from the global rules and `AGENTS.md`, without reading the skill,
-  as in the trial of v1.8.0. The global rules now tell it to read the skill, but nobody has tried that.
+  as in the trial of v1.8.0. The global rules now tell it to read the skill, and it did so in all
+  trials of v1.10.3 with "where were we".
 
 ## Next steps
-1. In Codex CLI, after `./install.sh`, say "where were we" in one new session and "hand off" in another, in
-   a small project with a handoff. Check that it reads the `start-session` and `wrap-up` skills.
+1. Release v1.10.3, unless `git tag` already lists it.
 2. `skills/merge-work/SKILL.md`, step 7: in the trial, Claude Code asked for the approval of the cleanup
    together with the merge. Decide whether the skill should allow that or forbid it.
