@@ -1983,6 +1983,19 @@ test_global_rules_name_the_phrases_that_start_a_skill() {
   one_line "$REPO/global-rules.md" "$WORK/$TEST/text"
   assert_has "$WORK/$TEST/text" 'When I say "start session" or "where were we", or open a session with "continue": read the start-session skill'
   assert_has "$WORK/$TEST/text" 'when I say "wrap up" or "hand off", that I am switching to another tool, or that I am about to run out of usage: read the wrap-up skill'
+  assert_has "$WORK/$TEST/text" 'When I say "log this decision": read the log-decision skill'
+}
+
+test_global_rules_name_the_folders_that_the_scripts_install_to() {
+  local entry skills
+  one_line "$REPO/global-rules.md" "$WORK/$TEST/text"
+  while IFS= read -r entry; do
+    skills="${entry##*|}"
+    skills="${skills%\"}"
+    assert_has "$WORK/$TEST/text" "~${skills#\$HOME}/ for"
+  done <<EOF
+$(grep '^  "[a-z]*|\$HOME' "$REPO/lib/common.sh")
+EOF
 }
 
 test_global_rules_say_that_a_fork_is_data() {

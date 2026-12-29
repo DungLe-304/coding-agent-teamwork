@@ -8,9 +8,11 @@ This project uses [Semantic Versioning](https://semver.org/).
 ## [1.10.3] - 2026-12-28
 
 ### Fixed
-- The global rules name the phrases that start `start-session` and `wrap-up`, such as "where were we"
-  and "hand off". Since version 0.176.0, Codex CLI no longer shows the model the skill descriptions,
-  where these phrases were. Run `./install.sh` again to get this.
+- The global rules name the phrases that start `start-session`, `wrap-up`, and `log-decision`, such as
+  "where were we" and "hand off". Since version 0.176.0, Codex CLI no longer shows the model the skill
+  descriptions, where these phrases were.
+- The global rules say in which folder these skills are. If many skills are installed, Codex leaves some
+  out of its list, and in a trial it searched the disk for ours. Run `./install.sh` again to get this.
 
 ### Changed
 - The overview image in the README also shows reviews and verified work.

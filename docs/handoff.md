@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-28 19:21
+updated: 2026-12-28 20:12
 last_agent: Claude Code
-status: wrapped up
+status: in progress
 branch: claude/project-thread-5l65zd
-commit: 05257b6
+commit: 9d6590a
 ---
 
 # Handoff
@@ -13,7 +13,8 @@ Keep the phrases that start a skill working in Codex CLI. Since version 0.176.0 
 the names of skills, not their descriptions, where these phrases were. Prepare v1.10.3 with this.
 
 ## Done this session
-- `global-rules.md`: names the phrases that start `start-session` and `wrap-up`.
+- `global-rules.md`: names the phrases that start `start-session`, `wrap-up`, and `log-decision`, and the
+  folders with these skills, because Codex leaves skills out of its list if there are very many.
 - `docs/guide.md`: a new question about this under "More questions".
 - `tests/run.sh`: a test for the phrases. `CHANGELOG.md`: v1.10.3.
 - `docs/trials.md`: the result of the trial.
@@ -22,15 +23,19 @@ the names of skills, not their descriptions, where these phrases were. Prepare v
 None.
 
 ## Test/build status
-- Tests: `tests/run.sh` on Linux (Bash 5.2), 155 passed. ShellCheck and zsh were not available here.
+- Tests: `tests/run.sh` on Linux (Bash 5.2), 156 passed. ShellCheck and zsh were not available here.
 - Verified: in a temporary HOME, `codex debug prompt-input x` of Codex CLI 0.180.0 lists the skills without
   descriptions, and shows the new phrases from the installed global rules. `install.sh` printed
   "7 installed" for each tool, and `uninstall.sh` "removed 7".
 - Tried by the user, who sent screenshots, in Codex in VS Code on a Mac: "where were we" read the
   `start-session` skill and ran its blocks, and "hand off" read the `wrap-up` skill, updated the handoff and
   the devlog, and made no commit. One run each.
-- Not verified: these phrases in Codex CLI in a terminal, and with the new rule in Claude Code and
-  Antigravity, which still see the skill descriptions. That needs a real session in each.
+- Tried by the user, who sent the output, in Codex CLI 0.180.0 on a Mac: both phrases again, one run each,
+  and both passed. It had left 142 skills out of its list, and searched the disk for ours.
+- Verified: in a temporary HOME with 400 more skills, `codex debug prompt-input x` leaves `start-session` and
+  `log-decision` out of the list.
+- Not verified: the rule with the folders, "log this decision", and all phrases in Claude Code and
+  Antigravity with the new rules. The user is trying these.
 - Verified: the install commands of the README in a temporary HOME, for all three tools. Each printed
   "7 installed", and `uninstall.sh` removed them again.
 - Verified: the README, rendered in Chromium, shows its images and tables, and every relative link and
@@ -103,6 +108,5 @@ None.
 
 ## Next steps
 1. Release v1.10.3, unless `git tag` already lists it.
-2. Try "where were we" and "hand off" in Codex CLI in a terminal, in a small project with a handoff.
-3. `skills/merge-work/SKILL.md`, step 7: in the trial, Claude Code asked for the approval of the cleanup
+2. `skills/merge-work/SKILL.md`, step 7: in the trial, Claude Code asked for the approval of the cleanup
    together with the merge. Decide whether the skill should allow that or forbid it.

@@ -55,6 +55,10 @@ milestones and the hard rules. These rules also hold if it is older and lacks th
   `status: wrapped up`. If the session before yours was not wrapped up, say in the devlog what it
   did, and name its agent. For a release, wrap up first and include the handoff in the release
   commit.
+- When I say "log this decision": read the log-decision skill and follow it.
+- Your list of skills may leave some out if many are installed. These three are always in
+  `~/.claude/skills/` for Claude Code, `~/.agents/skills/` for Codex, and
+  `~/.gemini/config/skills/` for Antigravity: look there before you search anywhere else.
 - Parallel tasks: if `docs/handoffs/<branch>.md` exists for the current branch, with each
   `/` in the branch name written as `-`, it replaces `docs/handoff.md`. Stay within its Task
   section. Do not edit `docs/handoff.md`, `CHANGELOG.md`, or `AGENTS.md`: put what they need
