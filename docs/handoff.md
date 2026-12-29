@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-28 20:12
+updated: 2026-12-28 20:36
 last_agent: Claude Code
-status: in progress
+status: wrapped up
 branch: claude/project-thread-5l65zd
-commit: 9d6590a
+commit: ed88213
 ---
 
 # Handoff
@@ -34,8 +34,12 @@ None.
   and both passed. It had left 142 skills out of its list, and searched the disk for ours.
 - Verified: in a temporary HOME with 400 more skills, `codex debug prompt-input x` leaves `start-session` and
   `log-decision` out of the list.
-- Not verified: the rule with the folders, "log this decision", and all phrases in Claude Code and
-  Antigravity with the new rules. The user is trying these.
+- Tried on the user's Mac with the final rules, by an agent that started each tool without a chat window:
+  "where were we", "log this decision", and "hand off", one new session each. In all nine runs, the tool first
+  opened the right skill in the right folder, and none searched the disk. Codex CLI 0.180.0 finished all
+  three. Claude Code 2.1.355 did too, in a second try, once its tools were allowed. No run made a commit.
+- Not verified: Antigravity to the end. In that mode it cannot ask for approval, so its shell commands were
+  denied, and it stopped after it had read the skill.
 - Verified: the install commands of the README in a temporary HOME, for all three tools. Each printed
   "7 installed", and `uninstall.sh` removed them again.
 - Verified: the README, rendered in Chromium, shows its images and tables, and every relative link and
@@ -104,7 +108,8 @@ None.
 - New work in the worktree of a merged task still shows as `merged` until its handoff is
   updated. The number of uncommitted files is shown next to it.
 - Codex may answer "start session" from the global rules and `AGENTS.md`, without reading the skill,
-  as in the trial of v1.8.0. The global rules now tell it to read the skill, and it did so in one run with "where were we".
+  as in the trial of v1.8.0. The global rules now tell it to read the skill, and it did so in all
+  trials of v1.10.3 with "where were we".
 
 ## Next steps
 1. Release v1.10.3, unless `git tag` already lists it.

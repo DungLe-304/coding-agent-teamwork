@@ -32,10 +32,12 @@ Chat sync between Claude and Codex was on, so Codex may have had access to synce
 Claude chats as well as the repo. That makes its step weaker evidence for the
 handoff files than Antigravity's.
 
-Other phrases than "start session" and "wrap up" were tried once each in Codex in VS Code, on a Mac:
-after "where were we" it read the `start-session` skill and ran its checks, and after "hand off" it
-read the `wrap-up` skill, updated the notes, and only suggested a commit. **Not tried:** these phrases
-in Codex CLI in a terminal, and with the new global rule in Claude Code and Antigravity.
+Other phrases were tried on a Mac: "where were we", "log this decision", and "hand off". With the rules
+of v1.10.3, each of the three tools opened the right skill first, one run per phrase, although Codex had
+left 142 skills out of its list. An agent started these sessions, without a chat window. Codex CLI and Claude
+Code finished the work, Claude Code once its tools were allowed. The user also typed two of the phrases in
+Codex, in VS Code and in a terminal, and both worked. **Not tried:** Antigravity to the end. It cannot ask
+for approval without a window, so its commands were denied.
 
 ## Working in parallel
 
