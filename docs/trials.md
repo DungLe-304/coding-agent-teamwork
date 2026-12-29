@@ -34,10 +34,11 @@ handoff files than Antigravity's.
 
 Other phrases were tried on a Mac: "where were we", "log this decision", and "hand off". With the rules
 of v1.10.3, each of the three tools opened the right skill first, one run per phrase, although Codex had
-left 142 skills out of its list. An agent started these sessions, without a chat window. Codex CLI and Claude
-Code finished the work, Claude Code once its tools were allowed. The user also typed two of the phrases in
-Codex, in VS Code and in a terminal, and both worked. **Not tried:** Antigravity to the end. It cannot ask
-for approval without a window, so its commands were denied.
+left 142 skills out of its list, and finished the work. An agent started these sessions, without a chat
+window, so Claude Code and Antigravity needed a second try with their tools allowed. After "hand off",
+Antigravity left out of the daily log that the session before it had not wrapped up. The user also typed two
+of the phrases in Codex, in VS Code and in a terminal, and both worked. **Not tried:** "log this decision"
+and the new rules in a session that a user opens in Claude Code or Antigravity.
 
 ## Working in parallel
 

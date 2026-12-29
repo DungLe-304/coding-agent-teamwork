@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-28 20:36
+updated: 2026-12-28 20:42
 last_agent: Claude Code
 status: wrapped up
 branch: claude/project-thread-5l65zd
@@ -37,9 +37,8 @@ None.
 - Tried on the user's Mac with the final rules, by an agent that started each tool without a chat window:
   "where were we", "log this decision", and "hand off", one new session each. In all nine runs, the tool first
   opened the right skill in the right folder, and none searched the disk. Codex CLI 0.180.0 finished all
-  three. Claude Code 2.1.355 did too, in a second try, once its tools were allowed. No run made a commit.
-- Not verified: Antigravity to the end. In that mode it cannot ask for approval, so its shell commands were
-  denied, and it stopped after it had read the skill.
+  three. Claude Code 2.1.355 and Antigravity CLI 1.6.2 did too, in a second try, once their tools were
+  allowed for these runs. No run made a commit.
 - Verified: the install commands of the README in a temporary HOME, for all three tools. Each printed
   "7 installed", and `uninstall.sh` removed them again.
 - Verified: the README, rendered in Chromium, shows its images and tables, and every relative link and
@@ -95,6 +94,8 @@ None.
   `cannot read`, and it ran the block again outside the sandbox. By its own account, one run.
 
 ## Blockers and known issues
+- After "hand off", Antigravity did not say in the devlog that the session before it was not wrapped up, and
+  listed that session's decision as its own work. Codex and Claude Code did it right. One run each.
 - Not tried in a cloud session: `log-decision`, `project-setup`, `split-work`, `merge-work`,
   `maintenance`, a handoff to Antigravity, and a repo other than this one.
 - Not tried with the Verify rules: Windows, pull requests, a merged result that does not work,
