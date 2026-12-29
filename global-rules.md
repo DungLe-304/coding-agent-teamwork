@@ -42,17 +42,19 @@ Follow that protocol. It has the details, and it wins over the short rules here,
 milestones and the hard rules. These rules also hold if it is older and lacks them:
 - Session start: check whether the handoff is stale (the start-session skill has the
   commands), and whether `docs/.session/active` names another agent working in this folder.
-  If it does, ask me before editing anything.
+  If it does, ask me before editing anything. When I say "start session" or "where were we", or
+  open a session with "continue": read the start-session skill and follow it.
 - Milestones, only if `docs/handoff.md` exists: after each finished step, and before each
   commit, briefly update it in place: `status: in progress`, what is done, what is
   uncommitted, the test status, and the next steps. I may run out of usage at any moment,
   so do not wait for "wrap up".
 - Never write push, pull request, CI, tag, or release status into the handoff. Pushing,
   merging, tagging, and releasing are not milestones.
-- Session end, when I say "wrap up": read the wrap-up skill and follow it. The handoff then
-  says `status: wrapped up`. If the session before yours was not wrapped up, say in the
-  devlog what it did, and name its agent. For a release, wrap up first and include the
-  handoff in the release commit.
+- Session end, when I say "wrap up" or "hand off", that I am switching to another tool, or that
+  I am about to run out of usage: read the wrap-up skill and follow it. The handoff then says
+  `status: wrapped up`. If the session before yours was not wrapped up, say in the devlog what it
+  did, and name its agent. For a release, wrap up first and include the handoff in the release
+  commit.
 - Parallel tasks: if `docs/handoffs/<branch>.md` exists for the current branch, with each
   `/` in the branch name written as `-`, it replaces `docs/handoff.md`. Stay within its Task
   section. Do not edit `docs/handoff.md`, `CHANGELOG.md`, or `AGENTS.md`: put what they need
