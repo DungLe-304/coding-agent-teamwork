@@ -5,6 +5,11 @@ This project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- The global rules name the phrases that start `start-session` and `wrap-up`, such as "where were we"
+  and "hand off". Since version 0.176.0, Codex CLI no longer shows the model the skill descriptions,
+  where these phrases were. Run `./install.sh` again to get this.
+
 ### Changed
 - The overview image in the README also shows reviews and verified work.
 - The README is much shorter. The details moved to `docs/guide.md`, and the results of the trials to

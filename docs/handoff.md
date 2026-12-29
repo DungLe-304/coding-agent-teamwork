@@ -1,30 +1,32 @@
 ---
-updated: 2026-12-25 07:03
+updated: 2026-12-28 19:00
 last_agent: Claude Code
-status: wrapped up
-branch: claude/project-thread-3ryobu
-commit: be89ea0
+status: in progress
+branch: claude/project-thread-5l65zd
+commit: 866ae94
 ---
 
 # Handoff
 
 ## Current objective
-Make the README short, clear, and inviting, without losing the details.
+Keep the phrases that start a skill working in Codex CLI. Since version 0.176.0 it shows the model only
+the names of skills, not their descriptions, where these phrases were.
 
 ## Done this session
-- `README.md`: rewritten, from 575 to about 220 lines. At the user's request, it keeps the
-  list of the five features from the old introduction.
-- `docs/guide.md`: new, with the details that were in the README. `docs/trials.md`: new, with what was
-  tried and what was not.
-- `tests/run.sh`: three tests now check `docs/guide.md`, where the text they look for moved.
-- `AGENTS.md` (directory map, review rules), `CHANGELOG.md`, and a decision note:
-  [[2026-12-25-short-readme]].
+- `global-rules.md`: names the phrases that start `start-session` and `wrap-up`.
+- `docs/guide.md`: a new question about this under "More questions".
+- `tests/run.sh`: a test for the phrases. `CHANGELOG.md`: an entry under Unreleased.
 
 ## Modified / uncommitted files
 None.
 
 ## Test/build status
-- Tests: `tests/run.sh` on Linux (Bash 5.2), 154 passed. ShellCheck was not available here.
+- Tests: `tests/run.sh` on Linux (Bash 5.2), 155 passed. ShellCheck and zsh were not available here.
+- Verified: in a temporary HOME, `codex debug prompt-input x` of Codex CLI 0.180.0 lists the skills without
+  descriptions, and shows the new phrases from the installed global rules. `install.sh` printed
+  "7 installed" for each tool, and `uninstall.sh` "removed 7".
+- Not verified: that Codex, Claude Code, and Antigravity open the right skill after these phrases. That
+  needs a real session in each tool.
 - Verified: the install commands of the README in a temporary HOME, for all three tools. Each printed
   "7 installed", and `uninstall.sh` removed them again.
 - Verified: the README, rendered in Chromium, shows its images and tables, and every relative link and
@@ -93,8 +95,10 @@ None.
 - New work in the worktree of a merged task still shows as `merged` until its handoff is
   updated. The number of uncommitted files is shown next to it.
 - Codex may answer "start session" from the global rules and `AGENTS.md`, without reading the skill,
-  as in the trial of v1.8.0. For "wrap up", the global rules now tell it to read the skill.
+  as in the trial of v1.8.0. The global rules now tell it to read the skill, but nobody has tried that.
 
 ## Next steps
-1. `skills/merge-work/SKILL.md`, step 7: in the trial, Claude Code asked for the approval of the cleanup
+1. In Codex CLI, after `./install.sh`, say "where were we" in one new session and "hand off" in another, in
+   a small project with a handoff. Check that it reads the `start-session` and `wrap-up` skills.
+2. `skills/merge-work/SKILL.md`, step 7: in the trial, Claude Code asked for the approval of the cleanup
    together with the merge. Decide whether the skill should allow that or forbid it.

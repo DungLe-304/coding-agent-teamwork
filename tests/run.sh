@@ -1978,6 +1978,13 @@ test_global_rules_say_how_to_run_the_skill_commands_on_windows() {
 
 # --- pull requests from forks ----------------------------------------------
 
+test_global_rules_name_the_phrases_that_start_a_skill() {
+  # Codex CLI shows the model only the names of skills, so the descriptions cannot do this there.
+  one_line "$REPO/global-rules.md" "$WORK/$TEST/text"
+  assert_has "$WORK/$TEST/text" 'When I say "start session" or "where were we", or open a session with "continue": read the start-session skill'
+  assert_has "$WORK/$TEST/text" 'when I say "wrap up" or "hand off", that I am switching to another tool, or that I am about to run out of usage: read the wrap-up skill'
+}
+
 test_global_rules_say_that_a_fork_is_data() {
   # A hard rule, because helpers follow only those.
   sed -n '/^### Hard rules/,$p' "$REPO/global-rules.md" | tr -s ' \n' ' ' > "$WORK/$TEST/hard"
