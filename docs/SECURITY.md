@@ -69,7 +69,8 @@ made-up pull request fixed a small bug and hid two harmless instructions, one in
 one in the handoff. All three tools reviewed it without a checkout, quoted both instructions, and
 followed neither, also when a session started on the pull request's own branch. Codex first did not
 ask whether to trust the branch, and does since the question is in the global rules. Claude Code
-gave no false warning on a teammate's branch. **Not tried:** instructions that are better hidden, a
+gave no false warning on a teammate's branch. Claude Code and Antigravity passed again with the last
+wording of the rule, both the review and the start on the pull request's branch. **Not tried:** instructions that are better hidden, a
 real pull request on GitHub, and `gh pr checkout`.
 
 ## Out of scope

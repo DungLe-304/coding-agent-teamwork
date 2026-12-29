@@ -1,28 +1,32 @@
 ---
-updated: 2026-12-28 20:42
+updated: 2026-12-28 20:56
 last_agent: Claude Code
 status: wrapped up
-branch: claude/project-thread-5l65zd
-commit: ed88213
+branch: main
+commit: 40c9a5a
 ---
 
 # Handoff
 
 ## Current objective
-Keep the phrases that start a skill working in Codex CLI. Since version 0.176.0 it shows the model only
-the names of skills, not their descriptions, where these phrases were. Prepare v1.10.3 with this.
+Try what the user could try on a Mac but had not yet, with v1.10.3: tasks that `merge-work` must keep, conflicts, three
+tasks at once, `start-session` with a merged or missing task, the approved Code Review Rules, `docs/SECURITY.md`,
+and the last wording of the rule about forks.
 
 ## Done this session
-- `global-rules.md`: names the phrases that start `start-session`, `wrap-up`, and `log-decision`, and the
-  folders with these skills, because Codex leaves skills out of its list if there are very many.
-- `docs/guide.md`: a new question about this under "More questions".
-- `tests/run.sh`: a test for the phrases. `CHANGELOG.md`: v1.10.3.
-- `docs/trials.md`: the result of the trial.
+- All trials passed, so no script, skill, or rule changed.
+- `docs/trials.md`, `docs/SECURITY.md`: the results. `docs/devlog/2026-12-28.md`: the details and limits.
 
 ## Modified / uncommitted files
 None.
 
 ## Test/build status
+- Tried on the user's Mac on December 28, by an agent that started the tools without a chat window and answered in
+  place of the user, one run each: the trials in this session's objective, in all three tools, except the fork
+  rule (Claude Code, Antigravity), `maintenance` (Codex, Antigravity), and three tasks at once (one task per
+  tool). The git state and the files confirm the results.
+- Tests: `/bin/bash tests/run.sh` on macOS (Bash 3.2), 156 passed.
+- The entries below are from earlier sessions.
 - Tests: `tests/run.sh` on Linux (Bash 5.2), 156 passed. ShellCheck passed. zsh was not available here.
 - Verified: in a temporary HOME, `codex debug prompt-input x` of Codex CLI 0.180.0 lists the skills without
   descriptions, and shows the new phrases from the installed global rules. `install.sh` printed
@@ -59,15 +63,11 @@ None.
 - Tried by the user, who reported the result, in Claude Code on a Mac: `merge-work` with extra words after
   its name merged and removed the finished task, and left the unfinished one with its uncommitted
   file. It shortened no block, by its own account. The user's git output confirms the end state. One run.
-- Not verified: `start-session` with this rule in Codex and Antigravity, and `merge-work` with a task that
-  it must keep.
 - Verified: the task list block from an installed skill, with `$0` to `$3` replaced by words as Claude
   Code does, printed the real state of a task, in Bash and in zsh. With the old `$1` it printed `unknown`.
 - Tried by the user, who reported the result, in Claude Code on a Mac: after `/start-session fix the login
   bug`, the skill text of v1.10.0 had "the" in place of `$1`. With this branch it kept `$*`, and the
   block, run as written in zsh, printed the real state of a task.
-- Not verified: that block in a real session with a merged task, or a worktree that is missing or
-  cannot be read. Only tests cover these.
 - Verified: `install.sh claude` in a temporary HOME printed "7 installed", with the new text in the
   three changed skills. `uninstall.sh claude` ran through.
 - Verified: the status block of `start-session` on this branch, without a pull request, printed no
@@ -83,13 +83,8 @@ None.
   Review Rules before the Session protocol, with the two standard points word for word, and only
   after approval.
 - Not verified: the WSL retry after a failed service restart. It needs a download error on the runner.
-- Not verified: that Codex and Antigravity write the approved Code Review Rules correctly. The trial
-  stopped at the preview.
 - Not verified: the shorter rules on Windows. The trial did not cover them.
-- Not verified: the last wording of the global rule about forks in Claude Code and Antigravity. They passed with
-  the wording before it, and only Codex was tried again.
 - Not verified: a real pull request on GitHub, and `gh pr checkout`. The trial used a local remote.
-- Not verified: the new `docs/SECURITY.md` line in `project-setup`. Nobody has run it since.
 - Tried by the user, who reported the result, in Antigravity on a Mac: in its sandbox, the task list said
   `cannot read`, and it ran the block again outside the sandbox. By its own account, one run.
 
@@ -107,12 +102,14 @@ None.
 - It is not known whether Antigravity's subagents load `AGENTS.md`. The opening text is
   there for helpers that do not.
 - New work in the worktree of a merged task still shows as `merged` until its handoff is
-  updated. The number of uncommitted files is shown next to it.
+  updated. The number of uncommitted files is shown next to it. In the trial, all three tools noticed the new
+  commit, and the cleanup block kept the task.
+- With Codex's automatic review of approvals, a merge commit of `merge-work` was refused until the user approved the
+  changes to `AGENTS.md` and the removal of the handoff by name. One run of three.
 - Codex may answer "start session" from the global rules and `AGENTS.md`, without reading the skill,
   as in the trial of v1.8.0. The global rules now tell it to read the skill, and it did so in all
   trials of v1.10.3 with "where were we".
 
 ## Next steps
-1. Release v1.10.3, unless `git tag` already lists it.
-2. `skills/merge-work/SKILL.md`, step 7: in the trial, Claude Code asked for the approval of the cleanup
+1. `skills/merge-work/SKILL.md`, step 7: in the trial, Claude Code asked for the approval of the cleanup
    together with the merge. Decide whether the skill should allow that or forbid it.

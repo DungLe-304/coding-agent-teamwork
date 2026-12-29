@@ -48,10 +48,28 @@ both, Claude Code split and merged the work, and Codex and Antigravity did one t
 The first cleanup after the squash merge deleted a branch that it should have kept, and no
 work was lost. The rule was made clearer in v1.4.2, and a repeat of the cleanup kept the
 branch. In a third trial, [on Windows](#windows-experimental), Codex split and merged the
-work. In a fourth, on a Mac, Antigravity did. **Not tried:** three tasks at once, and tasks
-whose changes conflict. Details are in the devlogs of
-[December 22](devlog/2026-12-22.md), [December 23](devlog/2026-12-23.md), and
-[December 24](devlog/2026-12-24.md).
+work. In a fourth, on a Mac, Antigravity did.
+
+More was tried on December 28, on a Mac, with v1.10.3. An agent started the sessions without a chat
+window and answered in place of the user. One run each:
+
+- **Three tasks at the same time.** Claude Code split the work, and then each tool did one task while the
+  others were working. No task touched another one's files. Codex merged and cleaned up all three.
+- **Tasks that conflict,** in each of the three tools. Two tasks changed the same lines but fit together: each tool
+  kept both changes. A third contradicted one of them: each tool named the contradiction and asked, and
+  left that task alone after the answer.
+- **Tasks to keep,** in each of the three tools: one in progress, one with an uncommitted file, and one with a
+  new commit after its squash merge. After "clean up all tasks", each tool removed only the
+  finished one, and gave the user the commands for the one with the new commit.
+- **`start-session`** in each of the three tools, with a merged task and a task whose folder was deleted. Each
+  named both, and none changed or removed anything.
+
+Antigravity could read the task folders only after they were added to its workspace. Codex ran with its
+automatic review of approvals, which stopped a merge commit until the user approved the
+changes to `AGENTS.md` and the handoffs by name.
+
+Details are in the devlogs of [December 22](devlog/2026-12-22.md), [December 23](devlog/2026-12-23.md),
+[December 24](devlog/2026-12-24.md), and [December 28](devlog/2026-12-28.md).
 
 ## Helper agents
 
@@ -72,6 +90,9 @@ Each part was tried once, on a Mac, on three small copies of the demo project.
 - **`project-setup`** in Codex, in a project whose README described the output wrongly. The
   section named what the program really prints. A script that posts to a chat channel was not
   run, and went under "Needs the user".
+- **`docs/SECURITY.md`:** in a public project with a token and personal data, `project-setup` proposed the
+  file in each of the three tools, and wrote it after the approval. In a small private project, Claude Code
+  advised against one.
 - **`maintenance`** in Claude Code, in a project from v1.6.0. It proposed the section, the rule,
   and the new handoff lines, and waited for approval.
 - **`split-work` and `merge-work`** in Antigravity, with Claude Code and Codex on the two tasks.
@@ -89,11 +110,10 @@ sent amounts through `float` and dropped bad rows without a message. Claude Code
 Antigravity each found both problems, with file and line, and edited nothing. Codex then answered a
 review with one real and one wrong finding: it fixed the first, rejected the second with the
 reason, and wrote what stayed open into the handoff. The list of comments was tried on a real pull
-request. After the release, `maintenance` and `project-setup` each added the section once in Claude
-Code, with points taken from the code, and wrote nothing before the user agreed. **Not tried:**
-Windows, how Codex and Antigravity write the section after you approve it (those trials stopped at
-the preview), and the same review without the section, so the
-trial does not show how much the section adds.
+request. After the release, `maintenance` and `project-setup` each added the section once in each of
+the three tools, with points taken from the code, and wrote nothing before the approval. **Not tried:**
+Windows, and the same review without the section, so the trial does not show how much the section
+adds.
 
 ## Windows (experimental)
 
