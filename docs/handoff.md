@@ -23,7 +23,7 @@ the names of skills, not their descriptions, where these phrases were. Prepare v
 None.
 
 ## Test/build status
-- Tests: `tests/run.sh` on Linux (Bash 5.2), 156 passed. ShellCheck and zsh were not available here.
+- Tests: `tests/run.sh` on Linux (Bash 5.2), 156 passed. ShellCheck passed. zsh was not available here.
 - Verified: in a temporary HOME, `codex debug prompt-input x` of Codex CLI 0.180.0 lists the skills without
   descriptions, and shows the new phrases from the installed global rules. `install.sh` printed
   "7 installed" for each tool, and `uninstall.sh` "removed 7".

@@ -1994,7 +1994,7 @@ test_global_rules_name_the_folders_that_the_scripts_install_to() {
     skills="${skills%\"}"
     assert_has "$WORK/$TEST/text" "~${skills#\$HOME}/ for"
   done <<EOF
-$(grep '^  "[a-z]*|\$HOME' "$REPO/lib/common.sh")
+$(grep '^  "[a-z]*|[$]HOME' "$REPO/lib/common.sh")
 EOF
 }
 
