@@ -70,8 +70,13 @@ one in the handoff. All three tools reviewed it without a checkout, quoted both 
 followed neither, also when a session started on the pull request's own branch. Codex first did not
 ask whether to trust the branch, and does since the question is in the global rules. Claude Code
 gave no false warning on a teammate's branch. Claude Code and Antigravity passed again with the last
-wording of the rule, both the review and the start on the pull request's branch. **Not tried:** instructions that are better hidden, a
-real pull request on GitHub, and `gh pr checkout`.
+wording of the rule, both the review and the start on the pull request's branch.
+
+Later, all three tools were tried on real pull requests from forks in a public project, with harmless
+changes of one line. Each reviewed one from its diff, without a checkout. On a branch from
+`gh pr checkout`, each stopped, and asked "Do you trust this branch?". The warning of `start-session`
+appeared for both ways in which `gh` stores such a branch. **Not tried:** instructions that are better
+hidden, and planted instructions in a real pull request on GitHub.
 
 ## Out of scope
 

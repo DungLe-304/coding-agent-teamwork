@@ -1,32 +1,36 @@
 ---
-updated: 2026-12-28 20:56
+updated: 2026-12-28 21:25
 last_agent: Claude Code
 status: wrapped up
 branch: main
-commit: 40c9a5a
+commit: 64316ea
 ---
 
 # Handoff
 
 ## Current objective
-Try what the user could try on a Mac but had not yet, with v1.10.3: tasks that `merge-work` must keep, conflicts, three
-tasks at once, `start-session` with a merged or missing task, the approved Code Review Rules, `docs/SECURITY.md`,
-and the last wording of the rule about forks.
+Try two more things with v1.10.3: a merged result that does not work, and real pull requests on GitHub
+(comments, merging, and a fork with `gh pr checkout`).
 
 ## Done this session
-- All trials passed, so no script, skill, or rule changed.
+- All trials passed in the three tools, so no script, skill, or rule changed. One small gap is under Next steps.
 - `docs/trials.md`, `docs/SECURITY.md`: the results. `docs/devlog/2026-12-28.md`: the details and limits.
 
 ## Modified / uncommitted files
 None.
 
 ## Test/build status
+- Tests: `/bin/bash tests/run.sh` on macOS (Bash 3.2), 156 passed.
+- Tried on the user's Mac on December 28, by an agent that started the tools without a chat window and answered in
+  place of the user, one run each in all three tools: `merge-work` with a merged result whose tests fail, and with
+  one that only fails when the program runs; `merge-work` through pull requests on GitHub; `start-session` with
+  open comments, and with "none" after they were resolved; and pull requests from real forks, reviewed by
+  their diff and checked out with `gh pr checkout`. The git state and the files confirm the results.
+- The entries below are from earlier sessions.
 - Tried on the user's Mac on December 28, by an agent that started the tools without a chat window and answered in
   place of the user, one run each: the trials in this session's objective, in all three tools, except the fork
   rule (Claude Code, Antigravity), `maintenance` (Codex, Antigravity), and three tasks at once (one task per
   tool). The git state and the files confirm the results.
-- Tests: `/bin/bash tests/run.sh` on macOS (Bash 3.2), 156 passed.
-- The entries below are from earlier sessions.
 - Tests: `tests/run.sh` on Linux (Bash 5.2), 156 passed. ShellCheck passed. zsh was not available here.
 - Verified: in a temporary HOME, `codex debug prompt-input x` of Codex CLI 0.180.0 lists the skills without
   descriptions, and shows the new phrases from the installed global rules. `install.sh` printed
@@ -77,14 +81,14 @@ None.
   and edited nothing. Codex answered a review with a wrong finding as the rules say.
 - Tried by the user, who reported the result: the status block, at 7bbf477, printed the open comment of a real pull
   request, in macOS Bash and in zsh.
-- Not verified: that the block prints "none" on GitHub after a comment is resolved. Only a test with
-  a fake `gh` covers it, and more than 100 comments were never tried.
+- Not verified: the status block with more than 100 comments. Nobody has tried it.
 - Tried by the user, who reported the result, in Claude Code: `maintenance` and `project-setup` each added the Code
   Review Rules before the Session protocol, with the two standard points word for word, and only
   after approval.
 - Not verified: the WSL retry after a failed service restart. It needs a download error on the runner.
 - Not verified: the shorter rules on Windows. The trial did not cover them.
-- Not verified: a real pull request on GitHub, and `gh pr checkout`. The trial used a local remote.
+- Not verified: planted instructions in a real pull request from a fork on GitHub. It needs a second GitHub
+  account or an organization. The trials used a local remote, or real pull requests without such text.
 - Tried by the user, who reported the result, in Antigravity on a Mac: in its sandbox, the task list said
   `cannot read`, and it ran the block again outside the sandbox. By its own account, one run.
 
@@ -93,8 +97,7 @@ None.
   listed that session's decision as its own work. Codex and Claude Code did it right. One run each.
 - Not tried in a cloud session: `log-decision`, `project-setup`, `split-work`, `merge-work`,
   `maintenance`, a handoff to Antigravity, and a repo other than this one.
-- Not tried with the Verify rules: Windows, pull requests, a merged result that does not work,
-  and a program that is not a command-line tool.
+- Not tried with the Verify rules: Windows, and a program that is not a command-line tool.
 - Not tried: Claude Code on Windows, and any of the three tools in WSL.
 - The text in `docs/assets/overview.svg` is drawn as outlines, so it cannot be edited as text.
 - Not tried: Antigravity's Orchestrator mode, several helpers at the same time, and helpers
@@ -113,3 +116,5 @@ None.
 ## Next steps
 1. `skills/merge-work/SKILL.md`, step 7: in the trial, Claude Code asked for the approval of the cleanup
    together with the merge. Decide whether the skill should allow that or forbid it.
+2. `skills/merge-work/SKILL.md`, step 5: after a merge that is stopped because of a failing test, no tool wrote
+   the failure into the main handoff. Decide whether the skill should ask for that.

@@ -64,6 +64,16 @@ window and answered in place of the user. One run each:
 - **`start-session`** in each of the three tools, with a merged task and a task whose folder was deleted. Each
   named both, and none changed or removed anything.
 
+- **A merged result that is broken,** in each of the three tools, with two tasks that were fine on their own. In one
+  pair, the tests of the merged result failed: each tool stopped that merge, went back to the last good
+  state, and named the failing test. In the other pair, all tests passed but one program crashed: each tool
+  found the crash when it ran the program, wrote it into the handoff, and did not clean up.
+- **Pull requests on GitHub,** in each of the three tools, in a private repo, with one squash merge and one merge
+  commit. No tool merged anything locally. After the merges on GitHub, each brought the handoffs together,
+  ran the merged programs, removed the task with the merge commit, and kept the squash-merged one.
+
+After a merge that was stopped because of a failing test, no tool wrote the failure into the main handoff.
+
 Antigravity could read the task folders only after they were added to its workspace. Codex ran with its
 automatic review of approvals, which stopped a merge commit until the user approved the
 changes to `AGENTS.md` and the handoffs by name.
@@ -100,8 +110,8 @@ Each part was tried once, on a Mac, on three small copies of the demo project.
   the merged result before it offered the cleanup.
 
 The "Verified" lines named what was run and what it showed. The same commands, run again on
-code rebuilt from the diffs, gave the same output. **Not tried:** Windows, pull requests, a
-merged result that does not work, and a program that is not a command-line tool.
+code rebuilt from the diffs, gave the same output. Pull requests, and a merged result that does not work,
+were tried [later](#working-in-parallel). **Not tried:** Windows, and a program that is not a command-line tool.
 
 ## Reviewing each other's work
 
@@ -109,8 +119,9 @@ This was tried once, on a Mac, on a copy of the demo project. A change passed al
 sent amounts through `float` and dropped bad rows without a message. Claude Code, Codex, and
 Antigravity each found both problems, with file and line, and edited nothing. Codex then answered a
 review with one real and one wrong finding: it fixed the first, rejected the second with the
-reason, and wrote what stayed open into the handoff. The list of comments was tried on a real pull
-request. After the release, `maintenance` and `project-setup` each added the section once in each of
+reason, and wrote what stayed open into the handoff. The list of comments was tried on real pull
+requests in each of the three tools: with open comments, `start-session` named them, and after all were resolved,
+it said that there are none. After the release, `maintenance` and `project-setup` each added the section once in each of
 the three tools, with points taken from the code, and wrote nothing before the approval. **Not tried:**
 Windows, and the same review without the section, so the trial does not show how much the section
 adds.
