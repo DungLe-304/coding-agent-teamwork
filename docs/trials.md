@@ -46,7 +46,7 @@ This was tried on December 30, on a Mac, with Claude Code 2.1.355, Codex CLI 0.1
 copies of the demo project. An agent started the sessions, without a chat window. One run per case:
 
 - **It comes once.** Each tool ran the hook, reminded the agent once, and then stopped. After a question that changed
-  nothing, the hook stayed quiet. In Claude Code, it also noticed a turn that only deleted a file.
+  nothing, the hook stayed quiet. It also noticed a turn that only deleted a file.
 - **Most of the time it was not needed.** After "start session", all three agents updated the handoff by themselves. To see
   the hook, the handoff was made to look older while the agent worked.
 - **After the reminder,** Codex and Antigravity updated an old handoff in the first part. Claude Code did not, because the
@@ -57,8 +57,15 @@ copies of the demo project. An agent started the sessions, without a chat window
 - **"wrap up"** left the old test results out of the handoff in all three tools, moved them to the devlog, and kept what was not
   verified.
 
-**Not tried:** a real chat window, Codex's hook in `~/.codex/hooks.json` with the approval through `/hooks` (it was passed on
-the command line), Claude Code after it really forgot the handoff, and Windows.
+- **Codex's own hook file** already had a hook of another tool, [RTK](https://github.com/rtk-ai/rtk), which shortens the output
+  of commands. Ours was added next to it and approved with `/hooks`. The reminder then came once, and "start session" and
+  "wrap up" worked.
+- **RTK in all three tools:** 12 of the 14 Bash blocks tested went through unchanged. The other two, single commands in
+  `merge-work` and `split-work`, gave the same result. RTK cuts a long `git diff` and says so.
+- **Claude Code never forgot the handoff** in three sessions with six code changes, so nobody has seen it update one that it
+  really forgot.
+
+**Not tried:** a real chat window, because each tool first asks whether to trust the folder, and Windows.
 
 ## Working in parallel
 

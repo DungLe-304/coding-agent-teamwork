@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-30 05:00
+updated: 2026-12-30 05:20
 last_agent: Claude Code
 status: wrapped up
-branch: claude/project-thread-bw1rx2
-commit: c422017
+branch: main
+commit: 14bd96b
 ---
 
 # Handoff
@@ -33,8 +33,8 @@ None.
 - Tried on the user's Mac by an agent, without a chat window, in all three tools with real models: the reminder came once,
   the last message kept the answer, and "wrap up" left out old results. `/bin/bash tests/run.sh` there: 168 passed.
   Details are in `docs/trials.md`.
-- Not verified: the reminder in a chat window, and Codex's hook in `~/.codex/hooks.json` after the approval with `/hooks`.
-- Not verified: Claude Code updating a handoff that it really forgot, after the reminder.
+- Not verified: the reminder in a chat window.
+- Not verified: Claude Code updating a handoff that it really forgot, after the reminder. It never forgot it in three sessions.
 - Not verified: the reminder in Claude Code on Windows.
 - Not verified: the text of `merge-work` from v1.10.4 as an installed skill. In the trial, the tools read it from
   a file.

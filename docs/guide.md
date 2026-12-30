@@ -33,7 +33,8 @@ if a step is finished. The agent then continues for one more turn, which uses a 
 - **It cannot help if a session is cut off,** for example when you run out of usage or press Stop. It
   also misses changes that are already committed: `start-session` finds both.
 - **Claude Code** runs it after `start-session` was used, until the session ends.
-- **Codex** skips it until you approve it once: type `/hooks` in the Codex CLI. The file is `~/.codex/hooks.json`.
+- **Codex** skips it until you approve it once: type `/hooks` in the Codex CLI, and approve the one that runs
+  `remind-handoff.sh`. "Trust all" would also approve the hooks of other tools. The file is `~/.codex/hooks.json`.
 - **Antigravity** runs it in every session. The file is `~/.gemini/config/hooks.json`.
 - **If you already have such a file,** it is not changed. The installer tells you which entry to copy into it.
 - **On Windows,** it is not installed for Codex and Antigravity.
