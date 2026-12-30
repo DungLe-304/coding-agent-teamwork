@@ -29,7 +29,7 @@ new_home() {  # new_home <tool-dir>...  Creates an isolated HOME and repo copy.
   [ "$HOME" != "$REAL_HOME" ] || fail "refusing to run against the real HOME"
   mkdir -p "$HOME" "$RUN"
   local item
-  for item in install.sh uninstall.sh install.cmd uninstall.cmd lib skills global-rules.md personal-rules.example.md; do
+  for item in install.sh uninstall.sh install.cmd uninstall.cmd lib skills hooks global-rules.md personal-rules.example.md; do
     if [ -e "$REPO/$item" ]; then cp -R "$REPO/$item" "$RUN/$item"; fi
   done
   for item in "$@"; do mkdir -p "$HOME/$item"; done
@@ -1836,6 +1836,167 @@ test_retired_skills_are_not_current_skills() {
   for s in ${RETIRED_SKILLS[@]+"${RETIRED_SKILLS[@]}"}; do
     assert_absent "$REPO/skills/$s"
   done
+}
+
+# --- the reminder before an agent stops ------------------------------------
+
+remind() {  # remind [tool] [more JSON fields]  In the current folder. Saves the answer in out.
+  local tool="${1:-claude}" more="${2:-}"
+  if [ "$tool" = antigravity ] && [ -z "$more" ]; then
+    more='"terminationReason":"NO_TOOL_CALL","fullyIdle":true,"continuationActive":false,'
+  fi
+  # From another folder, because Antigravity does not start the hook in the project.
+  printf '{%s"stop_hook_active":false,"cwd":"%s","last_assistant_message":"say \\"cwd\\":\\"/x\\""}' "$more" "$PWD" |
+    ( cd / && "$BASH" "$REPO/skills/start-session/remind-handoff.sh" "$tool" ) > "$WORK/$TEST/out" 2>&1
+}
+assert_reminded() { assert_has "$WORK/$TEST/out" "Reminder from coding-agent-teamwork"; }
+assert_quiet() { assert_eq "$(cat "$WORK/$TEST/out")" "${1:-}"; }
+older() { touch -t 202601010000 "$@"; }  # The file system may only store full seconds.
+
+reminder_project() {  # A handoff that is older than a change.
+  new_project
+  write_handoff
+  commit_handoff
+  older docs/handoff.md start.txt
+  echo change > start.txt
+}
+
+test_reminder_comes_once_for_the_same_changes() {
+  reminder_project
+  remind
+  assert_reminded
+  assert_has "$WORK/$TEST/out" '"decision":"block"'
+  assert_eq "$(wc -l < "$WORK/$TEST/out" | tr -d ' ')" 1
+  assert_eq "$(git status --porcelain)" " M start.txt"
+  remind
+  assert_quiet
+  older .git/handoff-reminder
+  echo again > start.txt
+  remind codex
+  assert_reminded
+}
+
+test_reminder_sees_new_staged_and_oddly_named_files() {
+  reminder_project
+  git checkout -q start.txt
+  older start.txt
+  remind
+  assert_quiet
+  mkdir "a b"
+  echo x > "a b/it's new.txt"
+  remind
+  assert_reminded
+  rm .git/handoff-reminder
+  git add -A
+  cd "a b"
+  remind
+  assert_reminded
+}
+
+test_reminder_is_quiet_after_the_handoff_was_updated() {
+  reminder_project
+  older start.txt
+  write_handoff "in progress"
+  remind
+  assert_quiet
+  echo note > docs/other.md
+  older docs/handoff.md
+  touch -t 202601020000 start.txt
+  mkdir -p docs/.session
+  touch docs/.session/active  # the change is from before this session
+  remind
+  assert_quiet
+  rm docs/.session/active
+  remind
+  assert_reminded
+}
+
+test_reminder_is_quiet_where_it_does_not_belong() {
+  reminder_project
+  remind claude '"stop_hook_active": true,'
+  assert_quiet
+  remind claude '"permission_mode":"plan",'
+  assert_quiet
+  remind antigravity '"terminationReason":"USER_CANCELED","fullyIdle":true,'
+  assert_quiet '{"decision":"stop"}'
+  remind antigravity '"terminationReason":"NO_TOOL_CALL","fullyIdle":false,'
+  assert_quiet '{"decision":"stop"}'
+  git rm -qf --cached docs/handoff.md
+  rm docs/handoff.md
+  remind
+  assert_quiet
+  mkdir "$HOME/no-repo"
+  cd "$HOME/no-repo"
+  remind
+  assert_quiet
+}
+
+test_reminder_answers_antigravity_in_its_own_format() {
+  reminder_project
+  remind antigravity
+  assert_reminded
+  assert_has "$WORK/$TEST/out" '"decision":"continue"'
+}
+
+test_reminder_uses_the_handoff_of_a_parallel_task() {
+  reminder_project
+  git checkout -qb task/a
+  mkdir docs/handoffs
+  cp docs/handoff.md docs/handoffs/task-a.md
+  older start.txt
+  remind
+  assert_quiet
+  older docs/handoffs/task-a.md
+  touch docs/handoff.md
+  echo change > start.txt
+  touch -t 203001010000 start.txt
+  remind
+  assert_reminded
+}
+
+test_reminder_is_installed_and_removed_for_every_tool() {
+  all_tools
+  install > "$WORK/$TEST/log2"
+  local tool file hook
+  for tool in codex antigravity; do
+    file="$HOME/.codex/hooks.json"
+    if [ "$tool" = antigravity ]; then file="$HOME/.gemini/config/hooks.json"; fi
+    if on_windows; then assert_absent "$file"; continue; fi
+    cmp "$REPO/hooks/$tool.json" "$file" || fail "$file differs"
+    hook="$(sed -n 's/^ *"command": "\(.*\)",$/\1/p' "$file" | sed 's/\\"/"/g')"
+    assert_exists "$(eval "set -- $hook"; echo "$2")"
+    assert_eq "$(eval "set -- $hook"; echo "$3")" "$tool"
+  done
+  hook="$(sed -n "s/^ *command: '\(.*\)'\$/\1/p" "$HOME/.claude/skills/start-session/SKILL.md")"
+  assert_exists "$(eval "set -- $hook"; echo "$2")"
+  install > "$WORK/$TEST/log2"
+  on_windows || assert_has "$WORK/$TEST/log2" "hooks.json (unchanged)"
+  uninstall
+  assert_absent "$HOME/.codex/hooks.json"
+  assert_absent "$HOME/.gemini/config/hooks.json"
+}
+
+test_reminder_leaves_the_users_hooks_alone() {
+  if on_windows; then return 0; fi
+  new_home .codex
+  local file="$HOME/.codex/hooks.json"
+  echo '{"hooks": {}}' > "$file"
+  install > "$WORK/$TEST/log2"
+  assert_has "$WORK/$TEST/log2" "has your own hooks and was not changed"
+  uninstall
+  assert_eq "$(cat "$file")" '{"hooks": {}}'
+  echo '{"mine": 1, "x": "start-session/remind-handoff.sh"}' > "$file"
+  install
+  uninstall > "$WORK/$TEST/log2"
+  assert_has "$WORK/$TEST/log2" "yourself"
+  assert_has "$file" "mine"
+}
+
+test_reminder_is_not_installed_without_our_start_session() {
+  new_home .codex
+  own_skill "$HOME/.agents/skills" start-session
+  install
+  assert_absent "$HOME/.codex/hooks.json"
 }
 
 # --- dry run ---------------------------------------------------------------

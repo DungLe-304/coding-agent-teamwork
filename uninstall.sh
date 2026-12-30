@@ -57,6 +57,20 @@ uninstall_skills() {  # $1 = skills dir
   remove_retired_skills "$dest"
 }
 
+uninstall_hook() {  # $1 = tool
+  local file
+  file="$(hooks_file "$1")"
+  if [ -z "$file" ] || ! grep -qF -- "$HOOK_SCRIPT" "$file" 2>/dev/null; then return 0; fi
+  if [ -L "$file" ] || ! cmp -s "$SRC/hooks/$1.json" "$file"; then
+    report "NOTE: $file has other content and was not changed."
+    report "      Remove the entry that runs $HOOK_SCRIPT yourself."
+    return 0
+  fi
+  backup_move "$file" || return 1
+  report "hook   -> removed $file"
+  changed=1
+}
+
 parse_args "$@"
 changed=0
 failed=0
@@ -65,6 +79,7 @@ for entry in "${TOOLS[@]}"; do
   if [ -n "$ONLY" ] && [ "$ONLY" != "$name" ]; then continue; fi
   echo "[$name]"
   uninstall_rules "$rules" || failed=1
+  uninstall_hook "$name" || failed=1
   uninstall_skills "$skills" || failed=1
 done
 

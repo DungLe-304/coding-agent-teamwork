@@ -1,6 +1,12 @@
 ---
 name: start-session
 description: Start a work session in a multi-agent project - load AGENTS.md rules and docs/handoff.md, check git status, and summarize the current state. Use when the user says "start session", "where were we", or "continue".
+hooks:
+  Stop:
+    - hooks:
+        - type: command
+          command: 'bash "$HOME/.claude/skills/start-session/remind-handoff.sh" claude'
+          timeout: 10
 ---
 
 # Start session

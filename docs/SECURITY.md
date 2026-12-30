@@ -7,7 +7,8 @@ setup, and also its main risk: whoever can change those files can give your agen
 
 - **Your computer and accounts:** an agent can run commands with your permissions.
 - **Your tools' own rules and skills:** `install.sh` changes files in `~/.claude/`, `~/.codex/`,
-  `~/.gemini/`, and `~/.agents/`.
+  `~/.gemini/`, and `~/.agents/`. That includes a hook, a script that your tool runs by itself each time an agent
+  stops. It reads git and the file times, runs no code of the project, and writes one empty file in `.git`.
 - **Work that is not merged yet:** uncommitted changes, worktrees, and task branches.
 
 ## Whom to trust

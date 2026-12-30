@@ -40,6 +40,12 @@ Antigravity left out of the daily log that the session before it had not wrapped
 of the phrases in Codex, in VS Code and in a terminal, and both worked. **Not tried:** "log this decision"
 and the new rules in a session that a user opens in Claude Code or Antigravity.
 
+## The reminder before an agent stops
+
+Claude Code 2.1.358 and Codex CLI 0.180.0 ran on Linux with a simulated model, one run each. Both ran the installed
+hook, and sent its reminder to the model once. Codex skipped the hook without approval, as expected. **Not tried:** what a
+real model does with the reminder, and Antigravity.
+
 ## Working in parallel
 
 There were two trials with two tasks each, on small repos, on a Mac. One merged

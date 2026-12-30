@@ -79,6 +79,32 @@ install_skills() {  # $1 = target skills dir
   remove_retired_skills "$dest"
 }
 
+install_hook() {  # $1 = tool, $2 = skills dir
+  local file source="$SRC/hooks/$1.json"
+  file="$(hooks_file "$1")"
+  if [ -z "$file" ]; then return 0; fi
+  # On Windows, these tools do not start hooks with Git Bash.
+  case "$(uname -s)" in MINGW* | MSYS* | CYGWIN*) return 0 ;; esac
+  # The hook runs a script of our skill. Without it, it would fail at every stop.
+  if [ -e "$2/start-session" ] && ! is_our_skill "$2/start-session"; then return 0; fi
+  if [ -e "$file" ] || [ -L "$file" ]; then
+    if grep -qF -- "$HOOK_SCRIPT" "$file" 2>/dev/null; then
+      report "hook   -> $file (unchanged)"
+    else
+      # JSON cannot be merged safely in Bash.
+      report "NOTE: $file has your own hooks and was not changed."
+      report "      To get the handoff reminder, copy the entry from $source into it."
+    fi
+    return 0
+  fi
+  change mkdir -p "$(dirname "$file")" || return 1
+  write_file "$file" "$(cat "$source")" || return 1
+  report "hook   -> $file"
+  if [ "$1" = codex ]; then
+    report "      Codex skips a new hook until you approve it: type /hooks in the Codex CLI."
+  fi
+}
+
 parse_args "$@"
 
 if [ -f "$SRC/personal-rules.md" ] && grep -qF -e "$MARK_BEGIN" -e "$MARK_END" "$SRC/personal-rules.md"; then
@@ -99,7 +125,11 @@ for entry in "${TOOLS[@]}"; do
   echo "[$name]"
   found=1
   install_rules "$rules" || failed=1
-  install_skills "$skills" || failed=1
+  if install_skills "$skills"; then
+    install_hook "$name" "$skills" || failed=1
+  else
+    failed=1
+  fi
 done
 
 echo
