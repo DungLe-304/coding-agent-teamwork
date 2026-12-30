@@ -5,6 +5,8 @@ This project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.11.0] - 2026-12-30
+
 ### Added
 - A reminder to update the handoff. If an agent is about to stop, and files changed after the last update of
   the handoff, a hook tells it so, once for the same changes. It blocks nothing. In Claude Code, it works after

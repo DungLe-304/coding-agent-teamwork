@@ -42,9 +42,23 @@ and the new rules in a session that a user opens in Claude Code or Antigravity.
 
 ## The reminder before an agent stops
 
-Claude Code 2.1.358 and Codex CLI 0.180.0 ran on Linux with a simulated model, one run each. Both ran the installed
-hook, and sent its reminder to the model once. Codex skipped the hook without approval, as expected. **Not tried:** what a
-real model does with the reminder, and Antigravity.
+This was tried on December 30, on a Mac, with Claude Code 2.1.355, Codex CLI 0.180.0, and Antigravity CLI 1.6.5, on
+copies of the demo project. An agent started the sessions, without a chat window. One run per case:
+
+- **It comes once.** Each tool ran the hook, reminded the agent once, and then stopped. After a question that changed
+  nothing, the hook stayed quiet. In Claude Code, it also noticed a turn that only deleted a file.
+- **Most of the time it was not needed.** After "start session", all three agents updated the handoff by themselves. To see
+  the hook, the handoff was made to look older while the agent worked.
+- **After the reminder,** Codex and Antigravity updated an old handoff in the first part. Claude Code did not, because the
+  prompt asked for the code only. The text was then made clearer. In the second part, where the handoff was already
+  complete, all three only corrected it.
+- **The answer can get lost** without a chat window: in the first part, Codex ended with "Updated the handoff." only. With the
+  new text, the last message of all three had the full answer. Antigravity printed it twice.
+- **"wrap up"** left the old test results out of the handoff in all three tools, moved them to the devlog, and kept what was not
+  verified.
+
+**Not tried:** a real chat window, Codex's hook in `~/.codex/hooks.json` with the approval through `/hooks` (it was passed on
+the command line), Claude Code after it really forgot the handoff, and Windows.
 
 ## Working in parallel
 
