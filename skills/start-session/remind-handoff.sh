@@ -36,11 +36,14 @@ seen=$(git rev-parse --git-dir)/handoff-reminder  # touched by the last reminder
 
 # Changes from before start-session wrote its marker belong to an earlier session.
 is_new() {
-  local old
-  for old in "$handoff" docs/.session/active "$seen"; do
-    if [ -e "$old" ] && ! [ "$1" -nt "$old" ]; then return 1; fi
+  local old path=$1
+  # A deleted file has no time, but deleting it changed the time of its folder.
+  while ! [ -e "$path" ] && ! [ -L "$path" ]; do
+    case "$path" in */*) path=${path%/*} ;; *) path=. ;; esac
   done
-  [ -f "$1" ]
+  for old in "$handoff" docs/.session/active "$seen"; do
+    if [ -e "$old" ] && ! [ "$path" -nt "$old" ]; then return 1; fi
+  done
 }
 
 changed=

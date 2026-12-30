@@ -1893,6 +1893,33 @@ test_reminder_sees_new_staged_and_oddly_named_files() {
   assert_reminded
 }
 
+test_reminder_sees_deleted_files() {
+  reminder_project
+  git checkout -q start.txt
+  mkdir -p "a b/c"
+  echo x > "a b/c/one.txt"
+  echo x > "a b/two.txt"
+  git add -A
+  git commit -qm files
+  older start.txt "a b/c/one.txt" "a b/two.txt" "a b/c" "a b" .
+  remind
+  assert_quiet
+  rm "a b/two.txt"
+  older .
+  remind
+  assert_reminded
+  remind
+  assert_quiet
+  older "a b" .git/handoff-reminder
+  git rm -qr "a b/c"  # the whole folder, staged
+  remind
+  assert_reminded
+  older . "a b" .git/handoff-reminder
+  rm start.txt
+  remind
+  assert_reminded
+}
+
 test_reminder_is_quiet_after_the_handoff_was_updated() {
   reminder_project
   older start.txt

@@ -24,7 +24,7 @@ v1.11.0: a short handoff, and a hook that reminds an agent to update it before i
 None.
 
 ## Test/build status
-- Tests: `tests/run.sh` on Linux (Bash 5.2), 167 passed. ShellCheck passed. zsh was not available here.
+- Tests: `tests/run.sh` on Linux (Bash 5.2), 168 passed. ShellCheck passed. zsh was not available here.
 - Verified: the first block of `start-session`, from a skill installed in a temporary HOME, printed "the handoff is
   long (9416 bytes)" for the old handoff of this repo, and nothing for the new one.
 - Verified: Claude Code 2.1.358 (`claude -p "/start-session"`) and Codex CLI 0.180.0 (`codex exec`), installed in a
