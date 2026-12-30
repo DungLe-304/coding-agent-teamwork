@@ -12,6 +12,18 @@ TOOLS=(
   "antigravity|$HOME/.gemini|$HOME/.gemini/AGENTS.md|$HOME/.gemini/config/skills"
 )
 
+# Codex and Antigravity read hooks from a file of their own. Claude Code reads its hook from the
+# start-session skill. Each hook runs this script of that skill.
+# shellcheck disable=SC2034  # used by the scripts that source this file
+HOOK_SCRIPT="start-session/remind-handoff.sh"
+
+hooks_file() {  # hooks_file <tool>  Prints the path, or nothing.
+  case "$1" in
+    codex) echo "$HOME/.codex/hooks.json" ;;
+    antigravity) echo "$HOME/.gemini/config/hooks.json" ;;
+  esac
+}
+
 # Old names of renamed skills.
 RETIRED_SKILLS=()
 

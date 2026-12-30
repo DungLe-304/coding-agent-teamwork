@@ -1,0 +1,11 @@
+{
+  "coding-agent-teamwork": {
+    "Stop": [
+      {
+        "type": "command",
+        "command": "bash \"$HOME/.gemini/config/skills/start-session/remind-handoff.sh\" antigravity",
+        "timeout": 10
+      }
+    ]
+  }
+}

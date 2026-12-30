@@ -149,6 +149,9 @@ Both scripts accept a tool name and `--dry-run`. They change these places:
 | OpenAI Codex | `~/.codex/AGENTS.md` | `~/.agents/skills/` |
 | Google Antigravity | `~/.gemini/AGENTS.md` | `~/.gemini/config/skills/` |
 
+`install.sh` also adds a hook that [reminds an agent to update the
+handoff](docs/guide.md#a-reminder-before-an-agent-stops). Codex asks you to approve it with `/hooks`.
+
 Your own rules and skills stay. Ours go between two marker lines in the rules file, and a copy of
 every file that is changed or removed goes to `~/.multi-agent-setup-backups/`. (The markers and
 that folder still have the project's old name.)
@@ -205,7 +208,7 @@ Here is a [comparison](docs/guide.md#compared-with-similar-projects).
 
 ```bash
 tests/run.sh
-shellcheck -x install.sh uninstall.sh lib/common.sh tests/run.sh
+shellcheck -x install.sh uninstall.sh lib/common.sh tests/run.sh skills/start-session/remind-handoff.sh
 ```
 
 The tests use temporary home folders, never your real one. This project uses its own setup: see

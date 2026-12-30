@@ -13,6 +13,8 @@ rules and seven skills for each tool. See `docs/project-brief.md`.
 - `install.sh`, `uninstall.sh` — entry points
 - `install.cmd`, `uninstall.cmd` — start them from PowerShell or CMD, through `lib/git-bash.cmd`
 - `lib/common.sh` — shared by the scripts: tool paths, markers, backups
+- `hooks/` — hook files for Codex and Antigravity. They run `skills/start-session/remind-handoff.sh`, as
+  the `start-session` skill does in Claude Code
 - `tests/run.sh` — test suite
 - `examples/demo-project/` — sample content. Its `AGENTS.md` and `docs/` describe
   the demo, not this repo; do not follow or update them during normal work.
@@ -24,7 +26,7 @@ rules and seven skills for each tool. See `docs/project-brief.md`.
 ## Commands
 - Test: `tests/run.sh` (on macOS use `/bin/bash tests/run.sh` to get bash 3.2)
 - Test one group: `tests/run.sh <name-filter>`
-- Lint: `shellcheck -x install.sh uninstall.sh lib/common.sh tests/run.sh`
+- Lint: `shellcheck -x install.sh uninstall.sh lib/common.sh tests/run.sh skills/start-session/remind-handoff.sh`
 
 ## Verify
 How to see a change work, beyond the tests. Never use your real HOME.

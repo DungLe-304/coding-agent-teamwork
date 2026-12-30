@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$HOME/.agents/skills/start-session/remind-handoff.sh\" codex",
+            "timeout": 10,
+            "statusMessage": "Checking the handoff"
+          }
+        ]
+      }
+    ]
+  }
+}

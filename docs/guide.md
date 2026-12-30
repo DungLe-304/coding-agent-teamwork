@@ -22,6 +22,26 @@ working, and looks at the changes before it continues.
 
 What was tried, and what was not: [Trials](trials.md#a-real-handoff).
 
+### A reminder before an agent stops
+
+Agents sometimes forget to update the handoff. So a small hook runs each time an agent is about to stop. If
+files outside `docs/` have uncommitted changes that are newer than the handoff, it tells the agent to update the handoff
+if a step is finished. The agent then continues for one more turn, which uses a few tokens, and repeats its answer.
+
+- **It reminds, and blocks nothing.** The same changes cause one reminder only, and a project without a
+  handoff causes none.
+- **It cannot help if a session is cut off,** for example when you run out of usage or press Stop. It
+  also misses changes that are already committed: `start-session` finds both.
+- **Claude Code** runs it after `start-session` was used, until the session ends.
+- **Codex** skips it until you approve it once: type `/hooks` in the Codex CLI. The file is `~/.codex/hooks.json`.
+- **Antigravity** runs it in every session. The file is `~/.gemini/config/hooks.json`.
+- **If you already have such a file,** it is not changed. The installer tells you which entry to copy into it.
+- **On Windows,** it is not installed for Codex and Antigravity.
+- **To turn it off,** disable it with `/hooks` in Codex, or add `"enabled": false` to its entry in Antigravity's file. In
+  Claude Code, `"disableAllHooks": true` in your settings turns off all hooks.
+
+What was tried, and what was not: [Trials](trials.md#the-reminder-before-an-agent-stops).
+
 ## Working in parallel
 
 Two or three agents can work on one project at the same time, each in its own
@@ -323,7 +343,8 @@ from their READMEs in December 2026.
   passes in Git Bash and in WSL 2 with Ubuntu, and `install.cmd` is tested from CMD and
   PowerShell. Codex and Antigravity were tried once on Windows 10. Claude Code has not been
   tried on Windows, and none of the three tools in WSL.
-- **Agents follow the rules because they are told to.** Nothing enforces them.
+- **Agents follow the rules because they are told to.** Nothing enforces them. The
+  [reminder](#a-reminder-before-an-agent-stops) is not a lock either.
   Skim the handoff before you switch tools.
 - **The rules for helper agents are instructions, not a lock.** A helper that sees neither
   the rules nor the opening text cannot follow them.

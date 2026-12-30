@@ -5,6 +5,15 @@ This project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.11.0] - 2026-12-30
+
+### Added
+- A reminder to update the handoff. If an agent is about to stop, and files changed after the last update of
+  the handoff, a hook tells it so, once for the same changes. It blocks nothing. In Claude Code, it works after
+  `start-session`. In Codex, approve it once with `/hooks`. In Antigravity, it works at once. An
+  existing `hooks.json` is not changed: the installer names the entry to add. Not yet for Codex and Antigravity on
+  Windows. See the [guide](docs/guide.md#a-reminder-before-an-agent-stops).
+
 ### Changed
 - `wrap-up` leaves the test results and checks of earlier sessions out of `docs/handoff.md`. The devlog keeps
   them, and what nobody has verified yet stays in the handoff. In this repo, the handoff had grown from 3.5 to
