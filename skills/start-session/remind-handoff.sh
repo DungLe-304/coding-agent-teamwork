@@ -59,7 +59,7 @@ if [ "$tool" = antigravity ]; then decision='continue'; fi
 # The branch name is left out: this text must be the same for every repo.
 printf '{"decision":"%s","reason":"%s"}\n' "$decision" "Reminder from coding-agent-teamwork: \
 files changed after the last update of the handoff (docs/handoff.md, or the one in docs/handoffs/ \
-for a parallel task). If you finished a step, update the handoff now, as the milestone rule says, \
-and then only say that you did. If you are in the middle of a step, the changes are not yours, or \
-you may not edit files, change nothing and stop. If you are a helper agent, change nothing and \
-repeat your report. If you run without a chat window, repeat your last answer at the end."
+for a parallel task). If you finished a step, update the handoff now, as the milestone rule says. \
+A task about code only does not rule that out. If you are in the middle of a step, the changes are \
+not yours, the user told you not to edit the handoff, or you are a helper agent, change nothing. In every \
+case, your next message replaces your last answer: end it with that answer again, complete."

@@ -1866,6 +1866,7 @@ test_reminder_comes_once_for_the_same_changes() {
   remind
   assert_reminded
   assert_has "$WORK/$TEST/out" '"decision":"block"'
+  assert_has "$WORK/$TEST/out" "end it with that answer again"
   assert_eq "$(wc -l < "$WORK/$TEST/out" | tr -d ' ')" 1
   assert_eq "$(git status --porcelain)" " M start.txt"
   remind

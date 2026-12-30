@@ -27,6 +27,7 @@ C.
 
 ## Consequences
 - A reminder costs one more turn. Without a chat window, the last message of that turn replaces the answer, so
-  the text asks the agent to repeat its answer there.
+  the text asks the agent to repeat its answer. It asks this always: in a trial, Codex ignored the request when it
+  only applied to runs without a chat window. In a chat window, the answer then shows twice.
 - Codex skips the hook until the user approves it. Changing `hooks/codex.json` means that they must approve it again.
 - An agent that commits without updating the handoff is not reminded. `start-session` warns about that later.

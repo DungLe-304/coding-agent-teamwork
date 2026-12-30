@@ -26,7 +26,7 @@ What was tried, and what was not: [Trials](trials.md#a-real-handoff).
 
 Agents sometimes forget to update the handoff. So a small hook runs each time an agent is about to stop. If
 files outside `docs/` have uncommitted changes that are newer than the handoff, it tells the agent to update the handoff
-if a step is finished. The agent then continues for one more turn, which uses a few tokens.
+if a step is finished. The agent then continues for one more turn, which uses a few tokens, and repeats its answer.
 
 - **It reminds, and blocks nothing.** The same changes cause one reminder only, and a project without a
   handoff causes none.
