@@ -556,6 +556,14 @@ test_wrap_up_describes_the_state_after_the_commit() {
   done
 }
 
+test_wrap_up_leaves_out_results_of_earlier_sessions() {
+  one_line "$REPO/skills/wrap-up/SKILL.md" "$WORK/$TEST/text"
+  assert_has "$WORK/$TEST/text" "Do not copy the old Tests and Verified entries"
+  assert_has "$WORK/$TEST/text" "Copy the entries that the old handoff has there, unless you verified them"
+  one_line "$REPO/skills/project-setup/templates/handoff.md" "$WORK/$TEST/text"
+  assert_has "$WORK/$TEST/text" "Leave out what earlier sessions tested and verified"
+}
+
 test_wrap_up_records_an_interrupted_session() {
   one_line "$REPO/skills/wrap-up/SKILL.md" "$WORK/$TEST/text"
   assert_has "$WORK/$TEST/text" "If the session before yours was not wrapped up, include what it did, and name its agent"
@@ -685,6 +693,22 @@ test_stale_check_is_quiet_after_a_normal_wrap_up() {
   check
   assert_no_warning
   assert_lacks "$WORK/$TEST/out" "NOTE"
+}
+
+test_stale_check_mentions_a_long_handoff() {
+  new_project
+  write_handoff
+  while [ "$(wc -c < docs/handoff.md)" -le 7900 ]; do
+    echo "- Verified: a result of an earlier session" >> docs/handoff.md
+  done
+  commit_handoff
+  check
+  assert_lacks "$WORK/$TEST/out" "NOTE"
+  printf '%0200d\n' 0 >> docs/handoff.md
+  commit_handoff
+  check
+  assert_no_warning
+  assert_has "$WORK/$TEST/out" "NOTE: the handoff is long ($(($(wc -c < docs/handoff.md))) bytes)"
 }
 
 test_stale_check_is_quiet_when_work_and_handoff_are_separate_commits() {

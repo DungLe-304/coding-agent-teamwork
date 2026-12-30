@@ -13,7 +13,8 @@ what to watch out for.
    computer or a cloud session does not, so push as well before you go there.
 4. **Say "start session"** in the next tool. The agent reads the handoff and compares it with git. It
    replies with three points on where things stand, what is not verified, and a proposed next step, and
-   then waits for your go-ahead.
+   then waits for your go-ahead. If the handoff is longer than 8,000 bytes, it says so, and the next "wrap up"
+   leaves out old results. They stay in the daily log.
 
 **If a session stopped without "wrap up",** the next agent sees that the handoff is `in progress`, or finds
 changes in git that the handoff does not mention. It tells you, asks whether the other agent is still

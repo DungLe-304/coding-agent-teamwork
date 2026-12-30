@@ -46,6 +46,11 @@ if [ -n "$saved" ] && ! git merge-base --is-ancestor "$saved" HEAD 2>/dev/null; 
 elif [ -n "$branch" ] && [ "$branch" != "$now" ]; then
   echo "NOTE: the handoff was written on $branch, you are on $now"
 fi
+# About 2,000 tokens, read again in every session.
+size=$(($(wc -c < "$f")))
+if [ "$size" -gt 8000 ]; then
+  echo "NOTE: the handoff is long ($size bytes). At the next wrap-up, leave out what earlier sessions tested and verified"
+fi
 if [ -z "$base" ]; then
   echo "NOTE: no commit to compare with"
 elif [ -n "$(git log --oneline --no-merges "$base..HEAD")" ]; then

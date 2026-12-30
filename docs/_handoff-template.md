@@ -21,7 +21,8 @@ commit: output of `git rev-parse --short HEAD`, before committing this file
 <!-- Local results only, no push, pull request, CI, tag, or release status.
      Verified: only what you ran and saw work yourself, after its last change, with what
      you saw. Not verified: every other changed behavior, with the reason, and earlier
-     entries that nobody has verified yet. Write "None." if there is nothing. -->
+     entries that nobody has verified yet. Leave out what earlier sessions tested and
+     verified: the devlog has it. Write "None." if there is nothing. -->
 - Tests:
 - Verified:
 - Not verified:

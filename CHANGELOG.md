@@ -5,6 +5,12 @@ This project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- `wrap-up` leaves the test results and checks of earlier sessions out of `docs/handoff.md`. The devlog keeps
+  them, and what nobody has verified yet stays in the handoff. In this repo, the handoff had grown from 3.5 to
+  9.4 KB in four days, and every session reads all of it.
+- `start-session` says so when the handoff is longer than 8,000 bytes. Run `./install.sh` again to get both.
+
 ## [1.10.4] - 2026-12-28
 
 ### Fixed

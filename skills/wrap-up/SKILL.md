@@ -41,6 +41,9 @@ Then:
      what you saw. A test or a helper's report is not enough. List every other changed
      behavior under `Not verified`, with the reason. Copy the entries that the old handoff
      has there, unless you verified them. If you cannot verify something, wrap up anyway.
+     Do not copy the old `Tests` and `Verified` entries, or other results of earlier sessions:
+     the next agent reads the whole handoff every time. If the devlog does not have such a
+     result, add it to your devlog entry in step 3. Keep known issues and open next steps.
    - Leave out push, pull request, CI, tag, or release status. If a failure needs a
      fix, list the fix under Next steps, naming the failing test or file. If a next
      step depends on a push or release, add a check, such as "Release v1.2, unless
