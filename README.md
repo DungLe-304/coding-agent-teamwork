@@ -139,7 +139,7 @@ vault.
 |---|---|
 | `./install.sh codex` | Installs for one tool: `claude`, `codex`, or `antigravity` |
 | `git pull && ./install.sh` | Updates to the newest version |
-| `./uninstall.sh` | Removes our rules and skills. Your own, and the files in your projects, stay |
+| `./uninstall.sh` | Removes our rules, skills, and hook. Your own, and the files in your projects, stay |
 
 Both scripts accept a tool name and `--dry-run`. They change these places:
 
@@ -151,6 +151,7 @@ Both scripts accept a tool name and `--dry-run`. They change these places:
 
 `install.sh` also adds a hook that [reminds an agent to update the
 handoff](docs/guide.md#a-reminder-before-an-agent-stops). Codex asks you to approve it with `/hooks`.
+If your `hooks.json` has other hooks too, both scripts leave it as it is and name the entry to add or remove.
 
 Your own rules and skills stay. Ours go between two marker lines in the rules file, and a copy of
 every file that is changed or removed goes to `~/.multi-agent-setup-backups/`. (The markers and

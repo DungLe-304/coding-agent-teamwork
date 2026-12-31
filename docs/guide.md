@@ -40,6 +40,8 @@ if a step is finished. The agent then continues for one more turn, which uses a 
 - **On Windows,** it is not installed for Codex and Antigravity.
 - **To turn it off,** disable it with `/hooks` in Codex, or add `"enabled": false` to its entry in Antigravity's file. In
   Claude Code, `"disableAllHooks": true` in your settings turns off all hooks.
+- **`./uninstall.sh` removes it,** with a backup. If the file has other content too, such as another tool's hook, the
+  file is not changed, and the output tells you which entry to remove yourself.
 
 What was tried, and what was not: [Trials](trials.md#the-reminder-before-an-agent-stops).
 
