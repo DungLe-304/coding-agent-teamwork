@@ -5,9 +5,12 @@ This project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.11.1] - 2026-12-31
+
 ### Fixed
 - On macOS, the handoff reminder now detects edits within the same second as a handoff,
   session start or previous reminder when the file system records finer timestamps.
+  Run `./install.sh` again to get this.
 
 ## [1.11.0] - 2026-12-30
 

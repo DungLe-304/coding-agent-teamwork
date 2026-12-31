@@ -65,7 +65,12 @@ copies of the demo project. An agent started the sessions, without a chat window
 - **Claude Code never forgot the handoff** in three sessions with six code changes, so nobody has seen it update one that it
   really forgot.
 
-**Not tried:** a real chat window, because each tool first asks whether to trust the folder, and Windows.
+After the release of v1.11.0, Codex tried the reminder in a real chat window of Codex CLI 0.180.0, on a Mac. It came once, Codex
+answered again, and the next turn was quiet. But an edit in the same second as the handoff was missed, because the
+Bash of macOS compares whole seconds. After the fix in v1.11.1, Codex repeated the trial with an edit 32 ms after the
+handoff: the reminder came once, with and without Codex's background process (`--no-daemon`).
+
+**Not tried:** the chat windows of Claude Code, Antigravity, and the Codex desktop app, and Windows.
 
 ## Working in parallel
 
