@@ -1,28 +1,42 @@
 ---
-updated: 2026-12-30 19:30
+updated: 2026-12-31 04:13
 last_agent: Claude Code
 status: in progress
 branch: main
-commit: 7b53d0f
+commit: 8272be7
 ---
 
 # Handoff
 
 ## Current objective
-Say in the README and the guide what `uninstall.sh` does with the reminder hook.
+Detect same-second edits on macOS and check which skills Codex shows the model.
 
 ## Done this session
-- `README.md`, "Install options": `uninstall.sh` also removes the hook. A `hooks.json` with other hooks is left as it is.
-- `docs/guide.md`, "A reminder before an agent stops": how `uninstall.sh` removes it.
+- Reproduced the missed reminder on macOS Bash 3.2. Use /bin/test for timestamp ties on macOS.
+- Added a regression test, updated the changelog, backed up and refreshed the three local hook scripts.
+- All seven skills are enabled. maintenance, merge-work, project-setup and split-work require explicit
+  invocation by design. The global rules already cover the three implicitly available skills.
+- Claude Code reviewed the fix by Codex, with no findings.
 
 ## Modified / uncommitted files
 None.
 
 ## Test/build status
-- Tests: `tests/run.sh` on Linux (Bash 5.2), 168 passed. zsh was not available here.
+- Tests: 169 passed on macOS Bash 3.2. The new test failed before the fix. Windows cases did not run.
+- Verified: two read-only Codex CLI runs with the same installed skills copied into a temporary HOME.
+  The default list showed log-decision and omitted 121 entries. With skills.max_context_tokens=10000
+  for one run, start-session and wrap-up appeared too and the budget warning disappeared.
+- Verified: the old and the new script on ten sets of exact file times. The old one missed four edits in the
+  same second. The new one was right in all ten, also for exact ties and after an earlier reminder.
+- Verified: a temporary Codex install reminded for edits 5 ms after the latest handoff or reminder,
+  stayed quiet on equal or older timestamps, before session start, and on a repeated stop.
+- Not verified: the updated script in interactive chat. The chat trial below used the previous script.
 - Verified: in a temporary HOME, `uninstall.sh` removed our own `hooks.json` with a backup. It left a Codex file that also
   had another hook unchanged, and named the entry to remove. `install.sh codex` left an existing file unchanged too.
-- Not verified: the reminder in a chat window.
+- Verified: Codex CLI 0.180.0 showed one Stop reminder for a later edit. The helper repeated its answer,
+  left the handoff alone and got no repeat on the next turn. An edit in the same second was missed on macOS.
+- Verified: computer-use listed apps. Playwright clicked a test button and read Result 42.
+- Not verified: reminders in desktop chat, Claude Code or Antigravity chat windows.
 - Not verified: Claude Code updating a handoff that it really forgot, after the reminder. It never forgot it in three sessions.
 - Not verified: the reminder in Claude Code on Windows.
 - Not verified: the text of `merge-work` from v1.10.4 as an installed skill. In the trial, the tools read it from

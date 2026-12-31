@@ -5,6 +5,10 @@ This project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- On macOS, the handoff reminder now detects edits within the same second as a handoff,
+  session start or previous reminder when the file system records finer timestamps.
+
 ## [1.11.0] - 2026-12-30
 
 ### Added

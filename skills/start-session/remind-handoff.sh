@@ -42,8 +42,15 @@ is_new() {
     case "$path" in */*) path=${path%/*} ;; *) path=. ;; esac
   done
   for old in "$handoff" docs/.session/active "$seen"; do
-    if [ -e "$old" ] && ! [ "$path" -nt "$old" ]; then return 1; fi
+    [ -e "$old" ] || continue
+    [ "$path" -nt "$old" ] && continue
+    # macOS Bash 3.2 compares whole seconds. Resolve ties with the system test,
+    # which uses the file system's finer timestamps. Exact ties stay quiet.
+    if [[ $OSTYPE == darwin* ]] && ! [ "$old" -nt "$path" ] &&
+       /bin/test "$path" -nt "$old"; then continue; fi
+    return 1
   done
+  return 0
 }
 
 changed=

@@ -1861,6 +1861,29 @@ reminder_project() {  # A handoff that is older than a change.
   echo change > start.txt
 }
 
+test_reminder_orders_same_second_edits_on_macos() {
+  case "$OSTYPE" in darwin*) ;; *) return 0 ;; esac
+  reminder_project
+  local attempt
+  for attempt in 1 2 3 4 5; do
+    touch docs/handoff.md
+    echo "$attempt" >> start.txt
+    if [ "$(stat -f %m docs/handoff.md)" = "$(stat -f %m start.txt)" ] &&
+       /bin/test start.txt -nt docs/handoff.md; then
+      remind codex
+      assert_reminded
+      remind codex
+      assert_quiet
+      rm .git/handoff-reminder
+      touch docs/handoff.md
+      remind codex
+      assert_quiet
+      return 0
+    fi
+  done
+  echo "SKIP: file system did not provide distinct times within one second"
+}
+
 test_reminder_comes_once_for_the_same_changes() {
   reminder_project
   remind
